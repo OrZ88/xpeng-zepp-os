@@ -3,6 +3,7 @@
 // lib/i18n.js.
 import { validateSettings, readSettings } from '../lib/ha.js'
 import { PHONE_LANGUAGE } from '../lib/defaults.js'
+import { MODELS } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 
 const BLUE = '#1f6fd6'
@@ -68,13 +69,16 @@ AppSettingsPage({
     const missing = Object.keys(errors).some((key) => key !== 'usuario')
     const open = missing || s.getItem('avanzado') === '1'
 
+    const chip = (name, on, onClick) =>
+      View({
+        style: { padding: '8px 14px', marginLeft: '8px', borderRadius: '18px', fontSize: '14px', background: on ? '#222' : 'white', color: on ? 'white' : '#222', border: '1px solid #222' },
+        onClick
+      }, [name])
+
     return View({ style: { padding: '14px', background: '#eceff3', minHeight: '100vh' } }, [
       View({ style: { display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' } },
         LANGUAGES.map(([code, name]) =>
-          View({
-            style: { padding: '8px 14px', marginLeft: '8px', borderRadius: '18px', fontSize: '14px', background: code === lang ? '#222' : 'white', color: code === lang ? 'white' : '#222' },
-            onClick: () => s.setItem('idioma', code)
-          }, [name]))),
+          chip(name, code === lang, () => s.setItem('idioma', code)))),
 
       card([
         heading(tr('connection_title')),
@@ -95,6 +99,13 @@ AppSettingsPage({
       ]),
 
       card([
+        heading(tr('model_title')),
+        View({ style: { display: 'flex', marginTop: '12px', marginLeft: '-8px' } },
+          MODELS.map((m) => chip(`XPENG ${m.toUpperCase()}`, m === a.modelo, () => s.setItem('modelo', m)))),
+        line(tr('hint_model'), { color: GREY, fontSize: '13px', marginTop: '8px' })
+      ]),
+
+      card([
         heading(tr('advanced')),
         missing ? null : button(tr(open ? 'btn_hide' : 'btn_show'), () => s.setItem('avanzado', open ? '0' : '1'), outline(BLUE)),
         ...(open
@@ -104,9 +115,18 @@ AppSettingsPage({
               setting('script_calentar', 'label_script_heat'),
               setting('script_parar', 'label_script_stop'),
               setting('script_enfriar', 'label_script_cool'),
-              setting('script_enfriar_parar', 'label_script_cool_stop')
+              setting('script_enfriar_parar', 'label_script_cool_stop'),
+              setting('script_cargar', 'label_script_charge', 'hint_script_charge'),
+              setting('script_cargar_parar', 'label_script_charge_stop'),
+              setting('cargar_opciones', 'label_charge_options', 'hint_charge_options')
             ]
           : [])
+      ]),
+
+      card([
+        heading(tr('buzz_title')),
+        line(tr('buzz_ok'), { marginTop: '8px' }),
+        line(tr('buzz_fail'), { marginTop: '4px' })
       ])
     ])
   }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2027-01-01
+
+- Real photos of the G6, G9 and P7; the model is chosen on the phone.
+- **Charge** with your own script: the watch asks how much and passes the
+  answer on (`docs/charging-script.md`).
+- Vibrations now mean something: one tap and green text when an order was
+  sent, two taps and orange text when it failed or was not confirmed.
+- *Charge to* is now called *Car limit*, so it is not mistaken for the above.
+
 ## 1.2.1 — 2027-01-01
 
 - Fixed: the phone service never reached Home Assistant on a real phone (it

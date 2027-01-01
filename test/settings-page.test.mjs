@@ -16,7 +16,7 @@ function draw(map) {
     if (n.children) for (const c of [].concat(n.children)) walk(c)
   }
   walk(page.build({ settingsStorage }))
-  return { inputs: all.filter((n) => n.kind === 'TextInput'), button: (label) => all.find((n) => n.kind === 'Button' && n.props.label === label), texts: all.filter((n) => typeof n === 'string') }
+  return { inputs: all.filter((n) => n.kind === 'TextInput'), button: (label) => all.find((n) => n.kind === 'Button' && n.props.label === label), chip: (name) => all.find((n) => n.kind === 'View' && n.children.length === 1 && n.children[0] === name), texts: all.filter((n) => typeof n === 'string') }
 }
 const READY = { ha_url: 'https://ha.example.com', vin: 'abc123', usuario: 'watch' }
 
@@ -24,14 +24,14 @@ test('with everything filled in, only user and password are in sight', () => {
   const map = Object.assign({}, READY)
   assert.equal(draw(map).inputs.length, 2)
   draw(map).button('Show settings').props.onClick()
-  assert.equal(draw(map).inputs.length, 8)
+  assert.equal(draw(map).inputs.length, 11)
   draw(map).button('Hide settings').props.onClick()
   assert.equal(draw(map).inputs.length, 2)
 })
 
 test('missing address or car: the section opens by itself and says so', () => {
   const d = draw({})
-  assert.equal(d.inputs.length, 8)
+  assert.equal(d.inputs.length, 11)
   assert.ok(d.texts.includes('Enter the Home Assistant address'))
   assert.equal(d.button('Hide settings'), undefined)
 })
@@ -49,4 +49,11 @@ test('testing the connection answers at once; a typed password is never shown', 
 
 test('Spanish can be chosen and is used for every text', () => {
   assert.ok(draw(Object.assign({ idioma: 'es' }, READY)).button('Probar conexión'))
+})
+
+test('the car model is chosen with a tap; the vibrations are explained', () => {
+  const map = Object.assign({}, READY)
+  assert.ok(draw(map).texts.includes('One tap and green text: the order was sent.'))
+  draw(map).chip('XPENG G9').props.onClick()
+  assert.equal(map.modelo, 'g9')
 })

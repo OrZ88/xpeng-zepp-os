@@ -5,13 +5,13 @@ import { getDeviceInfo } from '@zos/device'
 import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL } from '@zos/page'
 import { onGesture, offGesture, GESTURE_RIGHT } from '@zos/interaction'
 import { localStorage } from '@zos/storage'
-import { Vibrator, VIBRATOR_SCENE_SHORT_LIGHT } from '@zos/sensor'
 import { log as Logger, px } from '@zos/utils'
 import { BasePage } from '@zeppos/zml/base-page'
 import { readPrefs } from '../lib/prefs.js'
 import { createT } from '../lib/i18n.js'
 import { detectLang } from '../lib/detect-lang.js'
 import { notice, settingsLayer, closeSettingsLayer, cancelLayer, hasLayer } from './screens/layers.js'
+import { orderDone, orderFailed } from './screens/buzz.js'
 import { ACTION_ERRORS, READ_ERRORS } from './screens/errors.js'
 import { clockText } from './screens/common.js'
 import { create as createMain } from './screens/main.js'
@@ -191,21 +191,17 @@ Page(
         this.request({ method: 'ACCION', params: { action, value } })
           .then((r) => {
             if (r && r.ok === true) {
-              try {
-                new Vibrator().start({ mode: VIBRATOR_SCENE_SHORT_LIGHT })
-              } catch (e) {
-                // no vibration available
-              }
+              orderDone(ctx)
               // Re-read the origin screen group at 3 s and at 10 s
               const group = GROUPS[origin]
               ctx.timers.push(setTimeout(() => ctx.request(group, true), 3000))
               ctx.timers.push(setTimeout(() => ctx.request(group, true), 10000))
             } else {
               const key = (r && (ACTION_ERRORS[r.code] || READ_ERRORS[r.error])) || 'err_action_generic'
-              notice(ctx, ctx.t(key))
+              orderFailed(ctx, ctx.t(key))
             }
           })
-          .catch(() => notice(ctx, ctx.t('err_phone')))
+          .catch(() => orderFailed(ctx, ctx.t('err_phone')))
           .then(() => release())
       }
 

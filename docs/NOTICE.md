@@ -222,10 +222,20 @@ available at the URL above; a copy is included below for convenience.
    END OF TERMS AND CONDITIONS
 ```
 
-## Car drawing
+## Car photos
 
-`art/car.svg` is an original drawing made for this project: a generic
-electric SUV-coupé with no brand logos or model names.
+Cut out, resized and retouched (background and number plate removed) from
+photos on Wikimedia Commons. The three resulting PNG files, and the pictures
+in `docs/images/` and `art/` that show them, are **not** under the MIT license
+of this project but under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), like the
+originals:
+
+| File in `assets/common.r/` | Original | Author |
+| --- | --- | --- |
+| `car-g6.png` | [XPeng G6 (2023) DSC 1248.jpg](https://commons.wikimedia.org/wiki/File:XPeng_G6_(2023)_DSC_1248.jpg) | Alexander Migl |
+| `car-g9.png` | [XPeng G9 (2025) IMG 6528.jpg](https://commons.wikimedia.org/wiki/File:XPeng_G9_(2025)_IMG_6528.jpg) | Alexander Migl |
+| `car-p7.png` | [Xpeng P7 012.jpg](https://commons.wikimedia.org/wiki/File:Xpeng_P7_012.jpg) | Jengtingchen |
 
 ## Inspiration
 

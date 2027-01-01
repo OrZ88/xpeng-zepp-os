@@ -108,7 +108,11 @@ inside the entity names (`sensor.xpeng_<ID>_battery`).
   layer: unlock, ventilate, trunk, charge port, remove X-Guard and stop
   charge. Closing things and closing the lock go straight ahead.
 - After a successful action the watch re-reads that screen's group after
-  3 s and again after 10 s, and vibrates.
+  3 s and again after 10 s.
+- `page/screens/buzz.js` holds the only vibrations: one tap plus a green line
+  (sent), two taps plus an orange notice (failed or not confirmed).
+- With a charging script, `cargar` only accepts one of the answers written in
+  the settings; choosing it is the confirmation. See `charging-script.md`.
 
 ## Seasons, heating and cooling
 

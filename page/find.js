@@ -7,7 +7,7 @@ import { createWidget, widget, prop } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
 import { setPageBrightTime } from '@zos/display'
 import { onGesture } from '@zos/interaction'
-import { Geolocation, Compass, Vibrator, VIBRATOR_SCENE_SHORT_LIGHT } from '@zos/sensor'
+import { Geolocation, Compass } from '@zos/sensor'
 import { px } from '@zos/utils'
 import { BasePage } from '@zeppos/zml/base-page'
 import { createT } from '../lib/i18n.js'
@@ -15,7 +15,8 @@ import { detectLang } from '../lib/detect-lang.js'
 import { COLORS, positionTime } from '../lib/format.js'
 import { distance, bearing, arrowAngle, walkingMinutes, distanceText, validPoint } from '../lib/geo.js'
 import { createText, createRoundButton, createClock, clockText } from './screens/common.js'
-import { notice, cancelLayer } from './screens/layers.js'
+import { cancelLayer } from './screens/layers.js'
+import { orderDone, orderFailed } from './screens/buzz.js'
 import { ACTION_ERRORS, READ_ERRORS } from './screens/errors.js'
 
 const HERE_M = 25
@@ -139,10 +140,10 @@ Page(
         this.request({ method: 'ACCION', params: { action, value: null } })
           .then((r) => {
             if (ctx.closed) return
-            if (r && r.ok === true) new Vibrator().start({ mode: VIBRATOR_SCENE_SHORT_LIGHT })
-            else notice(ctx, t((r && (ACTION_ERRORS[r.code] || READ_ERRORS[r.error])) || 'err_action_generic'))
+            if (r && r.ok === true) orderDone(ctx)
+            else orderFailed(ctx, t((r && (ACTION_ERRORS[r.code] || READ_ERRORS[r.error])) || 'err_action_generic'))
           })
-          .catch(() => { if (!ctx.closed) notice(ctx, t('err_phone')) })
+          .catch(() => { if (!ctx.closed) orderFailed(ctx, t('err_phone')) })
           .then(() => {
             ctx.busy = false
             if (!ctx.closed) refs.label.setProperty(prop.TEXT, text)

@@ -1,7 +1,9 @@
 // @zos/sensor mock: counts vibrations
-export const VIBRATOR_SCENE_SHORT_LIGHT = 5
+export const VIBRATOR_SCENE_SHORT_STRONG = 'one'
+export const VIBRATOR_SCENE_NOTIFICATION = 'two'
 export class Vibrator {
-  start() {
+  start({ mode }) {
+    globalThis.__FALSOS.buzz = mode
     globalThis.__FALSOS.vibrations += 1
   }
   stop() {}

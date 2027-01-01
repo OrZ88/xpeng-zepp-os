@@ -18,7 +18,7 @@ test('t translates both ways and fills {params}', () => {
   assert.equal(t('es', 'remaining', { time: '1 h 20 min' }), 'Quedan 1 h 20 min')
   // every placeholder is replaced, also when it appears twice
   assert.equal(t('en', 'km', { n: '12' }), '12 km')
-  assert.equal(t('es', 'charge_to_now', { n: 85 }), 'Cargar hasta (ahora 85 %)')
+  assert.equal(t('es', 'charge_to_now', { n: 85 }), 'Límite del coche (ahora 85 %)')
 })
 
 test('t falls back to English, then to the key itself (never a crash)', () => {

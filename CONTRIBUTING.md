@@ -26,10 +26,10 @@ npm test      # all tests must pass before and after your change
 | `setting/` | The settings page shown in the Zepp app |
 | `app-widget/` | The quick card |
 | `lib/` | Pure modules, no Zepp OS imports: run and test in plain node |
-| `assets/common.r/` | Icons and the car picture |
+| `assets/common.r/` | Icons and the car photos |
 | `test/` | Test suite (`node --test`) and Zepp OS mocks |
-| `docs/` | Architecture, heating script example, notices |
-| `art/` | Original SVG drawings (the car, the screen mock-ups) |
+| `docs/` | Architecture, script examples, notices |
+| `art/` | SVG drawings of the screens |
 
 ## Ground rules
 

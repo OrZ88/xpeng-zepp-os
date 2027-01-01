@@ -47,6 +47,11 @@ const NO_SCRIPT = normalizeSettings({
   script_parar: ''
 })
 
+// With a charging script the watch asks how much to charge
+const CHARGE = Object.assign({}, SETTINGS, {
+  script_cargar: 'script.car_charge', script_cargar_parar: 'script.car_charge_stop', cargar_opciones: 'work,40,75,100', modelo: 'g9'
+})
+
 // fake fetch: records every request and answers through a function
 function fakeFetch(responder) {
   const log = []
@@ -80,7 +85,7 @@ test('the URL is cleaned and validated (https:// and no trailing slash)', () => 
 
 test('fresh defaults: everything empty, nothing ready', () => {
   const a = normalizeSettings({})
-  assert.deepEqual(a, { ha_url: '', ha_token: '', usuario: '', vin: '', script_calentar: '', script_parar: '', script_enfriar: '', script_enfriar_parar: '' })
+  assert.deepEqual(a, { ha_url: '', ha_token: '', usuario: '', vin: '', script_calentar: '', script_parar: '', script_enfriar: '', script_enfriar_parar: '', script_cargar: '', script_cargar_parar: '', cargar_opciones: '', modelo: 'g6' })
   assert.equal(readSettings({ getItem: () => null }).ha_url, '')
   // not ready -> the app reports 'sin_configurar' and sends nothing
   assert.equal(settingsReady(a), false)
@@ -184,7 +189,7 @@ const VALID = {
 }
 
 test('closed list: only known actions are translated', () => {
-  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, VALID[a] || null, SETTINGS), a)
+  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, a === 'cargar' ? '75' : VALID[a] || null, CHARGE), a)
   for (const a of ['abrir_coche', 'calentar', 'buscar', 'max_calor_si', 'constructor']) {
     assert.throws(() => translateAction(a, null, SETTINGS), /accion_desconocida/)
   }
@@ -630,4 +635,41 @@ test('URL with user@, path or spaces: rejected and the key is not sent', () => {
   const accepts = (ha_url) => validateSettings(normalizeSettings({ ha_url, ha_token: 'x', usuario: 'u', vin: 'v' })).ok
   for (const u of ['https://ha.example.com@other.com', 'https://ha.example.com/path', 'https://ha example.com', 'http://ha.example.com']) assert.equal(accepts(u), false, u)
   for (const u of ['https://ha.example.com', 'https://ha.example.com/', 'https://192.0.2.5:8123']) assert.equal(accepts(u), true, u)
+})
+
+// ---- Charging script and car model ------------------------------------------------
+
+test('charge: only an answer of the settings, passed on to the script', () => {
+  assert.deepEqual(translateAction('cargar', 'work', CHARGE), [CALL('script', 'turn_on', { entity_id: 'script.car_charge', variables: { target: 'work', objetivo: 'work' } })])
+  for (const v of [null, 75, '80', '', 'WORK', { target: '75' }]) assert.throws(() => translateAction('cargar', v, CHARGE), /valor/)
+  assert.throws(() => translateAction('cargar', '75', SETTINGS), /valor/, 'no script, no order')
+})
+
+test('charge stop: the stop script, or cancel the script and the car, or just the car', () => {
+  const car = CALL('switch', 'turn_off', { entity_id: 'switch.xpeng_123456_charging' })
+  assert.deepEqual(translateAction('cargar_parar', null, CHARGE), [CALL('script', 'turn_on', { entity_id: 'script.car_charge_stop' })])
+  assert.deepEqual(translateAction('cargar_parar', null, Object.assign({}, CHARGE, { script_cargar_parar: '' })), [CALL('script', 'turn_off', { entity_id: 'script.car_charge' }), car])
+  assert.deepEqual(translateAction('cargar_parar', null, SETTINGS), [car])
+})
+
+test('charge answers: cleaned, up to 4, numbers 1-100 or short words; ignored without a script', () => {
+  const check = (cargar_opciones, script_cargar = 'script.x') => validateSettings(normalizeSettings({ ha_url: 'https://x', ha_token: 't', usuario: 'u', vin: 'a', script_cargar, cargar_opciones })).errors.cargar_opciones
+  for (const good of ['50, 75 %,100', 'Trabajo,40,75,100', '1']) assert.equal(check(good), undefined, good)
+  for (const bad of ['', ',', '0', '101', '1,2,3,4,5', 'a;b', 'averylongword']) assert.equal(check(bad), 'err_options', bad)
+  assert.equal(check('', ''), undefined)
+  // a mistake there blocks neither the lock nor the climate
+  const wrong = Object.assign({}, CHARGE, { cargar_opciones: '50;75' })
+  assert.equal(settingsReady(wrong), true)
+  assert.equal(translateAction('cargar', '75', wrong)[0].service, 'turn_on')
+  assert.equal(normalizeSettings({ modelo: '../x' }).modelo, 'g6')
+})
+
+test('charging reads the script too; the main group says which car to draw', async () => {
+  const f = fakeFetch((o) => haState(o.url.endsWith('script.car_charge') ? 'on' : 'off'))
+  const r = await readGroup({ fetchImpl: f, settings: CHARGE, group: 'carga' })
+  assert.deepEqual(r.data.opciones, ['work', '40', '75', '100'])
+  assert.equal(r.data.preparando, 'on')
+  const plain = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' })
+  assert.equal(plain.data.opciones, undefined)
+  assert.equal((await readGroup({ fetchImpl: f, settings: CHARGE, group: 'principal' })).data.modelo, 'g9')
 })

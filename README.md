@@ -62,6 +62,9 @@ issue template lets you share what worked.
 <td align="center" width="33%"><img src="docs/images/en/confirm.png" width="230" alt="Confirmation"><br><b>Confirmation</b></td>
 <td align="center" width="33%"><img src="docs/images/en/card.png" width="230" alt="Quick card"><br><b>Quick card</b></td>
 </tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/en/how-much.png" width="230" alt="How much to charge?"><br><b>How much to charge?</b></td>
+</tr>
 </table>
 
 These images are drawn from the widgets the app really creates, with made-up
@@ -76,6 +79,9 @@ data.
   front and rear defrost, maximum cold, seat heating and ventilation,
   steering wheel, windows, trunk, charge port, charge limit (80, 90 or
   100 %), start and stop charging, lights, horn.
+- **Charge how much?**: with your own charging script, the watch asks and
+  passes your answer on.
+- **Your model**: pick G6, G9 or P7 on the phone and the watch shows it.
 - **Winter or summer**: one switch on the watch changes the main button from
   **Heat** to **Cool** and swaps the climate and seat controls.
 - **Find the car**: an arrow, the distance in a straight line and the rough
@@ -211,7 +217,10 @@ address; the short-lived access token stays in memory. **Disconnect** in the
 same page revokes that grant in Home Assistant.
 
 If you use your own heating or cooling scripts (optional), fill them under
-**Advanced** too — see [docs/heating-script.md](docs/heating-script.md).
+**Advanced** too — see [docs/heating-script.md](docs/heating-script.md). A
+charging script goes there as well: see
+[docs/charging-script.md](docs/charging-script.md). Under **Your car**, choose
+the model whose picture you want on the watch.
 
 The first time you open **Find**, the watch may ask for permission to use
 its location.
@@ -256,9 +265,13 @@ steering wheel; in summer, the ventilation of the two front seats.
 
 ### Charging
 
-Battery arc, power and time remaining. **Charge to** sets the limit to 80, 90
+Battery arc, power and time remaining. **Car limit** sets the limit to 80, 90
 or 100 %; a limit set elsewhere is written next to the title. **Start**
 appears when the car is plugged in and idle, **Stop** while it charges.
+
+With a [charging script](docs/charging-script.md), **Charge** takes the place
+of **Start**: it asks how much and sends your choice to the script. While the
+script waits, the screen says *Plug the car in*.
 
 ### Settings
 
@@ -274,6 +287,17 @@ straight line, at 75 m per minute). The position is the last one the car
 reported; its time is shown, and in a garage without coverage it can be old.
 If the arrow is missing, move the watch in a figure 8 to calibrate the
 compass. **Lights** and **Horn** help over the last meters.
+
+## What the vibrations mean
+
+The watch only vibrates to answer an order to the car:
+
+- **One tap** and green text, *Sent to the car*: Home Assistant accepted it.
+- **Two taps** and orange text: it failed, or nobody confirmed it. The text
+  says which: after *No response: check the car*, look before repeating.
+
+Accepted is not the same as done: the car may take a while, and the screen
+reads it again 3 and 10 seconds later.
 
 ## Buttons and confirmations
 
@@ -296,6 +320,7 @@ compass. **Lights** and **Horn** help over the last meters.
 | Seats | Each seat, wheel | Next level | No |
 | Charging | 80%, 90%, 100% | Set the charge limit | No |
 | Charging | Start | Start charging | No |
+| Charging | Charge (with a script) | Ask how much, then run your script | Your answer is the confirmation |
 | Charging | Stop | Stop charging | Yes — *Stop charging?* |
 
 A confirmation shows a large circle with *Tap again*. Tap it within 4 seconds

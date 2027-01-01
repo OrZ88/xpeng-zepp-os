@@ -8,7 +8,7 @@ import { createWidget, widget, prop, align, getAppWidgetSize, setAppWidgetSize }
 import { localStorage } from '@zos/storage'
 import { push } from '@zos/router'
 import { px } from '@zos/utils'
-import { COLORS, batteryColor, dataTime } from '../lib/format.js'
+import { COLORS, carImage, batteryColor, dataTime } from '../lib/format.js'
 import { createT } from '../lib/i18n.js'
 
 const HEIGHT = 190
@@ -36,6 +36,7 @@ function paint() {
     w.setProperty(prop.TEXT, text)
     w.setProperty(prop.COLOR, color)
   }
+  refs.car.setProperty(prop.SRC, carImage(d.modelo))
   set(refs.pct, none(d.bateria) ? '--%' : `${Math.round(d.bateria)}%`, batteryColor(d.bateria))
   set(refs.km, none(d.autonomia) ? t('no_value_km') : t('km', { n: Math.round(d.autonomia) }), COLORS.TEXT)
   if (d.cierre === 'locked') set(refs.lock, t('locked'), COLORS.GREEN)
@@ -54,9 +55,10 @@ AppWidget({
       normal_color: COLORS.BACKGROUND, press_color: COLORS.CIRCLE, text: '',
       click_func: () => push({ url: 'page/index' })
     })
-    createWidget(widget.IMG, {
-      x: px(16), y: px(20), w: px(195), h: px(90), src: 'car.png', auto_scale: true
-    }).setEnable(false)
+    refs.car = createWidget(widget.IMG, {
+      x: px(16), y: px(20), w: px(195), h: px(90), src: carImage(), auto_scale: true
+    })
+    refs.car.setEnable(false)
     const x = px(216)
     const text = (xx, y, width, size, color) => {
       const w = createWidget(widget.TEXT, {

@@ -62,6 +62,9 @@ plantilla de issue *Tested device report* sirve para contar qué funcionó.
 <td align="center" width="33%"><img src="docs/images/es/confirm.png" width="230" alt="Confirmación"><br><b>Confirmación</b></td>
 <td align="center" width="33%"><img src="docs/images/es/card.png" width="230" alt="Tarjeta rápida"><br><b>Tarjeta rápida</b></td>
 </tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/es/how-much.png" width="230" alt="¿Cuánto quieres cargar?"><br><b>¿Cuánto quieres cargar?</b></td>
+</tr>
 </table>
 
 Estas imágenes se dibujan con los elementos que la app crea de verdad, con
@@ -76,6 +79,9 @@ datos inventados.
   enfriar el coche, desempañar delante y detrás, máximo frío, asientos
   calefactados y ventilados, volante, ventanas, maletero, puerto de carga,
   límite de carga (80, 90 o 100 %), empezar y parar la carga, luces y claxon.
+- **¿Cuánto quieres cargar?**: con tu propio script de carga, el reloj te lo
+  pregunta y le pasa la respuesta.
+- **Tu modelo**: elige G6, G9 o P7 en el móvil y el reloj lo muestra.
 - **Invierno o verano**: un interruptor en el reloj cambia el botón principal
   de **Calentar** a **Enfriar** y los controles de clima y asientos.
 - **Dónde está el coche**: una flecha, la distancia en línea recta y los
@@ -216,7 +222,9 @@ en Home Assistant.
 
 Si usas tus propios scripts de calentar o enfriar (opcional), rellénalos
 también en **Advanced**: ver
-[docs/heating-script.md](docs/heating-script.md) (en inglés).
+[docs/heating-script.md](docs/heating-script.md) (en inglés). El de carga va en
+el mismo sitio: ver [docs/charging-script.md](docs/charging-script.md). En
+**Tu coche** eliges el modelo cuya foto quieres ver en el reloj.
 
 La primera vez que abras **Buscar**, el reloj puede pedir permiso para usar
 su ubicación.
@@ -261,10 +269,14 @@ calefactados y el volante; en verano, la ventilación de los dos delanteros.
 
 ### Carga
 
-Arco de batería, potencia y tiempo restante. **Cargar hasta** fija el límite en
+Arco de batería, potencia y tiempo restante. **Límite del coche** fija el límite en
 80, 90 o 100 %; si se puso otro desde fuera, se escribe junto al título.
 **Empezar** aparece con el coche enchufado y sin cargar; **Parar**, mientras
 carga.
+
+Con un [script de carga](docs/charging-script.md), **Cargar** sustituye a
+**Empezar**: pregunta cuánto y le pasa tu elección al script. Mientras el
+script espera, la pantalla dice *Enchufa el coche*.
 
 ### Ajustes
 
@@ -280,6 +292,17 @@ garaje sin cobertura puede ser antigua. Si no sale la flecha, mueve el reloj
 haciendo un 8 para calibrar la brújula. **Luces** y **Claxon** ayudan en los
 últimos metros.
 
+## Qué significan las vibraciones
+
+El reloj solo vibra para contestar a una orden al coche:
+
+- **Un toque** y texto verde, *Enviado al coche*: Home Assistant la aceptó.
+- **Dos toques** y texto naranja: ha fallado, o nadie lo ha confirmado. El
+  texto lo dice: con *Sin respuesta: comprueba el coche*, mira antes de repetir.
+
+Aceptada no es lo mismo que hecha: el coche puede tardar, y la pantalla vuelve
+a leerlo a los 3 y a los 10 segundos.
+
 ## Botones y confirmaciones
 
 | Pantalla | Botón | Qué hace | ¿Segundo toque? |
@@ -289,7 +312,7 @@ haciendo un 8 para calibrar la brújula. **Luces** y **Claxon** ayudan en los
 | Principal | X-Guard | Activar X-Guard | No |
 | Principal | Vigilando | Quitar X-Guard | Sí — *¿Quitar la vigilancia?* |
 | Principal, Clima | Calentar / Enfriar y luego Parar | Preparar el coche y parar | No |
-| Principal | Dibujo del coche / línea del dato | Pedir datos frescos | No |
+| Principal | Foto del coche / línea del dato | Pedir datos frescos | No |
 | Controles | Ventanas, Maletero, Puerto | Ventilar o abrir | Sí |
 | Controles | Los mismos, si están abiertos | Cerrar | No |
 | Controles | Buscar | Abrir *Dónde está el coche* | No |
@@ -301,6 +324,7 @@ haciendo un 8 para calibrar la brújula. **Luces** y **Claxon** ayudan en los
 | Asientos | Cada asiento y el volante | Nivel siguiente | No |
 | Carga | 80%, 90%, 100% | Fijar el límite de carga | No |
 | Carga | Empezar | Empezar a cargar | No |
+| Carga | Cargar (con script) | Preguntar cuánto y lanzar tu script | Tu respuesta es la confirmación |
 | Carga | Parar | Parar la carga | Sí — *¿Parar la carga?* |
 
 La confirmación muestra un círculo grande con *Toca otra vez*. Tócalo en menos
@@ -403,7 +427,7 @@ Si encuentras un problema de seguridad, repórtalo en privado:
 | --- | --- | --- |
 | *Sin datos* / `--` | Falta una entidad o es desconocida | Comprueba el identificador y que la entidad existe (Herramientas para desarrolladores → Estados) |
 | *Sin datos todavía* | La app aún no tiene valor para ese control | Abre la app y espera a que lea; comprueba que la entidad existe |
-| *Dato de hace N h* (naranja) | El coche duerme y su dato es viejo | Toca el dibujo del coche para pedir datos frescos; despierta el coche si hace falta |
+| *Dato de hace N h* (naranja) | El coche duerme y su dato es viejo | Toca la foto del coche para pedir datos frescos; despierta el coche si hace falta |
 | *Sin conexión con Home Assistant* | El servidor no responde | Revisa la dirección, el certificado HTTPS y que el móvil llegue a tu Home Assistant |
 | *Home Assistant dio un error* | El servidor respondió pero lo rechazó todo | Comprueba que el usuario del reloj existe; mira el registro de Home Assistant |
 | *No se pudo leer el coche* | No se pudo leer una pantalla | Revisa el identificador y las entidades de esa pantalla |

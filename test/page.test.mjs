@@ -518,6 +518,90 @@ test('charging: start only plugged in and idle, stop asks first, hidden unplugge
   assert.equal(actions(env)[1].params.action, 'carga_parar')
 })
 
+const ASKING = Object.assign({}, ALL.carga, { cargando: 'off', enchufado: 'off', opciones: ['work', '40', '75', '100'], preparando: 'off' })
+
+test('charge with a script: asks how much, sends that answer once; cancel sends nothing', async () => {
+  for (const width of [480, 466]) {
+    for (const [x, y, value] of [[172, 170, 'work'], [308, 170, '40'], [172, 298, '75'], [308, 298, '100']]) {
+      const env = await createEnv(width)
+      go(4)
+      env.ctx.paintGroup('carga', ASKING)
+      tap(env, 240, 394, 4)
+      assert.ok(findLabel(env, 'How much to charge?') && findLabel(env, 'Work') && findLabel(env, '40%'))
+      advance(200)
+      tap(env, x, y, 4)
+      assert.equal(actions(env).length, 0, 'the same finger does not choose by accident')
+      advance(500)
+      tap(env, 20, 240, 4) // misses every answer
+      assert.equal(env.ctx.state.layer.kind, 'choose')
+      advance(500)
+      tap(env, x, y, 4)
+      tap(env, x, y, 4)
+      assert.deepEqual(actions(env).map((a) => a.params), [{ action: 'cargar', value }])
+    }
+  }
+  const env = await createEnv(480)
+  go(4)
+  env.ctx.paintGroup('carga', ASKING)
+  tap(env, 240, 394, 4)
+  advance(500)
+  tap(env, 240, 405, 4) // cancel
+  assert.equal(env.ctx.state.layer, null)
+  advance(500)
+  tap(env, 240, 394, 4)
+  advance(15000) // forgotten: it closes itself
+  assert.equal(env.ctx.state.layer, null)
+  tap(env, 240, 298, 4) // a late finger does not press the limit below
+  assert.equal(actions(env).length, 0)
+})
+
+test('charge with a script: waiting for the plug says so, and Stop goes through the script', async () => {
+  const env = await createEnv(480)
+  go(4)
+  for (const data of [{ preparando: 'on' }, { cargando: 'on' }]) {
+    env.ctx.paintGroup('carga', Object.assign({}, ASKING, data))
+    if (data.preparando) assert.ok(findLabel(env, 'Plug the car in'))
+    const before = actions(env).length
+    tap(env, 240, 394, 4)
+    advance(600)
+    tap(env, 240, 230, 4)
+    assert.equal(actions(env)[before].params.action, 'cargar_parar')
+    actions(env)[before].resolve({ ok: true })
+    await drain()
+    await drain()
+    advance(500)
+  }
+})
+
+test('vibration: one tap with green text when sent, two with orange when not', async () => {
+  for (const file of ['index', 'find']) {
+    for (const [answer, mode, text, color] of [[{ ok: true }, 'one', 'Sent to the car', 0x4ade80], [{ ok: false, code: 'ha_error' }, 'two', 'Home Assistant gave an error', 0xfb923c], [null, 'two', 'No phone connection', 0xfb923c]]) {
+      const env = await createEnv(480, 'en', { file })
+      if (file === 'index') env.ctx.paintGroup('principal', PRINCIPAL)
+      assert.equal(globalThis.__FALSOS.vibrations, 0)
+      tap(env, file === 'index' ? 240 : 180, file === 'index' ? 394 : 392)
+      const order = actions(env)[0]
+      if (answer) order.resolve(answer)
+      else order.reject(new Error('no phone'))
+      await drain()
+      await drain()
+      assert.equal(globalThis.__FALSOS.vibrations, 1)
+      assert.equal(globalThis.__FALSOS.buzz, mode)
+      assert.equal(findLabel(env, text).opts.color, color)
+      advance(3100)
+      assert.equal(findLabel(env, text), null, 'the text goes away')
+    }
+  }
+})
+
+test('the car drawn is the model chosen on the phone', async () => {
+  const env = await createEnv(480)
+  const car = globalThis.__FALSOS.widgets.find((w) => w.type === 2 && w.opts.src === 'car-g6.png')
+  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { modelo: 'p7' }))
+  assert.equal(car.props.SRC, 'car-p7.png')
+  for (const m of ['g6', 'g9', 'p7']) assert.ok(existsSync(`${ROOT}assets/common.r/car-${m}.png`))
+})
+
 test('charge limit: tapping the current one sends nothing; another value is written', async () => {
   const env = await createEnv(480)
   go(4)
@@ -525,7 +609,7 @@ test('charge limit: tapping the current one sends nothing; another value is writ
   tap(env, 240, 290, 4)
   assert.equal(actions(env).length, 0)
   env.ctx.paintGroup('carga', Object.assign({}, ALL.carga, { limite: 85 }))
-  assert.ok(findLabel(env, 'Charge to (now 85 %)'))
+  assert.ok(findLabel(env, 'Car limit (now 85 %)'))
 })
 
 test('what is open shows in red, most serious first', async () => {
@@ -752,6 +836,7 @@ test('an English build shows no Spanish word anywhere', async () => {
   assert.equal(env.ctx.state.layer, null)
   // paint the other screens with data
   for (const g of Object.keys(ALL)) env.ctx.paintGroup(g, ALL[g])
+  advance(500) // the guard after a layer closes
   // open the unlock confirmation (layer texts as well)
   tap(env, 130, 366)
   assert.equal(env.ctx.state.layer.kind, 'confirm')
@@ -827,6 +912,11 @@ if (process.env.DUMP) {
           advance(500)
           tap(env, 130, 366)
           save(lang, 'confirm')
+          go(4)
+          env.ctx.paintGroup('carga', Object.assign({}, winter.carga, { cargando: 'off', opciones: [lang === 'es' ? 'trabajo' : 'work', '50', '75', '100'], preparando: 'off' }))
+          advance(500)
+          tap(env, 240, 394, 4)
+          save(lang, 'how-much')
         }
       }
       TIMERS.clear()

@@ -189,6 +189,7 @@ for (const lang of ['en', 'es']) {
   add('seats-winter', 'winter', 3)
   add('seats-summer', 'summer', 3)
   add('charging', 'winter', 4)
+  add('how-much', 'how-much', 4)
   add('settings', 'summer', 5)
   add('confirm', 'confirm', 0)
   add('find', 'find', 0)
