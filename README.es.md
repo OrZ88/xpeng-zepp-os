@@ -1,0 +1,469 @@
+# Mi XPENG para Amazfit
+
+![Mi XPENG para Amazfit](docs/images/hero.png)
+
+[![CI](https://github.com/OrZ88/xpeng-zepp-os/actions/workflows/ci.yml/badge.svg)](https://github.com/OrZ88/xpeng-zepp-os/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![Zepp OS](https://img.shields.io/badge/Zepp_OS-4.0-00b0d8.svg)
+
+**Mi XPENG** es una app no oficial para relojes redondos Amazfit (Zepp OS).
+Muestra en la muñeca el estado de tu coche XPENG — batería, autonomía, cierre,
+clima, carga, lo que esté abierto — y te deja actuar sobre él: cerrar y abrir,
+calentarlo o enfriarlo, abrir el maletero, fijar el límite de carga y volver
+andando a donde aparcaste.
+
+**[Prueba la galería interactiva](https://orz88.github.io/xpeng-zepp-os/)**: todas las
+pantallas, en invierno y en verano, desde el navegador.
+
+El reloj no habla con el coche ni con los servidores de XPENG: habla con **tu
+propio Home Assistant**, que a su vez se comunica con el coche a través de
+la [integración xpeng](https://github.com/xpengtoolkit/xpengtoolkit). Nada
+se envía a ningún otro sitio y nada se comparte con este proyecto.
+
+> ### No oficial, personal, bajo tu responsabilidad
+>
+> - Este proyecto no lo hacen, avalan ni respaldan ni XPENG, ni Amazfit, ni
+>   Zepp. Todos los nombres y marcas pertenecen a sus dueños.
+> - La app envía órdenes reales a un coche real. Abrir, ventilar, maletero y
+>   puerto de carga hacen que el coche reaccione en el mundo físico. Piensa
+>   antes de tocar.
+> - Es una herramienta personal, no un producto: no está en ninguna tienda
+>   de apps y no hay un equipo de soporte detrás.
+
+## Estado: con pruebas automáticas, todavía no en dispositivos reales
+
+Una batería de pruebas ejecuta las páginas reales de la app contra un reloj y
+un Home Assistant simulados por el propio proyecto. **No** se ha validado
+todavía en un reloj real ni con un coche real. Las pantallas están diseñadas
+para relojes redondos de 480 × 480 o 466 × 466 con Zepp OS API 4.0; cualquier
+otra combinación no está probada. Si la pruebas en un aparato real, la
+plantilla de issue *Tested device report* sirve para contar qué funcionó.
+
+## Pantallas
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/es/main-winter.png" width="230" alt="Principal, invierno"><br><b>Principal, invierno</b></td>
+<td align="center" width="33%"><img src="docs/images/es/main-summer.png" width="230" alt="Principal, verano"><br><b>Principal, verano</b></td>
+<td align="center" width="33%"><img src="docs/images/es/find.png" width="230" alt="Dónde está el coche"><br><b>Dónde está el coche</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/es/charging.png" width="230" alt="Carga"><br><b>Carga</b></td>
+<td align="center" width="33%"><img src="docs/images/es/climate-winter.png" width="230" alt="Clima, invierno"><br><b>Clima, invierno</b></td>
+<td align="center" width="33%"><img src="docs/images/es/climate-summer.png" width="230" alt="Clima, verano"><br><b>Clima, verano</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/es/seats-winter.png" width="230" alt="Asientos, invierno"><br><b>Asientos, invierno</b></td>
+<td align="center" width="33%"><img src="docs/images/es/seats-summer.png" width="230" alt="Asientos, verano"><br><b>Asientos, verano</b></td>
+<td align="center" width="33%"><img src="docs/images/es/controls.png" width="230" alt="Controles"><br><b>Controles</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/es/settings.png" width="230" alt="Ajustes"><br><b>Ajustes</b></td>
+<td align="center" width="33%"><img src="docs/images/es/confirm.png" width="230" alt="Confirmación"><br><b>Confirmación</b></td>
+<td align="center" width="33%"><img src="docs/images/es/card.png" width="230" alt="Tarjeta rápida"><br><b>Tarjeta rápida</b></td>
+</tr>
+</table>
+
+Estas imágenes se dibujan con los elementos que la app crea de verdad, con
+datos inventados.
+
+## Qué puedes hacer
+
+- **Leer**: batería, autonomía, kilómetros, hora del último dato, cierre,
+  X-Guard, qué está abierto, temperatura interior y objetivo, niveles de
+  asientos y volante, estado de carga, potencia, tiempo restante y límite.
+- **Actuar**: cerrar (activando X-Guard si quieres) y abrir, calentar o
+  enfriar el coche, desempañar delante y detrás, máximo frío, asientos
+  calefactados y ventilados, volante, ventanas, maletero, puerto de carga,
+  límite de carga (80, 90 o 100 %), empezar y parar la carga, luces y claxon.
+- **Invierno o verano**: un interruptor en el reloj cambia el botón principal
+  de **Calentar** a **Enfriar** y los controles de clima y asientos.
+- **Dónde está el coche**: una flecha, la distancia en línea recta y los
+  minutos andando aproximados.
+- **Idiomas**: español e inglés en el reloj, según su idioma. La página de
+  ajustes del móvil está solo en inglés (Zepp no da acceso al idioma del
+  teléfono).
+- **Confirmaciones**: abrir cosas, quitar X-Guard y parar la carga piden un
+  segundo toque en 4 segundos.
+- **Sin rastreo**: sin analíticas, sin cuentas, sin servidores de terceros.
+  Ver [Privacidad](#privacidad).
+
+## Requisitos
+
+- Un reloj Amazfit con Zepp OS y pantalla redonda de 480 × 480 o 466 × 466
+  (ver [Compatibilidad](#compatibilidad)).
+- La app Zepp en el móvil, con el modo desarrollador activado.
+- Un ordenador con Node.js 20 o superior.
+- Home Assistant accesible desde el móvil por **HTTPS** (certificado válido,
+  por ejemplo con [Nabu Casa](https://www.nabucasa.com) o con tu propio
+  proxy inverso), con la
+  [integración xpeng](https://github.com/xpengtoolkit/xpengtoolkit)
+  instalada y funcionando.
+- Un usuario de Home Assistant para el reloj que **no** sea administrador.
+
+## Compatibilidad
+
+Diseñada para dispositivos Zepp OS de pantalla redonda con API 4.0 y
+resolución 480 × 480 o 466 × 466. La app solo pide la plataforma `r`
+(redonda) y la API 4.0 en `app.json`; cualquier pantalla más pequeña,
+rectangular o más antigua no está probada y probablemente se verá mal.
+Todavía no se ha validado en ningún aparato real: ver
+[Estado](#estado-con-pruebas-automáticas-todavía-no-en-dispositivos-reales).
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    W["App del reloj<br>6 pantallas + tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
+    S["Página de ajustes<br>en la app Zepp"] -- "dirección, ID del coche,<br>usuario, contraseña" --> P
+    P -- "HTTPS, con el<br>usuario del reloj" --> HA["Tu Home Assistant"]
+    HA --> I["integración xpeng"]
+    I -- "nube" --> COCHE["Tu coche"]
+```
+
+En palabras:
+
+1. El reloj muestra seis pantallas que se recorren deslizando. Cuando una
+   pantalla necesita datos, se lo pide al servicio del móvil.
+2. Ese servicio entra en Home Assistant con el usuario que configuraste,
+   lee las entidades del coche una a una y ejecuta las órdenes que tocas.
+   Solo contacta con la dirección de Home Assistant que pongas, por HTTPS.
+3. Tu Home Assistant habla con el coche a través de la integración xpeng y
+   de la nube de XPENG. Esa parte es tarea de la integración, no de esta
+   app.
+
+La descripción técnica completa, con el protocolo de mensajes y las reglas
+de seguridad, está en [docs/architecture.md](docs/architecture.md) (en
+inglés).
+
+## Instalación
+
+Necesitas unos 30 minutos y ningún conocimiento de programación. El orden
+importa: primero Home Assistant, luego el reloj.
+
+### 1. Home Assistant: localiza las entidades de tu coche
+
+La [integración xpeng](https://github.com/xpengtoolkit/xpengtoolkit) debe
+estar ya instalada y tu coche debe aparecer en Home Assistant. Abre
+**Ajustes → Herramientas para desarrolladores → Estados** y busca `xpeng`.
+Verás entidades como estas:
+
+```
+sensor.xpeng_1234abcd_battery
+lock.xpeng_1234abcd_door_lock
+climate.xpeng_1234abcd_climate
+```
+
+La parte del medio (`1234abcd` en el ejemplo) es el **identificador del
+coche**. Apúntalo: lo pegarás en los ajustes de la app. Solo admite letras
+minúsculas y números.
+
+### 2. Home Assistant: crea un usuario para el reloj
+
+1. **Ajustes → Personas → Usuarios → Añadir usuario**.
+2. Elige un nombre (por ejemplo `reloj`) y una contraseña que puedas teclear
+   en un móvil.
+3. Déjalo **sin administrador** y **sin autenticación en dos pasos**: la app
+   no puede introducir un segundo código.
+
+Lee [Seguridad](#seguridad) antes de seguir: un usuario normal de Home
+Assistant puede controlar más cosas que las del coche.
+
+### 3. Zepp: cuenta de desarrollador y modo desarrollador
+
+1. Crea una cuenta gratuita en <https://developer.zepp.com>.
+2. En el móvil, abre la app Zepp → **Perfil → Ajustes → Acerca de** y toca el
+   icono de arriba **siete veces**. La app confirma que el modo
+   desarrollador queda activado.
+
+### 4. Compila la app e instálala en el reloj
+
+En tu ordenador:
+
+```sh
+git clone https://github.com/OrZ88/xpeng-zepp-os.git
+cd xpeng-zepp-os
+npm ci
+npx @zeppos/zeus-cli@1.10.3 login
+npx @zeppos/zeus-cli@1.10.3 preview
+```
+
+- `login` abre un navegador donde inicias sesión con la cuenta del paso 3.
+- `preview` muestra un código QR. Escanéalo con la app Zepp (el móvil debe
+  estar en la misma red que el ordenador) y la app se abre en el reloj.
+- Para empaquetar la app en lugar de previsualizarla, ejecuta
+  `npx --yes @zeppos/zeus-cli@1.10.3 build`.
+
+### 5. Primera configuración en el móvil
+
+En la app Zepp, abre **Mi XPENG** en la lista de apps del reloj y entra en
+sus ajustes:
+
+1. En **Advanced** (avanzado), pon la **dirección de Home Assistant**, por
+   ejemplo `https://ha.ejemplo.com`: solo la dirección, con `https://`, sin
+   ruta ni barra final.
+2. En **Advanced**, pon el **identificador del coche** que apuntaste en el
+   paso 1.
+3. Arriba, escribe el **usuario** (`reloj`) y su **contraseña**, y toca
+   **Test connection** (probar conexión). Debe responder
+   *Connected. You can now use the watch.*
+
+Qué pasa con tu contraseña: se usa una sola vez para entrar y luego se
+borra. El móvil guarda solo un permiso revocable ligado a la dirección de
+Home Assistant; el token de acceso de corta duración vive en memoria. El
+botón **Disconnect** (desconectar) de esa misma página revoca ese permiso
+en Home Assistant.
+
+Si usas tus propios scripts de calentar o enfriar (opcional), rellénalos
+también en **Advanced**: ver
+[docs/heating-script.md](docs/heating-script.md) (en inglés).
+
+La primera vez que abras **Buscar**, el reloj puede pedir permiso para usar
+su ubicación.
+
+Ya puedes abrir **Mi XPENG** en el reloj.
+
+### Lo que la integración puede no permitir
+
+Según su versión y sus opciones, la integración xpeng puede **no** permitir
+por defecto abrir el coche de forma remota, ventilar, abrir el maletero o el
+puerto de carga. Cuando ocurre, el reloj muestra *Home Assistant no lo
+permite* y el coche no hace nada. Revisa las opciones de la integración en
+Home Assistant (**Ajustes → Dispositivos y servicios → xpeng →
+Configurar**) y activa solo lo que aceptes.
+
+## Las pantallas en detalle
+
+### Principal
+
+Batería (verde por encima del 20 %, naranja hasta el 20 %, roja al 10 % o
+menos), autonomía y kilómetros. La línea de debajo muestra en rojo lo que esté
+abierto (*Maletero abierto +1* significa que hay algo más) o, si no, la hora
+del último dato. Al tocar el coche o esa línea se piden datos frescos. Tres
+botones: el cierre, **X-Guard** y **Calentar** / **Enfriar**.
+
+### Controles
+
+**Ventanas**, **Maletero** y **Puerto** (el de carga): abrir pide confirmación
+y cerrar va directo. **Buscar** abre *Dónde está el coche*.
+
+### Clima
+
+Temperatura interior y objetivo con **−** y **+** (de 15,5 a 32,5 °C; se envía
+una sola vez, un segundo después del último toque). Toca la temperatura
+objetivo para encender o apagar el clima. En invierno, desempañar **Delante** y
+**Detrás**; en verano, **Máx. frío** y **Ventilar** (asiento del conductor).
+
+### Asientos
+
+Cada toque pasa al nivel siguiente. En invierno, los cuatro asientos
+calefactados y el volante; en verano, la ventilación de los dos delanteros.
+
+### Carga
+
+Arco de batería, potencia y tiempo restante. **Cargar hasta** fija el límite en
+80, 90 o 100 %; si se puso otro desde fuera, se escribe junto al título.
+**Empezar** aparece con el coche enchufado y sin cargar; **Parar**, mientras
+carga.
+
+### Ajustes
+
+**Invierno** o **Verano**, la temperatura al preparar el coche en esa estación
+y **X-Guard al cerrar**. Se quedan en el reloj y no mandan ninguna orden.
+
+### Dónde está el coche
+
+La flecha señala el coche en línea recta desde donde estás: no conoce las
+calles. Los minutos son una estimación (un 30 % más que la línea recta, a 75 m
+por minuto). La posición es la última que dio el coche, con su hora: en un
+garaje sin cobertura puede ser antigua. Si no sale la flecha, mueve el reloj
+haciendo un 8 para calibrar la brújula. **Luces** y **Claxon** ayudan en los
+últimos metros.
+
+## Botones y confirmaciones
+
+| Pantalla | Botón | Qué hace | ¿Segundo toque? |
+| --- | --- | --- | --- |
+| Principal | Cerrado | Abrir el coche | Sí — *¿Abrir el coche?* |
+| Principal | Abierto | Cerrar el coche (y activar X-Guard, si lo elegiste) | No |
+| Principal | X-Guard | Activar X-Guard | No |
+| Principal | Vigilando | Quitar X-Guard | Sí — *¿Quitar la vigilancia?* |
+| Principal, Clima | Calentar / Enfriar y luego Parar | Preparar el coche y parar | No |
+| Principal | Dibujo del coche / línea del dato | Pedir datos frescos | No |
+| Controles | Ventanas, Maletero, Puerto | Ventilar o abrir | Sí |
+| Controles | Los mismos, si están abiertos | Cerrar | No |
+| Controles | Buscar | Abrir *Dónde está el coche* | No |
+| Dónde está el coche | Luces, Claxon | Encender las luces, tocar el claxon | No |
+| Clima | Delante, Detrás, Máx. frío | Sí / no | No |
+| Clima | Ventilar | Nivel siguiente del asiento del conductor | No |
+| Clima | − / + | Bajar / subir la temperatura objetivo | No |
+| Clima | Temperatura (centro inferior) | Clima encendido / apagado | No |
+| Asientos | Cada asiento y el volante | Nivel siguiente | No |
+| Carga | 80%, 90%, 100% | Fijar el límite de carga | No |
+| Carga | Empezar | Empezar a cargar | No |
+| Carga | Parar | Parar la carga | Sí — *¿Parar la carga?* |
+
+La confirmación muestra un círculo grande con *Toca otra vez*. Tócalo en menos
+de 4 segundos y la orden se ejecuta; si no, se cancela sola.
+
+Las órdenes se envían **exactamente una vez** y nunca se repiten solas: si el
+móvil o el servidor no responden, el reloj te pide que compruebes el coche.
+
+## Entidades que usa la app
+
+`<ID>` es el identificador de tu coche. Las entidades dependen de la versión de
+la integración y del coche: si falta una, su hueco muestra `--` o *Sin datos* y
+no se envía nada.
+
+| Entidad | Qué es | Dónde |
+| --- | --- | --- |
+| `sensor.xpeng_<ID>_battery` | Batería (%) | Principal, Carga |
+| `sensor.xpeng_<ID>_range` | Autonomía estimada | Principal |
+| `sensor.xpeng_<ID>_odometer` | Kilómetros totales | Principal |
+| `sensor.xpeng_<ID>_last_data_update` | Hora del último dato | Principal |
+| `lock.xpeng_<ID>_door_lock` | Cierre | Principal |
+| `switch.xpeng_<ID>_x_guard` | X-Guard | Principal |
+| `binary_sensor.xpeng_<ID>_bonnet`, `_trunk`, `_doors`, `_windows` | Qué está abierto | Principal |
+| `cover.xpeng_<ID>_windows`, `_trunk`, `_charge_port` | Ventanas, maletero, puerto de carga | Controles |
+| `sensor.xpeng_<ID>_latitude`, `_longitude` | Última posición del coche | Dónde está el coche |
+| `button.xpeng_<ID>_flash_lights`, `_honk_horn` | Luces y claxon | Dónde está el coche |
+| `button.xpeng_<ID>_force_update` | Pedir datos frescos | Principal |
+| `climate.xpeng_<ID>_climate` | Clima, temperatura interior y objetivo | Clima, Principal |
+| `switch.xpeng_<ID>_front_defrost`, `_rear_window_defroster` | Desempañar | Clima (invierno) |
+| `switch.xpeng_<ID>_maximum_cooling` | Máximo frío | Clima (verano) |
+| `select.xpeng_<ID>_driver_seat_heating`, `_passenger_seat_heating`, `_left_rear_seat_heating`, `_right_rear_seat_heating` | Asientos calefactados | Asientos (invierno) |
+| `select.xpeng_<ID>_steering_wheel_heating` | Volante calefactado | Asientos (invierno) |
+| `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Asientos ventilados | Asientos, Clima (verano) |
+| `binary_sensor.xpeng_<ID>_charging`, `_plugged_in` | Cargando, cable conectado | Carga |
+| `sensor.xpeng_<ID>_charge_power`, `_charge_current`, `_charge_time_remaining` | Potencia, corriente, tiempo restante | Carga |
+| `number.xpeng_<ID>_charge_limit` | Límite de carga (%) | Carga |
+| `switch.xpeng_<ID>_charging` | Empezar y parar la carga | Carga |
+| `script.<nombre>` | Tus scripts opcionales | Principal, Clima |
+
+## Calentar y enfriar: con o sin tus propios scripts
+
+Sin scripts (lo normal), **Calentar** y **Enfriar** encienden el clima, ponen la
+temperatura elegida en el reloj y el asiento del conductor al máximo de
+calefacción o ventilación; **Parar** apaga las dos cosas. **En este modo nada se
+apaga solo**: acuérdate de tocar **Parar**.
+
+Con tus propios scripts de Home Assistant decides qué pasa y cuánto dura, por
+ejemplo 15 minutos y apagar. Hay ejemplos completos en
+[docs/heating-script.md](docs/heating-script.md) (en inglés).
+
+## La tarjeta rápida
+
+La tarjeta muestra la última batería, autonomía, estado del cierre y hora
+del dato que la app guardó en el reloj. No puede hablar con el móvil (así
+funcionan las tarjetas de Zepp OS), por eso siempre enseña la hora del dato:
+si es vieja, abre la app para refrescar. Al tocarla se abre la app; nunca
+envía órdenes.
+
+## Privacidad
+
+- La app contacta con **un** solo servidor: la dirección de Home Assistant
+  que escribas. Por HTTPS y con tu propio usuario. No contacta con nada más.
+- Sin analíticas, sin informes de errores, sin cuentas, sin servicios de
+  terceros.
+- La contraseña se usa una vez para entrar y se borra; en el móvil queda solo
+  un permiso revocable ligado a la dirección. El token de acceso vive en
+  memoria unos 30 minutos.
+- *Dónde está el coche* compara dos posiciones: la del coche, leída de tu Home
+  Assistant, y la del GPS del reloj. La comparación se hace en el reloj; no se
+  guarda ninguna y la del reloj nunca sale de él.
+- El reloj guarda en su memoria local los últimos datos del coche para que
+  las pantallas se abran al instante; esa memoria no guarda ni la
+  posición ni credenciales.
+- Los datos de tu coche ya viajan por la nube de XPENG porque la integración
+  usa la infraestructura de la propia app del coche. Eso es inherente a la
+  integración y a tu coche; esta app no añade nada encima.
+
+## Seguridad
+
+- Crea en Home Assistant un usuario **solo para el reloj**, sin administrador
+  y sin autenticación en dos pasos.
+- Conoce el límite: en Home Assistant, un usuario normal (no administrador)
+  puede **leer y controlar todas las entidades de tu instancia**, no solo
+  las del coche. No hay permisos por entidad para usuarios locales en las
+  versiones actuales de Home Assistant. Protege en consecuencia tu móvil
+  y la contraseña de ese usuario.
+- Cómo revocar: **Disconnect** en los ajustes de la app revoca en el acto el
+  permiso en Home Assistant. Borrar el usuario en Home Assistant
+  (**Ajustes → Personas → Usuarios**) también invalida la sesión guardada en
+  el móvil. Usa ambas cosas cuando dejes de usar la app.
+- La app solo acepta direcciones `https://`, nunca envía una orden dos veces
+  y pide un segundo toque antes de cualquier cosa que abra el coche.
+
+Si encuentras un problema de seguridad, repórtalo en privado:
+[SECURITY.md](SECURITY.md) (en inglés).
+
+## Resolución de problemas
+
+| Mensaje | Significado | Qué hacer |
+| --- | --- | --- |
+| *Sin datos* / `--` | Falta una entidad o es desconocida | Comprueba el identificador y que la entidad existe (Herramientas para desarrolladores → Estados) |
+| *Sin datos todavía* | La app aún no tiene valor para ese control | Abre la app y espera a que lea; comprueba que la entidad existe |
+| *Dato de hace N h* (naranja) | El coche duerme y su dato es viejo | Toca el dibujo del coche para pedir datos frescos; despierta el coche si hace falta |
+| *Sin conexión con Home Assistant* | El servidor no responde | Revisa la dirección, el certificado HTTPS y que el móvil llegue a tu Home Assistant |
+| *Home Assistant dio un error* | El servidor respondió pero lo rechazó todo | Comprueba que el usuario del reloj existe; mira el registro de Home Assistant |
+| *No se pudo leer el coche* | No se pudo leer una pantalla | Revisa el identificador y las entidades de esa pantalla |
+| *Sin conexión con el móvil* | El reloj no llega al móvil | Abre la app Zepp, ten el móvil cerca, revisa el Bluetooth |
+| *Vuelve a poner la contraseña en la app Zepp* | El permiso guardado ya no vale | Escribe la contraseña otra vez en los ajustes; si ese usuario usa 2FA, usa uno sin segundo código |
+| *Clave incorrecta (401)* | Home Assistant rechazó el token de acceso | Lo mismo: entra de nuevo desde la página de ajustes |
+| *Home Assistant no lo permite* | La orden fue rechazada (400/500) | Normalmente la integración no permite abrir, ventilar, maletero o puerto; revisa sus opciones |
+| *Cerrado, pero X-Guard no se activó* | El cierre fue bien y la segunda orden no | Toca **X-Guard** otra vez |
+| *Buscando GPS…* | El reloj aún no tiene posición | Sal al exterior y espera un poco |
+| *El coche no da su posición* | La integración no tiene coordenadas | Comprueba las entidades de latitud y longitud |
+| *Sin respuesta: comprueba el coche* | Se envió la orden pero no hubo respuesta | Las órdenes no se repiten: comprueba el coche tú mismo |
+| *Acción no permitida* / *No se pudo hacer* | La acción no se pudo ejecutar | Revisa las entidades implicadas y el registro de la integración |
+| Ajustes: *Usuario o contraseña incorrectos* | Home Assistant rechazó el acceso | Vuelve a escribir el usuario y la contraseña del reloj |
+| Ajustes: *Ese usuario pide un segundo código* | El usuario tiene 2FA | Usa un usuario sin autenticación en dos pasos |
+| Ajustes: *Sin respuesta del servidor* | La dirección no respondió | Revisa la dirección y la red |
+
+## Desarrollo y pruebas
+
+```sh
+npm ci
+npm test                              # node --test, sin necesidad de reloj
+npx --yes @zeppos/zeus-cli@1.10.3 build
+```
+
+- Toda la lógica de Home Assistant está en `lib/ha.js` (pura, sin imports de
+  Zepp OS), así que corre con node normal; el reloj y el móvil solo la conectan.
+- La interfaz entre reloj y móvil es un protocolo cerrado de grupos de
+  estado y acciones con códigos de error; ver
+  [docs/architecture.md](docs/architecture.md).
+- Todo el texto visible sale de `lib/i18n.js` (inglés y español).
+- El CI ejecuta las pruebas en Node 20 y 22
+  ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+
+Las reglas del proyecto están en [CONTRIBUTING.md](CONTRIBUTING.md) (en
+inglés).
+
+## Contribuir
+
+Los informes de errores, de dispositivos probados, las traducciones y los
+arreglos pequeños son bienvenidos. Lee primero
+[CONTRIBUTING.md](CONTRIBUTING.md); para problemas de seguridad usa
+[SECURITY.md](SECURITY.md), nunca un issue público.
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE). Los recursos de terceros y sus licencias están
+en [docs/NOTICE.md](docs/NOTICE.md).
+
+## Agradecimientos
+
+- [XpengHA](https://github.com/kabuumsound/XpengHA) de kabuumsound — la idea
+  original de una app de reloj para XPENG a través de Home Assistant (Wear
+  OS, MIT). Este proyecto no comparte código con ella.
+- [xpengtoolkit](https://github.com/xpengtoolkit/xpengtoolkit) — la
+  integración de Home Assistant que hace posible todo esto.
+- [Pictogrammers](https://pictogrammers.com) — los iconos Material Design
+  Icons que usa la app.
+
+## Marcas
+
+XPENG, Amazfit y Zepp son marcas de sus respectivos dueños. Este proyecto no
+está afiliado, avalado ni conectado con ninguna de ellas, y usa los nombres
+solo para describir con qué funciona el software.

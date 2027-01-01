@@ -1,0 +1,57 @@
+import { BaseSideService } from '@zeppos/zml/base-side'
+import { readGroup, runAction, testConnection, createSession } from '../lib/ha.js'
+
+let session = null
+const getSession = () => session || (session = createSession({ fetchImpl: fetch, storage: settingsStorage }))
+
+AppSideService(
+  BaseSideService({
+    onInit() {},
+
+    // The watch only asks for state groups or actions of the closed list.
+    // Answers carry CODES, never text: the watch translates them (lib/i18n.js).
+    async onRequest(req, res) {
+      try {
+        if (req.method !== 'ESTADO' && req.method !== 'ACCION') return res(null, { ok: false, error: 'unknown_method' })
+
+        const s = await getSession().settings()
+        if (s.error) return res(null, { ok: false, error: s.error })
+
+        // An action is NEVER retried: a retry could send the order to the car twice
+        const r =
+          req.method === 'ESTADO'
+            ? await readGroup({ fetchImpl: fetch, settings: s.settings, group: req.params.group, season: req.params.season })
+            : await runAction({ fetchImpl: fetch, settings: s.settings, action: req.params.action, value: req.params.value })
+        // Rejected access: the next request will ask for a new one
+        if (r.error === 'token' || r.code === 'token') getSession().forgetAccess()
+        return res(null, r)
+      } catch (e) {
+        // No error details go to any log: they must not contain secrets
+        return res(null, { ok: false, error: 'inesperado' })
+      }
+    },
+
+    // zml delivers {key, newValue, oldValue}
+    async onSettingsChange({ key, newValue }) {
+      if (!newValue || ['clave_nueva', 'probar', 'salir'].indexOf(key) < 0) return
+      try {
+        if (key === 'salir') return await getSession().logout()
+        const s = await getSession().settings()
+        if (key === 'clave_nueva') {
+          // If another login was already running, the new password stays
+          // pending: it is used now.
+          if (settingsStorage.getItem('clave_nueva') && s.error !== 'red') await getSession().settings()
+          return // settings() has already left the result for the page
+        }
+        const r = s.error ? { code: s.error } : await testConnection({ fetchImpl: fetch, settings: s.settings })
+        settingsStorage.setItem('resultado_prueba', r.code)
+      } catch (e) {
+        settingsStorage.setItem('resultado_prueba', 'err_no_response')
+      }
+    },
+
+    onRun() {},
+
+    onDestroy() {}
+  })
+)

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" width="520" height="520">
+  <circle cx="260" cy="260" r="258" fill="#34343c"/>
+    <circle cx="260" cy="260" r="254" fill="#17171b"/>
+    <g transform="translate(20,20)">
+      <clipPath id="scr-settings"><circle cx="240" cy="240" r="240"/></clipPath>
+      <circle cx="240" cy="240" r="240" fill="#000000"/>
+      <g clip-path="url(#scr-settings)">
+      <text x="240" y="33" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#dddddd" text-anchor="middle" dominant-baseline="central">10:23</text>
+      <text x="240" y="72" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Ajustes</text>
+      <rect x="107" y="104" width="116" height="116" rx="58" fill="#1c1c1e"/>
+      <image x="141" y="123" width="48" height="48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAtNJREFUaIHtmT1oFEEUx2cTBEWDJqhRU5xEQU2QtKkkCSpoaeUpftQqNnZiawolndjGImjUgKQ4DkwwKtppZ3uxi4Fogmf8qPxZOCeTl72dN7nz9g72B8eyj/m//b+93dnZt8ZkZGTUFaAPeAt0O7Fu4A3Qn647D8BRYIW/lIB99leysWVgIG2fsQCHgK+spQTMi9gKcDBtv+sA2oBp/EwDbWn7jQVoB4oe8+1p+0wE2FSliGLq5oEDAWPXEKCr7/0BXAImgEXrZYtSF1wA0GmHLwIPgfP1KOCd8HL8PxZwRsje+zSa2WBW7B/TmNkg8uTIY69DU8Bzse8tAOjQxGIYEfveApJMdAF5ey26/AAGE3QXgE8xs9ACkE/QnY7RTFoPXaHmr8YkkzwCco6mD5hT6IrAfkd3GCgodNdDChhSJKwwCowFjK9wC7gfMF5eXsYYY6KEIn4aYzY7oc92u1N9JowZtdubAZovxpjfxphdTuxXFEWq6fsfwBP7d9+orCCB7cBdxdl6APQ4uXpszMcYsMNqBuyxi8DTIPOK4nLA4xgDL5PW/EC/HSOZAnrralKDnG0CdC5LtXhozmVtAFkBaZMV0JIkTKMziml0piHTqDW40QfZeMyDbFyhq/Ygm6rmM2kpsWqM2eqEGrmUQBznexRF29QZgGHF2apwzy7MQrkD3A4YPxRSwDVFwgJwxNH0Vrm+JXNCl7Prfh9X1AWY5BcagFMJurx9eZEsAOcSdIP2ZcllAjgLdAaZF4lHRNIPCk1HTAHeaxiYFZphn0bzHDgp9l/4BFEUfYuJrSqOJXOf8Ak0BQR3CmoguAAvwGV7H1QaW5ruQi2duTKwZG/sizWZj0neiNZi419shIFqzd1C6s1dH4r2+rNm/jag/cAxCVRdwqSGbVCVhdl54KOIlUPupYZiV5DLjvm9LfORr4It4jWw24ntAV41/WfWjIwW5A+y1zArBmodoQAAAABJRU5ErkJggg=="/>
+      <text x="165" y="190.5" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Invierno</text>
+      <rect x="257" y="104" width="116" height="116" rx="58" fill="#1c1c1e"/>
+      <circle cx="315" cy="162" r="58" fill="#60a5fa"/>
+      <image x="291" y="123" width="48" height="48" href="data:image/png;base64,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"/>
+      <text x="315" y="190.5" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#111111" text-anchor="middle" dominant-baseline="central">Verano</text>
+      <text x="240" y="246" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Temperatura al preparar</text>
+      <rect x="94" y="260" width="72" height="72" rx="36" fill="#1c1c1e"/>
+      <image x="114" y="280" width="32" height="32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAE1JREFUWIXtz8ENgDAMQ1EHsRds1o6WTmY2KFKVXuC/qxVbkQAAAP4tZqHtS9JdvJkRMZYubTfXa7PNY/XNXc6XPCX14s0s7gMAAPiUB+SuXbCospRMAAAAAElFTkSuQmCC"/>
+      <rect x="314" y="260" width="72" height="72" rx="36" fill="#1c1c1e"/>
+      <image x="334" y="280" width="32" height="32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAIhJREFUWIXt1kEOgCAMBMCt8V/yM3kavqxeOBgTaKUcSNw5wQU2bFIFiOhnJHqAqiYAqW6LiJTIeXs0UA1zPvahQFs8z1wMZGEgCwNZuoPxNfRaEoCjri/HHBofnqqadb7cu3O5yqxPh+dpP1fmzDbmVWu3Do/lKmMgCwNZGMgy45+6NNZERB43EJV4SG6GRQcAAAAASUVORK5CYII="/>
+      <text x="240" y="296" font-family="Roboto, DejaVu Sans, sans-serif" font-size="40" fill="#ffffff" text-anchor="middle" dominant-baseline="central">20°</text>
+      <rect x="92" y="350" width="296" height="66" rx="33" fill="#1c1c1e"/>
+      <text x="114" y="383" font-family="Roboto, DejaVu Sans, sans-serif" font-size="21" fill="#ffffff" text-anchor="start" dominant-baseline="central">X-Guard al cerrar</text>
+      <rect x="312" y="367" width="58" height="32" rx="16" fill="#4ade80"/>
+      <circle cx="354" cy="383" r="13" fill="#ffffff"/>
+      <circle cx="198" cy="464" r="4" fill="#555555"/>
+      <circle cx="215" cy="464" r="4" fill="#555555"/>
+      <circle cx="232" cy="464" r="4" fill="#555555"/>
+      <circle cx="249" cy="464" r="4" fill="#555555"/>
+      <circle cx="266" cy="464" r="4" fill="#555555"/>
+      <circle cx="283" cy="464" r="4" fill="#ffffff"/>
+      </g>
+    </g>
+</svg>

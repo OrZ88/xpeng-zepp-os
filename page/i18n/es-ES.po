@@ -1,0 +1,5 @@
+msgid "app"
+msgstr "Mi XPENG"
+
+msgid "lang"
+msgstr "es"

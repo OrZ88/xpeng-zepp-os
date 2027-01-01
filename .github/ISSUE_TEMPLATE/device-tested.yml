@@ -1,0 +1,55 @@
+name: Tested device report
+description: Tell other users on which watch and car the app worked for you.
+labels: [device-tested]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app is developed with automated tests and no real device, so
+        reports from real watches and real cars help other users decide.
+
+        **Issues are public. Never paste here your password, access keys, the
+        car ID that appears in your entity names, or any other secret or
+        personal data. Share the car model only if you are comfortable with it.**
+  - type: input
+    id: watch
+    attributes:
+      label: Watch model
+    validations:
+      required: true
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Screen size
+      options:
+        - 480 x 480
+        - 466 x 466
+        - Other (explain in the report)
+    validations:
+      required: true
+  - type: input
+    id: zepp-os
+    attributes:
+      label: Zepp OS version
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: Car model (optional)
+      description: Only if you are comfortable sharing it.
+    validations:
+      required: false
+  - type: input
+    id: integration
+    attributes:
+      label: xpeng integration version
+    validations:
+      required: false
+  - type: textarea
+    id: report
+    attributes:
+      label: What worked and what did not
+      description: Which screens and actions you tried, and how they behaved.
+    validations:
+      required: true

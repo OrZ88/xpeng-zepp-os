@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and setup help
+    url: https://github.com/OrZ88/xpeng-zepp-os/discussions
+    about: Ask before opening an issue if you are not sure it is a bug.

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My XPENG for Amazfit: every screen</title>
+<meta name="description" content="Interactive gallery of an unofficial Zepp OS app that controls an XPENG car through your own Home Assistant.">
+<meta property="og:image" content="images/hero.png">
+<link rel="icon" href="images/icon.png">
+<style>
+  :root { color-scheme: dark; --bg: #14161a; --panel: #1f2228; --text: #f3f4f6; --soft: #c3c8d0; --line: #3a3f48; --go: #4ade80 }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, Roboto, sans-serif }
+  .page { max-width: 1080px; margin: auto; padding: 20px 18px 56px }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between }
+  h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 }
+  header p, footer p { margin: 2px 0 0; color: var(--soft); font-size: .95rem }
+  .switches { display: flex; flex-wrap: wrap; gap: 10px }
+  .switch { display: flex; background: var(--panel); border-radius: 999px; padding: 4px }
+  button, .link { font: inherit; color: inherit; cursor: pointer }
+  .switch button { border: 0; background: none; min-height: 40px; padding: 0 16px; border-radius: 999px; color: var(--soft) }
+  .switch button[aria-pressed=true] { background: var(--text); color: #111; font-weight: 600 }
+  :focus-visible { outline: 3px solid var(--go); outline-offset: 3px }
+  main { display: grid; gap: 22px 48px; margin-top: 26px; align-items: center }
+  .watch { position: relative; width: min(100%, 400px); margin: auto; touch-action: pan-y; user-select: none }
+  .watch > div { aspect-ratio: 1; display: grid; place-items: center }
+  .watch img { width: 100%; display: block; -webkit-user-drag: none }
+  .turn { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 12px }
+  .turn button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 1.35rem; line-height: 1 }
+  #count { min-width: 64px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums }
+  #name { font-size: 1.7rem; line-height: 1.2; margin: 0 0 8px; text-wrap: balance }
+  #text { margin: 0; color: var(--soft); font-size: 1.1rem; max-width: 42ch; min-height: 6em }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px }
+  .link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none }
+  .link.main { background: var(--go); border-color: var(--go); color: #08210f; font-weight: 600 }
+  #all { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px }
+  #all button { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; border: 2px solid transparent; border-radius: 14px; background: var(--panel); padding: 10px 8px; font-size: .88rem; line-height: 1.25 }
+  #all button[aria-current=true] { border-color: var(--go) }
+  #all img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block }
+  #all span { width: 100%; text-align: center }
+  footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 18px }
+  @media (min-width: 820px) { main { grid-template-columns: 1fr 1fr } }
+  @media (prefers-reduced-motion: no-preference) { .watch img { animation: in .18s ease-out } @keyframes in { from { opacity: .25 } } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p id="lead"></p>
+    </div>
+    <div class="switches">
+      <div class="switch" role="group" id="seasons"><button data-season="winter"></button><button data-season="summer"></button></div>
+      <div class="switch" role="group" aria-label="Language"><button data-lang="en" lang="en">English</button><button data-lang="es" lang="es">Español</button></div>
+    </div>
+  </header>
+
+  <main>
+    <div>
+      <div class="watch" id="watch"><div><img id="screen" alt=""></div></div>
+      <div class="turn">
+        <button id="prev">←</button>
+        <span id="count"></span>
+        <button id="next">→</button>
+      </div>
+    </div>
+    <div>
+      <div aria-live="polite">
+        <h2 id="name"></h2>
+        <p id="text"></p>
+      </div>
+      <div class="links">
+        <a class="link main" id="install" href="https://github.com/OrZ88/xpeng-zepp-os#installation"></a>
+        <a class="link" id="code" href="https://github.com/OrZ88/xpeng-zepp-os"></a>
+      </div>
+    </div>
+  </main>
+
+  <ul id="all"></ul>
+
+  <footer><p id="legal"></p></footer>
+</div>
+
+<script>
+// No libraries, no analytics, no requests other than the images next to this file.
+const UI = {
+  en: {
+    title: 'My XPENG for Amazfit', lead: 'Unofficial app. Swipe the watch to see every screen.',
+    winter: 'Winter', summer: 'Summer', season: 'Season', prev: 'Previous screen', next: 'Next screen',
+    install: 'How to install it', code: 'Source code',
+    legal: 'Unofficial project, not connected to XPENG, Amazfit or Zepp; their names belong to them. Images drawn from the real app with made-up data.'
+  },
+  es: {
+    title: 'Mi XPENG para Amazfit', lead: 'App no oficial. Desliza el reloj para ver todas las pantallas.',
+    winter: 'Invierno', summer: 'Verano', season: 'Estación', prev: 'Pantalla anterior', next: 'Pantalla siguiente',
+    install: 'Cómo instalarla', code: 'Código fuente',
+    legal: 'Proyecto no oficial, sin relación con XPENG, Amazfit ni Zepp; sus nombres son suyos. Imágenes dibujadas con la app real y datos inventados.'
+  }
+}
+// seasonal: there is one image per season
+const SCREENS = [
+  { file: 'main', seasonal: true, en: ['Main', { winter: 'Battery, range and when the data is from. Lock the car, arm X-Guard or start heating.', summer: 'The same button now cools the car. Anything left open shows in red.' }], es: ['Principal', { winter: 'Batería, autonomía y de cuándo es el dato. Cierra el coche, activa X-Guard o empieza a calentar.', summer: 'El mismo botón ahora enfría el coche. Lo que se haya quedado abierto sale en rojo.' }] },
+  { file: 'controls', en: ['Controls', 'Windows, trunk and charge port. Opening asks for a second tap; closing does not.'], es: ['Controles', 'Ventanas, maletero y puerto de carga. Abrir pide un segundo toque; cerrar, no.'] },
+  { file: 'climate', seasonal: true, en: ['Climate', { winter: 'Heat the car and defrost the front and rear windows.', summer: 'Cool the car, ask for maximum cold or ventilate the driver seat.' }], es: ['Clima', { winter: 'Calienta el coche y desempaña los cristales de delante y detrás.', summer: 'Enfría el coche, pide el máximo frío o ventila el asiento del conductor.' }] },
+  { file: 'seats', seasonal: true, en: ['Seats', { winter: 'Four heated seats and the steering wheel. Each tap moves to the next level.', summer: 'Ventilation of the two front seats. Each tap moves to the next level.' }], es: ['Asientos', { winter: 'Cuatro asientos calefactados y el volante. Cada toque pasa al nivel siguiente.', summer: 'Ventilación de los dos asientos delanteros. Cada toque pasa al nivel siguiente.' }] },
+  { file: 'charging', en: ['Charging', 'How much is left, and up to where to charge. Start or stop from here.'], es: ['Carga', 'Cuánto falta y hasta dónde cargar. Empieza o para desde aquí.'] },
+  { file: 'settings', en: ['Settings', 'One tap changes the whole app between winter and summer. Locking can also arm X-Guard.'], es: ['Ajustes', 'Un toque cambia toda la app entre invierno y verano. Al cerrar también se puede activar X-Guard.'] },
+  { file: 'find', en: ['Find the car', 'An arrow, the distance in a straight line and the walking time. Worked out on the watch; no position is stored.'], es: ['Dónde está el coche', 'Una flecha, la distancia en línea recta y los minutos andando. Se calcula en el reloj y no se guarda ninguna posición.'] },
+  { file: 'confirm', en: ['Confirmation', 'Before opening the car, a second tap within four seconds. Otherwise it cancels itself.'], es: ['Confirmación', 'Antes de abrir el coche, un segundo toque en cuatro segundos. Si no, se cancela solo.'] },
+  { file: 'card', en: ['Quick card', 'The last known data without opening the app. It never sends orders.'], es: ['Tarjeta rápida', 'Los últimos datos conocidos sin abrir la app. Nunca manda órdenes.'] }
+]
+const $ = (id) => document.getElementById(id)
+const state = { i: 0, season: 'winter', lang: (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en' }
+const src = (s) => `images/${state.lang}/${s.file}${s.seasonal ? '-' + state.season : ''}.png`
+const textOf = (s) => { const d = s[state.lang][1]; return typeof d === 'string' ? d : d[state.season] }
+
+SCREENS.forEach((s, i) => {
+  const li = document.createElement('li')
+  const b = document.createElement('button')
+  b.append(new Image(), document.createElement('span'))
+  b.onclick = () => {
+    show({ i })
+    $('watch').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  li.append(b)
+  $('all').append(li)
+})
+
+function show(change) {
+  Object.assign(state, change)
+  state.i = (state.i + SCREENS.length) % SCREENS.length
+  const ui = UI[state.lang]
+  const s = SCREENS[state.i]
+  document.documentElement.lang = state.lang
+  document.title = ui.title
+  for (const id of ['title', 'lead', 'install', 'code', 'legal']) $(id).textContent = ui[id]
+  $('seasons').setAttribute('aria-label', ui.season)
+  $('prev').setAttribute('aria-label', ui.prev)
+  $('next').setAttribute('aria-label', ui.next)
+  for (const b of document.querySelectorAll('[data-season]')) {
+    b.textContent = ui[b.dataset.season]
+    b.setAttribute('aria-pressed', b.dataset.season === state.season)
+  }
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === state.lang)
+  // A new element restarts the short fade
+  const img = new Image()
+  img.id = 'screen'
+  img.src = src(s)
+  img.alt = `${s[state.lang][0]}: ${textOf(s)}`
+  img.draggable = false
+  $('screen').replaceWith(img)
+  $('count').textContent = `${state.i + 1} / ${SCREENS.length}`
+  $('name').textContent = s[state.lang][0]
+  $('text').textContent = textOf(s)
+  ;[...$('all').children].forEach((li, i) => {
+    const b = li.firstChild
+    b.setAttribute('aria-current', i === state.i)
+    b.firstChild.src = src(SCREENS[i])
+    b.firstChild.alt = ''
+    b.lastChild.textContent = SCREENS[i][state.lang][0]
+  })
+}
+$('prev').onclick = () => show({ i: state.i - 1 })
+$('next').onclick = () => show({ i: state.i + 1 })
+for (const b of document.querySelectorAll('[data-season]')) b.onclick = () => show({ season: b.dataset.season })
+for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => show({ lang: b.dataset.lang })
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') show({ i: state.i - 1 })
+  if (e.key === 'ArrowRight') show({ i: state.i + 1 })
+})
+let from = null
+$('watch').onpointerdown = (e) => { from = e.clientX }
+addEventListener('pointerup', (e) => {
+  if (from === null) return
+  const d = e.clientX - from
+  from = null
+  if (Math.abs(d) > 40) show({ i: state.i + (d < 0 ? 1 : -1) })
+})
+addEventListener('pointercancel', () => { from = null })
+show({})
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.zab
+*.zpk
+
+# Local configuration and secrets (never commit these)
+.env
+.env.*
+
+# Editor, OS and log noise
+.DS_Store
+*.log

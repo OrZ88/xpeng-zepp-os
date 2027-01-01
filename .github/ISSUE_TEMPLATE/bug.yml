@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as described in the README.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+
+        **Issues are public. Never paste here your password, access keys, the
+        car ID that appears in your entity names, screenshots of your settings
+        page, or any other secret or personal data.**
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: watch
+    attributes:
+      label: Watch model
+      description: Model and screen size if you know it.
+      placeholder: e.g. Amazfit watch, 480 x 480 round screen
+    validations:
+      required: true
+  - type: input
+    id: zepp-os
+    attributes:
+      label: Zepp app and Zepp OS version
+    validations:
+      required: false
+  - type: input
+    id: home-assistant
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: false
+  - type: input
+    id: integration
+    attributes:
+      label: xpeng integration version
+    validations:
+      required: false
+  - type: textarea
+    id: messages
+    attributes:
+      label: Exact messages shown on the watch or in the settings page
+      description: Copy the text as it appears. Do not include tokens or passwords.
+    validations:
+      required: false

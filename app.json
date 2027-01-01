@@ -1,0 +1,87 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 20001,
+    "appName": "My XPENG",
+    "appType": "app",
+    "version": {
+      "code": 5,
+      "name": "1.2.0"
+    },
+    "icon": "icon.png",
+    "vender": "community",
+    "description": "View and control your XPENG car through Home Assistant"
+  },
+  "permissions": [
+    "data:os.device.info",
+    "device:os.local_storage",
+    "device:os.geolocation",
+    "device:os.compass"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "4.0",
+      "target": "4.0",
+      "minVersion": "4.0"
+    }
+  },
+  "targets": {
+    "common": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index",
+            "page/find"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "setting": {
+          "path": "setting/index"
+        },
+        "app-widget": {
+          "widgets": [
+            {
+              "path": "app-widget/index",
+              "icon": "icon.png",
+              "name": "My XPENG",
+              "runtime": {
+                "type": "js"
+              }
+            }
+          ]
+        }
+      },
+      "platforms": [
+        {
+          "st": "r",
+          "dw": 480
+        }
+      ]
+    }
+  },
+  "i18n": {
+    "es-ES": {
+      "appName": "Mi XPENG",
+      "app-widget": {
+        "widgets": [
+          {
+            "name": "Mi XPENG"
+          }
+        ]
+      }
+    },
+    "en-US": {
+      "appName": "My XPENG",
+      "app-widget": {
+        "widgets": [
+          {
+            "name": "My XPENG"
+          }
+        ]
+      }
+    }
+  },
+  "defaultLanguage": "en-US"
+}

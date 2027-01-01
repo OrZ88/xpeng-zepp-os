@@ -1,0 +1,104 @@
+[
+ {
+  "file": "car-seat-cooler_b_48.png",
+  "mdi": "car-seat-cooler",
+  "color": "#ffffff",
+  "size": 48
+ },
+ {
+  "file": "car-seat-cooler_o_48.png",
+  "mdi": "car-seat-cooler",
+  "color": "#111111",
+  "size": 48
+ },
+ {
+  "file": "car-seat-cooler_a_48.png",
+  "mdi": "car-seat-cooler",
+  "color": "#60a5fa",
+  "size": 48
+ },
+ {
+  "file": "car-defrost-front_b_44.png",
+  "mdi": "car-defrost-front",
+  "color": "#ffffff",
+  "size": 44
+ },
+ {
+  "file": "car-defrost-front_o_44.png",
+  "mdi": "car-defrost-front",
+  "color": "#111111",
+  "size": 44
+ },
+ {
+  "file": "car-defrost-rear_b_44.png",
+  "mdi": "car-defrost-rear",
+  "color": "#ffffff",
+  "size": 44
+ },
+ {
+  "file": "car-defrost-rear_o_44.png",
+  "mdi": "car-defrost-rear",
+  "color": "#111111",
+  "size": 44
+ },
+ {
+  "file": "fan_b_44.png",
+  "mdi": "fan",
+  "color": "#ffffff",
+  "size": 44
+ },
+ {
+  "file": "fan_a_44.png",
+  "mdi": "fan",
+  "color": "#60a5fa",
+  "size": 44
+ },
+ {
+  "file": "play_b_40.png",
+  "mdi": "play",
+  "color": "#ffffff",
+  "size": 40
+ },
+ {
+  "file": "snowflake_b_48.png",
+  "mdi": "snowflake",
+  "color": "#ffffff",
+  "size": 48
+ },
+ {
+  "file": "snowflake_o_48.png",
+  "mdi": "snowflake",
+  "color": "#111111",
+  "size": 48
+ },
+ {
+  "file": "weather-sunny_b_48.png",
+  "mdi": "weather-sunny",
+  "color": "#ffffff",
+  "size": 48
+ },
+ {
+  "file": "weather-sunny_o_48.png",
+  "mdi": "weather-sunny",
+  "color": "#111111",
+  "size": 48
+ },
+ {
+  "file": "navigation_v_130.png",
+  "mdi": "navigation",
+  "color": "#4ade80",
+  "size": 130
+ },
+ {
+  "file": "car-light-high_b_44.png",
+  "mdi": "car-light-high",
+  "color": "#ffffff",
+  "size": 44
+ },
+ {
+  "file": "bullhorn_b_44.png",
+  "mdi": "bullhorn",
+  "color": "#ffffff",
+  "size": 44
+ }
+]

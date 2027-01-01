@@ -1,0 +1,633 @@
+// Tests for the side-service logic (lib/ha.js) with a fake fetch.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  normalizeSettings,
+  validateSettings,
+  readSettings,
+  settingsReady,
+  groupIds,
+  readGroup,
+  summarize,
+  translateAction,
+  runAction,
+  testConnection,
+  createSession,
+  mapLimit,
+  ACTIONS,
+  SEAT_LEVELS,
+  WHEEL_LEVELS,
+  VENT_LEVELS
+} from '../lib/ha.js'
+
+const SETTINGS = normalizeSettings({
+  ha_url: 'https://ha.home.example/',
+  ha_token: 'SECRET_TOKEN',
+  usuario: 'watch',
+  vin: '123456',
+  script_calentar: 'script.car_heat',
+  script_parar: 'script.car_heat_stop'
+})
+// No stop script: "Stop" turns the heat script off
+const NO_STOP = normalizeSettings({
+  ha_url: 'https://ha.home.example',
+  ha_token: 'SECRET_TOKEN',
+  usuario: 'watch',
+  vin: '123456',
+  script_calentar: 'script.car_heat',
+  script_parar: ''
+})
+// No heat script at all: heating drives the car climate directly
+const NO_SCRIPT = normalizeSettings({
+  ha_url: 'https://ha.home.example',
+  ha_token: 'SECRET_TOKEN',
+  usuario: 'watch',
+  vin: '123456',
+  script_calentar: '',
+  script_parar: ''
+})
+
+// fake fetch: records every request and answers through a function
+function fakeFetch(responder) {
+  const log = []
+  const f = async (opts) => {
+    log.push(opts)
+    return responder(opts, log.length)
+  }
+  f.log = log
+  return f
+}
+
+const haState = (state, attributes) => ({ status: 200, body: JSON.stringify({ entity_id: 'x', state, attributes: attributes || {} }) })
+
+// ---- Validation -----------------------------------------------------------------
+
+test('the URL is cleaned and validated (https:// and no trailing slash)', () => {
+  const a = normalizeSettings({ ha_url: ' https://ha.home.example/ ', ha_token: 't', usuario: ' u ', vin: ' AB123 ' })
+  assert.equal(a.ha_url, 'https://ha.home.example')
+  assert.equal(a.usuario, 'u')
+  assert.equal(a.vin, 'ab123')
+  assert.equal(validateSettings(a).ok, true)
+  // an empty user blocks EVERYTHING: nothing is sent without it
+  const noUser = validateSettings(Object.assign({}, a, { usuario: '' }))
+  assert.equal(noUser.ok, false)
+  assert.equal(noUser.errors.usuario, 'err_user')
+  const badHttps = validateSettings(normalizeSettings({ ha_url: 'http://insecure', ha_token: 't', usuario: 'u', vin: 'v' }))
+  assert.equal(badHttps.errors.ha_url, 'err_url_https')
+  const noToken = validateSettings(normalizeSettings({ ha_url: 'https://x', usuario: 'u', vin: 'v' }))
+  assert.equal(noToken.errors.ha_token, 'err_token_missing')
+})
+
+test('fresh defaults: everything empty, nothing ready', () => {
+  const a = normalizeSettings({})
+  assert.deepEqual(a, { ha_url: '', ha_token: '', usuario: '', vin: '', script_calentar: '', script_parar: '', script_enfriar: '', script_enfriar_parar: '' })
+  assert.equal(readSettings({ getItem: () => null }).ha_url, '')
+  // not ready -> the app reports 'sin_configurar' and sends nothing
+  assert.equal(settingsReady(a), false)
+  assert.equal(validateSettings(a).errors.ha_url, 'err_url_empty')
+  assert.equal(validateSettings(a).errors.vin, 'err_vin_empty')
+  assert.equal(validateSettings(a).errors.usuario, 'err_user')
+})
+
+test('empty car ID gets the entity-name explanation code', () => {
+  const e = validateSettings(normalizeSettings({ ha_url: 'https://x', ha_token: 't', usuario: 'u', vin: '' })).errors
+  assert.equal(e.vin, 'err_vin_empty')
+  const bad = validateSettings(normalizeSettings({ ha_url: 'https://x', ha_token: 't', usuario: 'u', vin: 'AB-1' })).errors
+  assert.equal(bad.vin, 'err_vin_form')
+  assert.equal(bad.usuario, undefined)
+})
+
+test('scripts accept their exact form, or empty (both are optional)', () => {
+  assert.equal(validateSettings(SETTINGS).ok, true)
+  // no heat script: heating uses the car climate
+  assert.equal(validateSettings(NO_SCRIPT).ok, true)
+  // wrong domain
+  const badScript = validateSettings(normalizeSettings({ ha_url: 'https://x', ha_token: 't', usuario: 'u', vin: 'v', script_calentar: 'light.kitchen' }))
+  assert.equal(badScript.ok, false)
+  assert.equal(badScript.errors.script_calentar, 'err_script')
+  const badStop = validateSettings(normalizeSettings({ ha_url: 'https://x', ha_token: 't', usuario: 'u', vin: 'v', script_parar: 'switch.off' }))
+  assert.equal(badStop.errors.script_parar, 'err_script')
+  assert.equal(settingsReady(NO_STOP), true)
+  assert.equal(settingsReady(normalizeSettings({})), false)
+})
+
+test('readSettings: absent keys stay empty, written empty values are kept', () => {
+  const fresh = readSettings({ getItem: () => null })
+  assert.equal(fresh.script_calentar, '')
+  assert.equal(fresh.script_parar, '')
+  assert.equal(fresh.usuario, '')
+  const storage = {
+    getItem: (k) =>
+      k === 'ha_url'
+        ? 'https://x'
+        : k === 'ha_token'
+          ? 't'
+          : k === 'usuario'
+            ? 'u'
+            : k === 'vin'
+              ? '123456'
+              : k === 'script_calentar'
+                ? 'script.car_heat'
+                : k === 'script_parar'
+                  ? ''
+                  : null
+  }
+  const a = readSettings(storage)
+  assert.equal(a.script_parar, '')
+  assert.equal(settingsReady(a), true)
+  // and then "Stop" turns the heat script off
+  assert.deepEqual(translateAction('preparar_parar', { season: 'winter' }, a), [CALL('script', 'turn_off', { entity_id: 'script.car_heat' })])
+})
+
+// ---- Entities per group ----------------------------------------------------------
+
+test('groupIds: VIN inside the entity_id, heat script in main and climate', () => {
+  const ids = (g) => groupIds(g, SETTINGS).map((x) => x.id)
+  assert.deepEqual(ids('principal'), [
+    'sensor.xpeng_123456_battery',
+    'sensor.xpeng_123456_range',
+    'sensor.xpeng_123456_odometer',
+    'sensor.xpeng_123456_last_data_update',
+    'lock.xpeng_123456_door_lock',
+    'switch.xpeng_123456_x_guard',
+    'script.car_heat',
+    'binary_sensor.xpeng_123456_bonnet',
+    'binary_sensor.xpeng_123456_trunk',
+    'binary_sensor.xpeng_123456_doors',
+    'binary_sensor.xpeng_123456_windows'
+  ])
+  assert.deepEqual(ids('controles'), ['cover.xpeng_123456_windows', 'cover.xpeng_123456_trunk', 'cover.xpeng_123456_charge_port'])
+  assert.ok(ids('clima').includes('script.car_heat'))
+  assert.ok(ids('asientos').includes('select.xpeng_123456_steering_wheel_heating'))
+  assert.ok(ids('carga').includes('number.xpeng_123456_charge_limit'))
+})
+
+test('groupIds without a heat script: heating reads the car climate', () => {
+  const ids = (g) => groupIds(g, NO_SCRIPT).map((x) => x.id)
+  assert.ok(ids('principal').includes('climate.xpeng_123456_climate'))
+  assert.ok(!ids('principal').includes('script.car_heat'))
+  assert.ok(ids('clima').includes('climate.xpeng_123456_climate'))
+})
+
+// ---- Exact POST bodies -----------------------------------------------------------
+
+const CALL = (domain, service, body) => ({ domain, service, body })
+
+const VALID = {
+  temperatura: 20,
+  asiento: { plaza: 'conductor', nivel: 'Off' },
+  ventilar: { plaza: 'conductor', nivel: 'Off' },
+  volante: { nivel: 'Off' },
+  preparar: { season: 'winter', temp: 23 },
+  preparar_parar: { season: 'winter' },
+  limite: 80
+}
+
+test('closed list: only known actions are translated', () => {
+  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, VALID[a] || null, SETTINGS), a)
+  for (const a of ['abrir_coche', 'calentar', 'buscar', 'max_calor_si', 'constructor']) {
+    assert.throws(() => translateAction(a, null, SETTINGS), /accion_desconocida/)
+  }
+})
+
+test('lock and unlock use lock.lock / lock.unlock of door_lock', () => {
+  assert.deepEqual(translateAction('cerrar', null, SETTINGS), [CALL('lock', 'lock', { entity_id: 'lock.xpeng_123456_door_lock' })])
+  assert.deepEqual(translateAction('abrir', null, SETTINGS), [CALL('lock', 'unlock', { entity_id: 'lock.xpeng_123456_door_lock' })])
+})
+
+test('windows: opening only vents (open_cover), closing uses close_cover', () => {
+  assert.deepEqual(translateAction('ventanas_ventilar', null, SETTINGS), [CALL('cover', 'open_cover', { entity_id: 'cover.xpeng_123456_windows' })])
+  assert.deepEqual(translateAction('ventanas_cerrar', null, SETTINGS), [CALL('cover', 'close_cover', { entity_id: 'cover.xpeng_123456_windows' })])
+})
+
+test('trunk and charge port: open/close_cover on their cover', () => {
+  assert.deepEqual(translateAction('maletero_abrir', null, SETTINGS), [CALL('cover', 'open_cover', { entity_id: 'cover.xpeng_123456_trunk' })])
+  assert.deepEqual(translateAction('maletero_cerrar', null, SETTINGS), [CALL('cover', 'close_cover', { entity_id: 'cover.xpeng_123456_trunk' })])
+  assert.deepEqual(translateAction('puerto_abrir', null, SETTINGS), [CALL('cover', 'open_cover', { entity_id: 'cover.xpeng_123456_charge_port' })])
+  assert.deepEqual(translateAction('puerto_cerrar', null, SETTINGS), [CALL('cover', 'close_cover', { entity_id: 'cover.xpeng_123456_charge_port' })])
+})
+
+test('lights and horn are separate orders', () => {
+  assert.deepEqual(translateAction('luces', null, SETTINGS), [CALL('button', 'press', { entity_id: 'button.xpeng_123456_flash_lights' })])
+  assert.deepEqual(translateAction('claxon', null, SETTINGS), [CALL('button', 'press', { entity_id: 'button.xpeng_123456_honk_horn' })])
+})
+
+const WITH_COOL = Object.assign({}, SETTINGS, { script_enfriar: 'script.car_cool', script_enfriar_parar: '' })
+
+test('prepare with a script: the one of the season, with the temperature', () => {
+  assert.deepEqual(translateAction('preparar', { season: 'winter', temp: 23 }, WITH_COOL), [
+    CALL('script', 'turn_on', { entity_id: 'script.car_heat', variables: { temperature: 23 } })
+  ])
+  assert.deepEqual(translateAction('preparar', { season: 'summer', temp: 99 }, WITH_COOL), [
+    CALL('script', 'turn_on', { entity_id: 'script.car_cool', variables: { temperature: 32.5 } })
+  ])
+  assert.deepEqual(translateAction('preparar_parar', { season: 'winter' }, WITH_COOL), [CALL('script', 'turn_on', { entity_id: 'script.car_heat_stop' })])
+  // no stop script: script.turn_off of the one that runs
+  assert.deepEqual(translateAction('preparar_parar', { season: 'summer' }, WITH_COOL), [CALL('script', 'turn_off', { entity_id: 'script.car_cool' })])
+})
+
+test('prepare without a script: climate, temperature and driver seat, in that order', () => {
+  const climate = 'climate.xpeng_123456_climate'
+  assert.deepEqual(translateAction('preparar', { season: 'winter', temp: 23 }, NO_SCRIPT), [
+    CALL('climate', 'turn_on', { entity_id: climate }),
+    CALL('climate', 'set_temperature', { entity_id: climate, temperature: 23 }),
+    CALL('select', 'select_option', { entity_id: 'select.xpeng_123456_driver_seat_heating', option: 'Heat 3' })
+  ])
+  // a heating script says nothing about the summer
+  assert.deepEqual(translateAction('preparar', { season: 'summer', temp: 20 }, SETTINGS)[2], CALL('select', 'select_option', {
+    entity_id: 'select.xpeng_123456_driver_seat_ventilation', option: 'Ventilation 3'
+  }))
+  assert.deepEqual(translateAction('preparar_parar', { season: 'summer' }, NO_SCRIPT), [
+    CALL('climate', 'turn_off', { entity_id: climate }),
+    CALL('select', 'select_option', { entity_id: 'select.xpeng_123456_driver_seat_ventilation', option: 'Off' })
+  ])
+})
+
+test('prepare rejects odd seasons and temperatures', () => {
+  for (const v of [null, {}, { season: 'spring', temp: 20 }]) assert.throws(() => translateAction('preparar', v, SETTINGS), /estacion/)
+  for (const temp of [undefined, null, '20', NaN]) assert.throws(() => translateAction('preparar', { season: 'winter', temp }, SETTINGS), /valor/)
+})
+
+test('runAction stops at the first failed step of prepare', async () => {
+  const f = fakeFetch((o, n) => ({ status: n === 2 ? 500 : 200, body: '[]' }))
+  assert.deepEqual(await runAction({ fetchImpl: f, settings: NO_SCRIPT, action: 'preparar', value: VALID.preparar }), { ok: false, code: 'ha_error' })
+  assert.equal(f.log.length, 2)
+})
+
+test('lock with guard: X-Guard only after a good lock, and its failure has its own code', async () => {
+  const lock = (fail) => {
+    const f = fakeFetch((o, n) => {
+      if (n === fail) return { status: 500, body: '' }
+      return { status: 200, body: '[]' }
+    })
+    return runAction({ fetchImpl: f, settings: SETTINGS, action: 'cerrar', value: { guard: true } }).then((r) => ({ r, urls: f.log.map((x) => x.url.split('/services/')[1]) }))
+  }
+  assert.deepEqual(await lock(0), { r: { ok: true }, urls: ['lock/lock', 'switch/turn_on'] })
+  assert.deepEqual(await lock(1), { r: { ok: false, code: 'ha_error' }, urls: ['lock/lock'] })
+  assert.deepEqual(await lock(2), { r: { ok: false, code: 'guard' }, urls: ['lock/lock', 'switch/turn_on'] })
+  // timeout of the second one: same code, never retried
+  const f = fakeFetch((o, n) => {
+    if (n === 2) throw new Error('timeout')
+    return { status: 200, body: '[]' }
+  })
+  assert.deepEqual(await runAction({ fetchImpl: f, settings: SETTINGS, action: 'cerrar', value: { guard: true } }), { ok: false, code: 'guard' })
+  assert.equal(f.log.length, 2)
+})
+
+test('climate: on, off and temperature clamped to 15.5..32.5 in 0.5 steps', () => {
+  assert.deepEqual(translateAction('clima_encender', null, SETTINGS), [CALL('climate', 'turn_on', { entity_id: 'climate.xpeng_123456_climate' })])
+  assert.deepEqual(translateAction('clima_apagar', null, SETTINGS), [CALL('climate', 'turn_off', { entity_id: 'climate.xpeng_123456_climate' })])
+  assert.deepEqual(translateAction('temperatura', 19.4, SETTINGS), [CALL('climate', 'set_temperature', { entity_id: 'climate.xpeng_123456_climate', temperature: 19.5 })])
+  assert.deepEqual(translateAction('temperatura', 10, SETTINGS)[0].body.temperature, 15.5)
+  assert.deepEqual(translateAction('temperatura', 40, SETTINGS)[0].body.temperature, 32.5)
+})
+
+test('max cold and defrost: switch turn_on / turn_off', () => {
+  for (const [name, entity] of [['max_frio', 'maximum_cooling'], ['desempanar_del', 'front_defrost'], ['desempanar_tra', 'rear_window_defroster']]) {
+    assert.deepEqual(translateAction(`${name}_si`, null, SETTINGS), [CALL('switch', 'turn_on', { entity_id: `switch.xpeng_123456_${entity}` })])
+    assert.deepEqual(translateAction(`${name}_no`, null, SETTINGS), [CALL('switch', 'turn_off', { entity_id: `switch.xpeng_123456_${entity}` })])
+  }
+})
+
+test('ventilation: front seats only, exact options', () => {
+  assert.deepEqual(VENT_LEVELS, ['Off', 'Ventilation 1', 'Ventilation 2', 'Ventilation 3'])
+  assert.deepEqual(translateAction('ventilar', { plaza: 'pasajero', nivel: 'Ventilation 2' }, SETTINGS), [
+    CALL('select', 'select_option', { entity_id: 'select.xpeng_123456_passenger_seat_ventilation', option: 'Ventilation 2' })
+  ])
+  assert.throws(() => translateAction('ventilar', { plaza: 'trasero_izq', nivel: 'Off' }, SETTINGS), /plaza/)
+  assert.throws(() => translateAction('ventilar', { plaza: 'constructor', nivel: 'Off' }, SETTINGS), /plaza/)
+  assert.throws(() => translateAction('ventilar', { plaza: 'conductor', nivel: 'Heat 1' }, SETTINGS), /nivel/)
+})
+
+test('charge limit: only 80, 90 and 100', () => {
+  for (const value of [80, 90, 100]) {
+    assert.deepEqual(translateAction('limite', value, SETTINGS), [CALL('number', 'set_value', { entity_id: 'number.xpeng_123456_charge_limit', value })])
+  }
+  for (const v of [null, 50, 85, 101, '80', NaN]) assert.throws(() => translateAction('limite', v, SETTINGS), /valor/)
+})
+
+test('seats and wheel: EXACT options of the lists', () => {
+  assert.deepEqual(SEAT_LEVELS, ['Off', 'Heat 1', 'Heat 2', 'Heat 3'])
+  assert.deepEqual(WHEEL_LEVELS, ['Off', 'Low', 'Medium', 'High'])
+  assert.deepEqual(translateAction('asiento', { plaza: 'conductor', nivel: 'Heat 2' }, SETTINGS), [
+    CALL('select', 'select_option', { entity_id: 'select.xpeng_123456_driver_seat_heating', option: 'Heat 2' })
+  ])
+  assert.deepEqual(translateAction('asiento', { plaza: 'pasajero', nivel: 'Off' }, SETTINGS)[0].body.entity_id, 'select.xpeng_123456_passenger_seat_heating')
+  assert.deepEqual(translateAction('asiento', { plaza: 'trasero_izq', nivel: 'Heat 1' }, SETTINGS)[0].body.entity_id, 'select.xpeng_123456_left_rear_seat_heating')
+  assert.deepEqual(translateAction('asiento', { plaza: 'trasero_der', nivel: 'Heat 3' }, SETTINGS)[0].body.entity_id, 'select.xpeng_123456_right_rear_seat_heating')
+  assert.deepEqual(translateAction('volante', { nivel: 'Medium' }, SETTINGS), [
+    CALL('select', 'select_option', { entity_id: 'select.xpeng_123456_steering_wheel_heating', option: 'Medium' })
+  ])
+  // seat or level outside the list: error, no request
+  assert.throws(() => translateAction('asiento', { plaza: 'copilot', nivel: 'Off' }, SETTINGS), /plaza/)
+  assert.throws(() => translateAction('asiento', { plaza: 'conductor', nivel: 'Hot' }, SETTINGS), /nivel/)
+  assert.throws(() => translateAction('volante', { nivel: 'Turbo' }, SETTINGS), /nivel/)
+})
+
+test('xguard_si / xguard_no use switch.turn_on / turn_off of x_guard', () => {
+  assert.deepEqual(translateAction('xguard_si', null, SETTINGS), [CALL('switch', 'turn_on', { entity_id: 'switch.xpeng_123456_x_guard' })])
+  assert.deepEqual(translateAction('xguard_no', null, SETTINGS), [CALL('switch', 'turn_off', { entity_id: 'switch.xpeng_123456_x_guard' })])
+  assert.ok(ACTIONS.indexOf('xguard_si') >= 0 && ACTIONS.indexOf('xguard_no') >= 0)
+})
+
+test('start and stop charging, and refresh', () => {
+  assert.deepEqual(translateAction('carga_empezar', null, SETTINGS), [CALL('switch', 'turn_on', { entity_id: 'switch.xpeng_123456_charging' })])
+  assert.deepEqual(translateAction('carga_parar', null, SETTINGS), [CALL('switch', 'turn_off', { entity_id: 'switch.xpeng_123456_charging' })])
+  assert.deepEqual(translateAction('actualizar', null, SETTINGS), [CALL('button', 'press', { entity_id: 'button.xpeng_123456_force_update' })])
+})
+
+test('runAction sends the exact POST with Authorization and JSON', async () => {
+  const f = fakeFetch(() => ({ status: 200, body: '[]' }))
+  const r = await runAction({ fetchImpl: f, settings: SETTINGS, action: 'cerrar', value: null })
+  assert.equal(r.ok, true)
+  assert.equal(f.log.length, 1)
+  const request = f.log[0]
+  assert.equal(request.method, 'POST')
+  assert.equal(request.url, 'https://ha.home.example/api/services/lock/lock')
+  assert.deepEqual(JSON.parse(request.body), { entity_id: 'lock.xpeng_123456_door_lock' })
+  assert.equal(request.headers.Authorization, 'Bearer SECRET_TOKEN')
+  assert.equal(request.timeout, 15000)
+})
+
+// ---- 401 / 404 / 500 / timeout ---------------------------------------------------
+
+test('401 on a read aborts the group with error token', async () => {
+  const f = fakeFetch(() => ({ status: 401, body: '' }))
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'principal' })
+  assert.equal(r.ok, false)
+  assert.equal(r.error, 'token')
+})
+
+test('404 and unavailable/unknown become null without breaking the group', async () => {
+  const f = fakeFetch((o) => {
+    if (o.url.endsWith('sensor.xpeng_123456_range')) return { status: 404, body: '' }
+    if (o.url.endsWith('sensor.xpeng_123456_battery')) return haState('unavailable')
+    if (o.url.endsWith('sensor.xpeng_123456_odometer')) return haState('13290.6', { unit_of_measurement: 'km' })
+    return haState('on')
+  })
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'principal' })
+  assert.equal(r.ok, true)
+  assert.equal(r.data.bateria, null)
+  assert.equal(r.data.autonomia, null)
+  assert.equal(r.data.odometro, 13290.6)
+})
+
+test('timeout on one read: that entity stays null and the rest continues', async () => {
+  const f = fakeFetch((o) => {
+    if (o.url.endsWith('lock.xpeng_123456_door_lock')) throw new Error('timeout')
+    return haState('on')
+  })
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'principal' })
+  assert.equal(r.ok, true)
+  assert.equal(r.data.cierre, null)
+  assert.equal(r.data.calentando, 'on')
+})
+
+test('ACCION with timeout: code no_response and NEVER a retry', async () => {
+  let calls = 0
+  const f = fakeFetch(() => {
+    calls++
+    throw new Error('network timeout')
+  })
+  const r = await runAction({ fetchImpl: f, settings: SETTINGS, action: 'abrir' })
+  assert.equal(calls, 1)
+  assert.deepEqual(r, { ok: false, code: 'no_response' })
+})
+
+test('ACCION with 401: token code and no retry', async () => {
+  let calls = 0
+  const f = fakeFetch(() => {
+    calls++
+    return { status: 401, body: '' }
+  })
+  const r = await runAction({ fetchImpl: f, settings: SETTINGS, action: 'preparar', value: VALID.preparar })
+  assert.equal(calls, 1)
+  assert.deepEqual(r, { ok: false, code: 'token' })
+})
+
+test('HA rejects 400/500 on open actions: code ha_not_allowed', async () => {
+  for (const action of ['abrir', 'maletero_abrir', 'ventanas_ventilar', 'puerto_abrir']) {
+    const f = fakeFetch(() => ({ status: 400, body: '' }))
+    const r = await runAction({ fetchImpl: f, settings: SETTINGS, action })
+    assert.deepEqual(r, { ok: false, code: 'ha_not_allowed' })
+  }
+  // other actions with 500: generic server error
+  const f = fakeFetch(() => ({ status: 500, body: '' }))
+  const r = await runAction({ fetchImpl: f, settings: SETTINGS, action: 'cerrar' })
+  assert.deepEqual(r, { ok: false, code: 'ha_error' })
+})
+
+test('action outside the closed list: code action, no request', async () => {
+  const f = fakeFetch(() => ({ status: 200, body: '[]' }))
+  const r = await runAction({ fetchImpl: f, settings: SETTINGS, action: 'encender_faro' })
+  assert.deepEqual(r, { ok: false, code: 'action' })
+  assert.equal(f.log.length, 0)
+})
+
+// ---- Parallelism and summary ------------------------------------------------------
+
+test('readGroup: at most 4 requests at a time', async () => {
+  let running = 0
+  let peak = 0
+  const f = fakeFetch(async () => {
+    running++
+    peak = Math.max(peak, running)
+    await new Promise((ok) => setTimeout(ok, 5))
+    running--
+    return haState('on')
+  })
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' }) // 7 entities
+  assert.equal(r.ok, true)
+  assert.equal(f.log.length, 7)
+  assert.equal(peak, 4)
+})
+
+test('mapLimit respects the given limit', async () => {
+  let running = 0
+  let peak = 0
+  const out = await mapLimit([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2, async (n) => {
+    running++
+    peak = Math.max(peak, running)
+    await new Promise((ok) => setTimeout(ok, 3))
+    running--
+    return n * 2
+  })
+  assert.deepEqual(out, [2, 4, 6, 8, 10, 12, 14, 16, 18, 20])
+  assert.equal(peak, 2)
+})
+
+test('summarize turns raw states into simple values (climate group)', () => {
+  const d = summarize(
+    'clima',
+    {
+      clima: { estado: 'heat_cool', atributos: { current_temperature: 19.2, temperature: 23 } },
+      desempanar_del: { estado: 'off', atributos: {} },
+      calentando: { estado: 'on', atributos: {} }
+    },
+    SETTINGS
+  )
+  assert.deepEqual(d, {
+    clima: { estado: 'heat_cool', actual: 19.2, objetivo: 23 },
+    desempanar_del: 'off',
+    desempanar_tra: null,
+    calentando: 'on'
+  })
+})
+
+test('heating stays on/off in BOTH modes', () => {
+  // with a script: the script state passes through
+  const withScript = summarize('principal', { calentando: { estado: 'on', atributos: {} } }, SETTINGS)
+  assert.equal(withScript.calentando, 'on')
+  // without a script: the climate counts as heating unless it is 'off'
+  const climateOn = summarize('principal', { calentando: { estado: 'heat_cool', atributos: {} } }, NO_SCRIPT)
+  assert.equal(climateOn.calentando, 'on')
+  const climateOff = summarize('principal', { calentando: { estado: 'off', atributos: {} } }, NO_SCRIPT)
+  assert.equal(climateOff.calentando, 'off')
+})
+
+test('climate attributes without numbers -> actual/target null (no NaN)', () => {
+  const d = summarize(
+    'clima',
+    {
+      clima: { estado: 'off', atributos: {} },
+      max_calor: { estado: 'off', atributos: {} },
+      max_frio: null,
+      calentando: { estado: 'off', atributos: {} }
+    },
+    SETTINGS
+  )
+  assert.deepEqual(d.clima, { estado: 'off', actual: null, objetivo: null })
+  assert.equal(Number.isNaN(d.clima.actual), false)
+  assert.equal(Number.isNaN(d.clima.objetivo), false)
+})
+
+test('the season chooses what is read', () => {
+  const ids = (g, season, s = SETTINGS) => groupIds(g, s, season).map((x) => x.key)
+  assert.deepEqual(ids('clima', 'winter'), ['clima', 'desempanar_del', 'desempanar_tra', 'calentando'])
+  assert.deepEqual(ids('clima', 'summer'), ['clima', 'max_frio', 'ventila_conductor', 'calentando'])
+  assert.deepEqual(ids('asientos', 'summer'), ['ventila_conductor', 'ventila_pasajero'])
+  assert.equal(ids('asientos', 'nonsense').length, 5) // anything odd = winter
+  assert.deepEqual(ids('constructor'), [])
+  const cooling = (s, season) => groupIds('principal', s, season).find((x) => x.key === 'calentando').id
+  assert.equal(cooling(WITH_COOL, 'summer'), 'script.car_cool')
+  assert.equal(cooling(SETTINGS, 'summer'), 'climate.xpeng_123456_climate') // no cooling script
+  assert.equal(summarize('principal', { calentando: { estado: 'heat_cool', atributos: {} } }, SETTINGS, 'summer').calentando, 'on')
+})
+
+test('position: numbers plus the time of the reading, nothing else', async () => {
+  const f = fakeFetch((o) => ({
+    status: 200,
+    body: JSON.stringify({ state: o.url.endsWith('latitude') ? '40.5' : '-3.5', attributes: { x: 1 }, last_updated: '2027-01-01T10:20:00+00:00' })
+  }))
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'posicion' })
+  assert.deepEqual(r.data, { hora: '2027-01-01T10:20:00+00:00', lat: 40.5, lon: -3.5 })
+  const none = summarize('posicion', {}, SETTINGS)
+  assert.deepEqual(none, { hora: null, lat: null, lon: null })
+})
+
+// ---- Connection test --------------------------------------------------------------
+
+test('testConnection: validates before requesting and tells codes apart', async () => {
+  const fBad = fakeFetch(() => ({ status: 200, body: '' }))
+  const rBad = await testConnection({ fetchImpl: fBad, settings: normalizeSettings({ ha_url: 'http://no-tls', ha_token: 'x', usuario: 'u', vin: 'v' }) })
+  assert.equal(rBad.ok, false)
+  assert.equal(rBad.code, 'err_url_https')
+  assert.equal(fBad.log.length, 0) // invalid setting = clear error, no request
+
+  const fEmpty = fakeFetch(() => ({ status: 200, body: '' }))
+  const rEmpty = await testConnection({ fetchImpl: fEmpty, settings: normalizeSettings({}) })
+  assert.deepEqual(rEmpty, { ok: false, code: 'err_url_empty' })
+  assert.equal(fEmpty.log.length, 0)
+
+  const f401 = fakeFetch(() => ({ status: 401, body: '' }))
+  assert.equal((await testConnection({ fetchImpl: f401, settings: SETTINGS })).code, 'err_auth')
+
+  const fOffline = fakeFetch(() => {
+    throw new Error('timeout')
+  })
+  assert.equal((await testConnection({ fetchImpl: fOffline, settings: SETTINGS })).code, 'err_offline')
+
+  const f500 = fakeFetch(() => ({ status: 500, body: '' }))
+  assert.equal((await testConnection({ fetchImpl: f500, settings: SETTINGS })).code, 'err_http')
+
+  const fOk = fakeFetch(() => ({ status: 200, body: JSON.stringify({ message: 'API running.' }) }))
+  const rOk = await testConnection({ fetchImpl: fOk, settings: SETTINGS })
+  assert.deepEqual(rOk, { ok: true, code: 'msg_connection_ok' })
+  assert.equal(fOk.log[0].method, 'GET')
+})
+
+// ---- The token NEVER leaks into an error ------------------------------------------
+
+test('no error message leaks the token', async () => {
+  const failures = [
+    fakeFetch(() => ({ status: 401, body: '' })),
+    fakeFetch(() => ({ status: 404, body: '' })),
+    fakeFetch(() => ({ status: 500, body: 'SECRET_TOKEN inside' })),
+    fakeFetch(() => {
+      throw new Error('timeout with SECRET_TOKEN')
+    })
+  ]
+  for (const f of failures) {
+    const action = await runAction({ fetchImpl: f, settings: SETTINGS, action: 'abrir' })
+    const group = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'controles' }).catch((e) => ({ failure: String(e && e.message) }))
+    const all = JSON.stringify({ action, group })
+    assert.equal(all.includes('SECRET_TOKEN'), false)
+  }
+  // and the 500 answer body is not dragged along either
+  const f500 = fakeFetch(() => ({ status: 500, body: 'SECRET_TOKEN' }))
+  const r = await runAction({ fetchImpl: f500, settings: SETTINGS, action: 'ventanas_ventilar' })
+  assert.equal(JSON.stringify(r).includes('SECRET_TOKEN'), false)
+  assert.equal(r.code, 'ha_not_allowed')
+})
+
+// ---- Session: empty settings never send a request ----------------------------------
+
+test('empty address or car ID: sin_configurar and zero requests', async () => {
+  const f = fakeFetch(() => ({ status: 200, body: '' }))
+  const storage = { getItem: () => null, setItem() {} }
+  const s = createSession({ fetchImpl: f, storage })
+  assert.deepEqual(await s.settings(), { error: 'sin_configurar' })
+  // even with a password typed: validation fails first, nothing goes out
+  const withPassword = { getItem: (k) => (k === 'clave_nueva' ? 'pw' : null), setItem() {} }
+  const s2 = createSession({ fetchImpl: f, storage: withPassword })
+  assert.deepEqual(await s2.settings(), { error: 'sin_configurar' })
+  assert.equal(f.log.length, 0)
+})
+
+// ---- Network and server errors on reads ---------------------------------------------
+
+test('readGroup with NO HTTP response at all: error red (cache is kept)', async () => {
+  const f = fakeFetch(() => {
+    throw new Error('network')
+  })
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'controles' })
+  assert.deepEqual(r, { ok: false, group: 'controles', error: 'red' })
+})
+
+test('readGroup with ALL 403/5xx: error ha', async () => {
+  const f = fakeFetch(() => ({ status: 503, body: '' }))
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'controles' })
+  assert.deepEqual(r, { ok: false, group: 'controles', error: 'ha' })
+  const f403 = fakeFetch(() => ({ status: 403, body: '' }))
+  assert.equal((await readGroup({ fetchImpl: f403, settings: SETTINGS, group: 'controles' })).error, 'ha')
+})
+
+test('readGroup mixed (200 + 500): ok and the failed ones null', async () => {
+  const f = fakeFetch((o) => {
+    if (o.url.endsWith('cover.xpeng_123456_trunk')) return { status: 500, body: '' }
+    return haState('closed')
+  })
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'controles' })
+  assert.equal(r.ok, true)
+  assert.equal(r.data.ventanas, 'closed')
+  assert.equal(r.data.maletero, null)
+  assert.equal(r.data.puerto, 'closed')
+})
+
+// ---- URL hardening -----------------------------------------------------------------
+
+test('URL with user@, path or spaces: rejected and the key is not sent', () => {
+  const accepts = (ha_url) => validateSettings(normalizeSettings({ ha_url, ha_token: 'x', usuario: 'u', vin: 'v' })).ok
+  for (const u of ['https://ha.example.com@other.com', 'https://ha.example.com/path', 'https://ha example.com', 'http://ha.example.com']) assert.equal(accepts(u), false, u)
+  for (const u of ['https://ha.example.com', 'https://ha.example.com/', 'https://192.0.2.5:8123']) assert.equal(accepts(u), true, u)
+})

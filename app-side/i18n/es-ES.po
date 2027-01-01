@@ -1,0 +1,2 @@
+msgid "app"
+msgstr "Servicio de Mi XPENG"

@@ -1,0 +1,38 @@
+# Changelog
+
+## 1.2.0 — 2027-01-01
+
+First public release.
+
+- **Winter / summer** switch on the watch: **Heat** becomes **Cool**, and the
+  climate and seat screens show what makes sense in each season (defrost,
+  maximum cold, seat ventilation). Each season keeps its own temperature.
+- **Find the car**: arrow, straight-line distance and walking time, computed on
+  the watch. Lights and horn are separate buttons there.
+- **Charge limit** (80, 90 or 100 %) and **start charging**.
+- **X-Guard on lock**, optional.
+- What is open shows in red on the main screen.
+- Optional cooling scripts; scripts receive the chosen `temperature`.
+- Preparing the car without scripts also sets the driver seat.
+- Interactive gallery in `docs/`.
+
+## 1.1.0 — 2027-01-01
+
+Private build.
+
+- Watch app with five screens, in English and Spanish following the watch
+  language: main (battery, range, lock, X-Guard, heating), controls (windows,
+  trunk, charge port, find the car), climate, seats and steering wheel, and
+  charging.
+- Quick card with the last known car data; tapping it opens the app.
+- Settings page in the Zepp app: Home Assistant address, car ID, user and
+  password, connection test, and a disconnect button that revokes the access
+  granted to the watch.
+- Heating works directly with the car climate, or with your own Home
+  Assistant scripts (see `docs/heating-script.md`).
+- One action at a time, no automatic retries, and a second tap to confirm
+  before unlocking, ventilating, opening the trunk or the charge port,
+  removing X-Guard, or stopping a charge.
+- Automated test suite (`npm test`) and a CI workflow on Node 20 and 22.
+
+Earlier versions were private development builds and are not listed here.
