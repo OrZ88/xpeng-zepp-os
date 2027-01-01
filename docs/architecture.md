@@ -7,7 +7,7 @@ The user-facing description lives in the README.
 
 ```mermaid
 flowchart LR
-    WATCH["Watch page<br>7 screens, find page"] -- "ESTADO / ACCION / RESPUESTA<br>(codes only)" --> SIDE
+    WATCH["Watch page<br>6 screens, find page"] -- "ESTADO / ACCION / RESPUESTA<br>(codes only)" --> SIDE
     CARD["Quick card"] -- "cached data only" --> CACHE
     WATCH --> CACHE["Watch local cache<br>car data only"]
     SETTINGS["Settings page<br>(in the Zepp app)"] -- "user, password,<br>address, car ID" --> STORE
@@ -22,7 +22,7 @@ There are four runtime pieces, each with its own Zepp OS entry point:
 
 | Piece | Entry | Runs on | Job |
 | --- | --- | --- | --- |
-| Watch page | `page/index.js` | Watch | Seven horizontal screens, full-screen layers, all interaction |
+| Watch page | `page/index.js` | Watch | Six horizontal screens, full-screen layers, all interaction |
 | Find page | `page/find.js` | Watch | Arrow, distance, lights and horn |
 | Side service | `app-side/index.js` | Phone | The only piece that talks to Home Assistant |
 | Settings page | `setting/index.js` | Phone | Home Assistant login and configuration |
@@ -140,7 +140,10 @@ requested, sent or stored. It ends when the app closes.
 
 ## Seasons, heating and cooling
 
-The season and the temperatures are watch preferences. The watch sends the
+The season, the temperatures and X-Guard on lock are chosen on the phone. They
+travel as `prefs` in the answer of `principal`; the watch keeps a copy, so it
+starts at once, and also sends it: the phone takes from it only what was never
+set there. The watch sends the
 season with every read, and an answer asked for the other season is dropped.
 
 | | Without a script (default) | With the script of that season |
@@ -186,7 +189,7 @@ log, no request carries them. `onDestroy` stops both sensors.
   it calls and refuses if the name no longer matches.
 - Screens are built one by one: the first at start, the rest in the background
   (`ctx.ensure`), never within a moment of a swipe. Widgets are written through `put()`, which skips equal values.
-- The seven screens use `SCROLL_MODE_SWIPER_HORIZONTAL`, not
+- The six screens use `SCROLL_MODE_SWIPER_HORIZONTAL`, not
   `offScrollMode`.
 - The page draws in **design units of the 480-wide screen** and only uses
   the real device width (`ctx.W`, 480 or 466) for the horizontal offset of
@@ -202,7 +205,7 @@ log, no request carries them. `onDestroy` stops both sensors.
   address binding.
 - `test/format.test.mjs` — units, colors, levels, clamping, data time.
 - `test/i18n.test.mjs` — same keys in both dictionaries, parameters.
-- `test/page.test.mjs` — the seven screens, the find page and the layers with the mocks in
+- `test/page.test.mjs` — the six screens, the find page and the layers with the mocks in
   `test/mocks/` (widgets, router, settings, storage, sensors).
 
 The mocks are also used by `tools/` to dump the real widget tree for the

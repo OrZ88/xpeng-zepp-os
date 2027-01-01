@@ -16,7 +16,7 @@ function draw(map) {
     if (n.children) for (const c of [].concat(n.children)) walk(c)
   }
   walk(page.build({ settingsStorage }))
-  return { inputs: all.filter((n) => n.kind === 'TextInput'), button: (label) => all.find((n) => n.kind === 'Button' && n.props.label === label), chip: (name) => all.find((n) => n.kind === 'View' && n.children.length === 1 && n.children[0] === name), texts: all.filter((n) => typeof n === 'string') }
+  return { inputs: all.filter((n) => n.kind === 'TextInput'), button: (label) => all.find((n) => n.kind === 'Button' && n.props.label === label), chip: (name) => all.findLast((n) => n.kind === 'View' && n.children.length === 1 && n.children[0] === name), chips: (name) => all.filter((n) => n.kind === 'View' && n.children.length === 1 && n.children[0] === name), texts: all.filter((n) => typeof n === 'string') }
 }
 const READY = { ha_url: 'https://ha.example.com', vin: 'abc123', usuario: 'watch' }
 
@@ -77,4 +77,14 @@ test('my buttons: add, fill in, correct, choose and delete', () => {
   draw(map).button('Delete this button').props.onClick()
   assert.equal(saved().length, 3)
   assert.equal(saved()[0].name, 'Gate')
+})
+
+test('winter or summer, temperature and X-Guard on lock are chosen here', () => {
+  const map = Object.assign({}, READY)
+  assert.ok(draw(map).texts.includes('23°'))
+  draw(map).chip('☀ Summer').props.onClick()
+  assert.ok(draw(map).texts.includes('20°'))
+  draw(map).chip('+').props.onClick()
+  draw(map).chips('Yes')[0].props.onClick()
+  assert.deepEqual([map.temporada, map.temp_invierno, map.temp_verano, map.guard_al_cerrar], ['summer', undefined, '21', '1'], 'what was never chosen stays missing')
 })

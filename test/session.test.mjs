@@ -322,6 +322,17 @@ test('app-side ESTADO: logs in and reads the group with the access token', async
   for (const x of states) assert.equal(x.auth, 'Bearer ACC1')
 })
 
+test('app-side: keeps what the watch had chosen, and from then on the phone wins', async () => {
+  const env = await sideEnv(Object.assign({}, CONFIG, { clave_nueva: 'buena', temp_verano: '19' }))
+  const MINE = { season: 'summer', tWinter: 24, tSummer: 21, guardOnLock: true }
+  const first = await env.ask('ESTADO', { group: 'principal', prefs: MINE })
+  assert.deepEqual(first.data.prefs, Object.assign({}, MINE, { tSummer: 19 }))
+  env.settingsStorage.setItem('temporada', 'winter')
+  env.settingsStorage.setItem('guard_al_cerrar', '0')
+  const then = await env.ask('ESTADO', { group: 'principal', prefs: MINE })
+  assert.deepEqual(then.data.prefs, { season: 'winter', tWinter: 24, tSummer: 19, guardOnLock: false })
+})
+
 test('app-side ACCION: one POST with the token, answered with a code only', async () => {
   const env = await sideEnv(Object.assign({}, CONFIG, { clave_nueva: 'buena' }))
   const r = await env.ask('ACCION', { action: 'abrir', value: null })

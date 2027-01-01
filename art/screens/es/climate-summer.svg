@@ -26,7 +26,7 @@
       <text x="240" y="308" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Encendido</text>
       <rect x="125" y="342" width="230" height="62" rx="31" fill="#1c1c1e"/>
       <text x="240" y="373" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Personalizar</text>
-      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAARtJREFUWIXtlzFKA1EQhr8/4IKQKheQCMELWFqlSS6wTSrBg3iElLY2mz1CipAbeAOFYJ8qRRADGRuD2RBx39tmVt5XDvOx/MPwloFEIpE4oBgpz/Null2OQdfQeYfPeVEUG8+umXWBMXADXPzRvgPegLkk17mauMcEL8Jkcj8AFhJXP1VbmWk0mz2/enTNbAAs4NitxQoYSXKZq4l7SiekGUCyafXDAOpL9uTVBaYRSwDQB9zmajiTCsGLYKa7X+q3Xl3grFsTt7kazqRC8CIk/icxv4aXkLoHF6jTE+22dCYVYl6ER2B7Utt+19vk1qGNueq6FSLPx4delu2Gh5Nlv/9YlmW59uyaWQ8YBp6PS0muczVxE4lE4jxfTI0MoxiX0qcAAAAASUVORK5CYII="/>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAARVJREFUWIXtl0FqAkEQRV9NXyEXMSguDHiNAUnEa8St4DlEcFzPEYILwSw8SK5gVxYmEMhM7GZ6sAL9ll39mir4i2rIZDKZb6SPR8vyZVAUTAC81+N+v3237qrqAJgADwHXP4CjiJifK5TkQZjN5iuQ5c8z73VdVZtXq66qroDlrXsNrEXE7FwxJA1CWT4PnXOnppqqTne7zZs1V1WHQKMbyFREzM0VS5HqIQDn3FNbTUQeLbpAqxuI1bmiSBqEzP8laRC8v7QuMX/V7ukCXRcvq3NFkTQIVbU9gNa/K1pfa/ZcETkADW4Q9ZffS29d3Fh6+j4uxkVxGXFdas4xTd/LVdUxMIr4Pp5vhSBVb13cTCaTiecT6JMUJNnuQ2IAAAAASUVORK5CYII="/>
       </g>
     </g>
 </svg>

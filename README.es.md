@@ -58,7 +58,6 @@ plantilla de issue *Tested device report* sirve para contar qué funcionó.
 <td align="center" width="33%"><img src="docs/images/es/controls.png" width="230" alt="Controles"><br><b>Controles</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/es/settings.png" width="230" alt="Ajustes"><br><b>Ajustes</b></td>
 <td align="center" width="33%"><img src="docs/images/es/confirm.png" width="230" alt="Confirmación"><br><b>Confirmación</b></td>
 <td align="center" width="33%"><img src="docs/images/es/card.png" width="230" alt="Tarjeta rápida"><br><b>Tarjeta rápida</b></td>
 </tr>
@@ -90,7 +89,7 @@ datos inventados.
   automatización de tu Home Assistant. Ver [docs/my-buttons.md](docs/my-buttons.md) (en inglés).
 - **Sin scripts obligatorios**: con la integración xpeng basta para todo lo demás.
 - **Tu modelo**: G6, G9 o P7, reconocido solo o elegido en el móvil.
-- **Invierno o verano**: un interruptor en el reloj cambia el botón principal
+- **Invierno o verano**: un interruptor en el móvil cambia el botón principal
   de **Calentar** a **Enfriar** y los controles de clima y asientos.
 - **Dónde está el coche**: una flecha, la distancia en línea recta y los
   minutos andando aproximados.
@@ -128,7 +127,7 @@ Todavía no se ha validado en ningún aparato real: ver
 
 ```mermaid
 flowchart LR
-    W["App del reloj<br>7 pantallas<br>+ tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
+    W["App del reloj<br>6 pantallas<br>+ tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
     S["Página de ajustes<br>en la app Zepp"] -- "dirección, ID del coche,<br>usuario, contraseña" --> P
     P -- "HTTPS, con el<br>usuario del reloj" --> HA["Tu Home Assistant"]
     HA --> I["integración xpeng"]
@@ -137,7 +136,7 @@ flowchart LR
 
 En palabras:
 
-1. El reloj muestra siete pantallas que se recorren deslizando. Cuando una
+1. El reloj muestra seis pantallas que se recorren deslizando. Cuando una
    pantalla necesita datos, se lo pide al servicio del móvil.
 2. Ese servicio entra en Home Assistant con el usuario que configuraste,
    lee las entidades del coche una a una y ejecuta las órdenes que tocas.
@@ -308,10 +307,12 @@ Debajo están siempre las cuatro presiones y los días que faltan para la
 revisión. La integración no publica los testigos del cuadro (calibración de
 cámaras, averías...), así que el reloj no puede saberlos.
 
-### Ajustes
+### En el móvil
 
-**Invierno** o **Verano**, la temperatura al preparar el coche en esa estación
-y **X-Guard al cerrar**. Se quedan en el reloj y no mandan ninguna orden.
+**Invierno** o **Verano**, la temperatura al preparar el coche en esa estación y
+**X-Guard al cerrar** están en los ajustes de la app (app Zepp → Mi XPENG →
+ajustes), junto a **Mis botones**. El reloj los coge la próxima vez que lee la
+pantalla Principal.
 
 ### Dónde está el coche
 

@@ -1,4 +1,4 @@
-// Main page with 7 horizontal screens (swiper) for a round display.
+// Main page with 6 horizontal screens (swiper) for a round display.
 import * as hmUI from '@zos/ui'
 import { prop } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
@@ -24,7 +24,6 @@ import { create as createControls } from './screens/controls.js'
 import { create as createClimate } from './screens/climate.js'
 import { create as createCharging } from './screens/charging.js'
 import { create as createWarnings } from './screens/warnings.js'
-import { create as createSettings } from './screens/settings.js'
 
 const logger = Logger.getLogger('xpeng-zepp-os')
 
@@ -41,8 +40,7 @@ const SCREENS = [
   [createCharging, 'carga'],
   [createClimate, 'clima'],
   [createButtons, null],
-  [createWarnings, 'avisos'],
-  [createSettings, null] // nothing of the car
+  [createWarnings, 'avisos']
 ]
 
 Page(
@@ -112,7 +110,8 @@ Page(
 
       ctx.notice = (text) => notice(ctx, text)
 
-      // Preferences of this watch (season, temperatures, X-Guard on lock)
+      // Season, temperatures and X-Guard on lock: chosen on the phone, this is the
+      // copy of the last time
       try {
         ctx.prefs = readPrefs(localStorage.getItem('xpeng.prefs', null))
       } catch (e) {
@@ -140,6 +139,17 @@ Page(
         } else {
           ctx.paintCurrent()
         }
+      }
+
+      // The phone says something else: it wins. Not under a question or a panel,
+      // which belong to the season they were opened in (the next read will do).
+      ctx.adoptPrefs = (r) => {
+        const sent = r && r.ok === true && r.data && r.data.prefs
+        if (!sent) return
+        delete r.data.prefs
+        const prefs = readPrefs(sent)
+        if (hasLayer(ctx) || ctx.state.panel || ctx.state.busy || JSON.stringify(prefs) === JSON.stringify(ctx.prefs)) return
+        ctx.setPrefs(prefs)
       }
 
       // Creates a screen the first time it is needed, already with its cached data
@@ -206,10 +216,11 @@ Page(
         ctx.inFlight[group] = true
         ctx.state.noPhone = false
         const demo = ctx.demo
-        ctx.ask('ESTADO', { group, season })
+        ctx.ask('ESTADO', group === 'principal' ? { group, season, prefs: ctx.prefs } : { group, season })
           .then((r) => {
             if (ctx.closed || demo !== ctx.demo) return // asked before the demonstration
             ctx.inFlight[group] = false
+            ctx.adoptPrefs(r)
             if (season !== ctx.prefs.season) {
               // The season changed meanwhile: this answer is for the other one
               if (ctx.view().group === group) ctx.request(group, true)

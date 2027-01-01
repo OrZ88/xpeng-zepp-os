@@ -190,7 +190,6 @@ for (const lang of ['en', 'es']) {
   add('seats-summer', 'seats-summer', 3)
   add('charging', 'winter', 2)
   add('how-much', 'how-much', 2)
-  add('settings', 'summer', 6)
   add('warnings', 'winter', 5)
   add('my-buttons', 'buttons', 4)
   add('confirm', 'confirm', 0)

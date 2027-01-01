@@ -12,7 +12,7 @@
       <text x="240" y="290" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Tires, in bar: front | rear</text>
       <text x="240" y="321" font-family="Roboto, DejaVu Sans, sans-serif" font-size="23" fill="#ffffff" text-anchor="middle" dominant-baseline="central">2.4 · 2.4   |   2.8 · 2.8</text>
       <text x="240" y="368" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central"></text>
-      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAARBJREFUWIXt1zFKA0EUxvH/F3BBSJULSITgBSyt0iQX2CaV4EE8Qkpbm80eIUXIDbyBQrC3sghiIM/G4G42kp2RsdD3Kx/zsV/xmGXAOed2FBPK87ybZadj0Dl0nuF9XhTFq2ebzKwLjIEL4OTI8Q3wBMwlJe9WFbwIk8n1AFhInH1NbWWm0Wx2/+jZyimzAbCAaraVFTCSlKzbvk5gQSSb1j8MoL5kd55tmEYsAUAfSN2tJngRzHT1zfzSsw0Hsy2l7lYTvAjub4r5NTyEzP9zFmhzJjr7w241MTfCLbDem60/5549nm3jN7rVRD4fb3pZthnunizb7duyLMsXzzaZWQ8YBj4fl5KSd3POucM+ADobDKOa+YISAAAAAElFTkSuQmCC"/>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAAQpJREFUWIXt10FqAkEQheG/uq+QixgUFwa8xoDEkGvoVvAcIjiu5wjBhRAXHiRXsCsLNWRIT6aHtItgfcuufrVoalENxhhzJbdoWhTTnnOMAELQ/Xa7Plg2TlV7wAh4SLj+AexFJLl/quyDMJm8LEDm389C0GVZrmaWrVPVBTBvuxexFJHW/l1kHYSieO57799jNVUdbzarN8t+1ftANJtoLCKN/btyuRoBeO+fmmoi8mjZmsZsorb+nWQdBPN/ZR2EEE6NS8xvtXvMAn9d+LIujFkHoSzXO9DqZ0Wrc82yVyKyAyLZJNUln82Nvo+vQ+dOA85L0bHtUe45q6pDYNDh+3jMPQTGGFP3CaHKFCQkifxBAAAAAElFTkSuQmCC"/>
       </g>
     </g>
 </svg>

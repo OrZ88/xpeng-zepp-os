@@ -634,40 +634,37 @@ test('what is open shows in red, most serious first', async () => {
   assert.match(textOf(line), /^Data/)
 })
 
-test('settings: season, temperature and X-Guard on lock stay on the watch', async () => {
+test('season, temperature and X-Guard on lock come from the phone', async () => {
   const env = await createEnv(480)
-  await respond(env, 0, { ok: true, group: 'principal', data: PRINCIPAL })
+  assert.deepEqual(env.requests[0].params, { group: 'principal', season: 'winter', prefs: { season: 'winter', tWinter: 23, tSummer: 20, guardOnLock: false } })
   for (const g of Object.keys(ALL)) env.ctx.paintGroup(g, ALL[g])
-  const before = env.requests.length
-  go(6)
-  tap(env, 315, 160, 6) // summer
-  advance(900)
-  tap(env, 350, 296, 6) // + : 20 -> 21
-  advance(900)
-  tap(env, 240, 383, 6) // X-Guard on lock
-  assert.equal(env.requests.length, before, 'nothing goes to the phone')
-  assert.deepEqual(JSON.parse(globalThis.__FALSOS.map['xpeng.prefs']), { season: 'summer', tWinter: 23, tSummer: 21, guardOnLock: true })
+  const PHONE = { season: 'summer', tWinter: 23, tSummer: 21, guardOnLock: true }
+  const withPrefs = (d) => ({ ok: true, group: 'principal', data: Object.assign({}, PRINCIPAL, d, { prefs: PHONE }) })
+  await respond(env, 0, withPrefs({ calentando: 'on' }))
+  assert.deepEqual(JSON.parse(globalThis.__FALSOS.map['xpeng.prefs']), PHONE)
   // what belonged to winter is forgotten, in memory and in the cache
   assert.deepEqual(env.ctx.data.asientos, {})
   assert.deepEqual(env.ctx.data.clima, { clima: CLIMATE_BASE })
-  assert.equal(JSON.parse(globalThis.__FALSOS.map['xpeng.principal']).calentando, null)
-  // the main screen already has the summer button, without an order until there is data
-  go(0)
-  advance(900)
   tap(env, 350, 366)
-  assert.equal(actions(env).length, 0)
-  assert.equal(env.requests[env.requests.length - 1].params.season, 'summer')
+  assert.equal(actions(env).length, 0, 'no order until there is data of the summer')
+  assert.equal(last(env).params.season, 'summer', 'asked again for summer')
+  last(env).resolve(withPrefs({}))
+  await settle()
+  assert.equal(env.ctx.data.principal.prefs, undefined)
+  const asked = env.requests.length
+  advance(4000)
+  tap(env, 350, 366)
+  assert.deepEqual(actions(env)[0].params.value, { season: 'summer', temp: 21 })
+  assert.equal(env.requests.length, asked + 1, 'the same again changes nothing')
 })
 
-test('an answer asked for the other season is thrown away', async () => {
+test('the season does not change under a question', async () => {
   const env = await createEnv(480)
-  assert.equal(env.requests[0].params.season, 'winter')
-  go(6)
-  tap(env, 315, 160, 6)
-  go(0)
-  await respond(env, 0, { ok: true, group: 'principal', data: Object.assign({}, PRINCIPAL, { calentando: 'on' }) })
-  assert.equal(env.ctx.data.principal, undefined)
-  assert.deepEqual(env.requests[1].params, { group: 'principal', season: 'summer' }, 'asked again for summer')
+  env.ctx.paintGroup('principal', PRINCIPAL)
+  tap(env, 130, 366)
+  await respond(env, 0, { ok: true, group: 'principal', data: Object.assign({}, PRINCIPAL, { prefs: { season: 'summer', tWinter: 23, tSummer: 21, guardOnLock: false } }) })
+  assert.equal(env.ctx.state.layer.kind, 'confirm')
+  assert.equal(env.ctx.prefs.season, 'winter')
 })
 
 test('lock: plain, or with X-Guard when the preference is on; its failure is explained', async () => {
@@ -787,7 +784,7 @@ test('texts fit in both languages and seasons', async () => {
     }
   }
 })
-const GROUP_OF = (env, s) => ['principal', 'controles', 'carga', 'clima', null, 'avisos', null][env.ctx.screens.indexOf(s)]
+const GROUP_OF = (env, s) => ['principal', 'controles', 'carga', 'clima', null, 'avisos'][env.ctx.screens.indexOf(s)]
 
 test('swiping during an order leaves no "…" on the origin screen', async () => {
   const env = await createEnv(480)
@@ -887,7 +884,7 @@ test('only the first screen is built at start; the rest come one by one, or on a
   advance(300)
   assert.ok(!env.ctx.screens[2], 'nothing is built while swiping')
   advance(2500)
-  assert.equal(env.ctx.screens.filter(Boolean).length, 7)
+  assert.equal(env.ctx.screens.filter(Boolean).length, 6)
   const total = r.widgets.length
   advance(5000)
   go(1)
@@ -923,7 +920,7 @@ const WITH_MINE = { cache: { 'xpeng.principal': JSON.stringify(Object.assign({},
 test('my buttons have their screen and each one sends itself, asking first', async () => {
   for (const width of [480, 466]) {
     const env = await createEnv(width, 'en', WITH_MINE)
-    assert.equal(globalThis.__FALSOS.scroll.options.count, 7)
+    assert.equal(globalThis.__FALSOS.scroll.options.count, 6)
     for (const w of globalThis.__FALSOS.widgets) if (w.type === 2) assert.ok(existsSync(`${ROOT}assets/common.r/${w.opts.src}`), w.opts.src)
     go(4)
     tap(env, 164, 164, 4)
@@ -1074,7 +1071,7 @@ test('the demonstration works without a phone and stores nothing', async () => {
   await respond(env, 0, { ok: false, error: 'sin_configurar' })
   tap(env, 240, 360)
   const sent = env.requests.length
-  for (let n = 0; n < 7; n++) { go(n); advance(1000); await settle() }
+  for (let n = 0; n < 6; n++) { go(n); advance(1000); await settle() }
   go(0)
   advance(900)
   assert.ok(findLabel(env, '78%'))

@@ -3,8 +3,9 @@
 // lib/i18n.js.
 import { validateSettings, readSettings } from '../lib/ha.js'
 import { PHONE_LANGUAGE } from '../lib/defaults.js'
-import { MODEL_CHOICES } from '../lib/format.js'
+import { MODEL_CHOICES, targetTempText } from '../lib/format.js'
 import { readButtons, buttonErrors, BUTTON_ICONS, MAX_BUTTONS } from '../lib/buttons.js'
+import { phonePrefs, savePhonePrefs, seasonTemp, withTemp } from '../lib/prefs.js'
 import { t } from '../lib/i18n.js'
 
 const BLUE = '#1f6fd6'
@@ -77,6 +78,31 @@ AppSettingsPage({
         onClick
       }, [name])
 
+    // ---- Winter or summer, temperature, X-Guard on lock ----
+    const prefs = phonePrefs(s)
+    const setPrefs = (changes) => savePhonePrefs(s, changes)
+    const setTemp = (delta) => {
+      const key = prefs.season === 'summer' ? 'tSummer' : 'tWinter'
+      setPrefs({ [key]: withTemp(prefs, delta)[key] })
+    }
+    const row = (children) => View({ style: { display: 'flex', alignItems: 'center', marginTop: '8px', marginLeft: '-8px' } }, children)
+    const label = (key) => line(tr(key), { fontWeight: 'bold', color: '#222', marginTop: '16px' })
+    const season = (name, sign) => chip(`${sign} ${tr(name)}`, prefs.season === name, () => setPrefs({ season: name }))
+    const prefsCard = card([
+      heading(tr('prefs_title')),
+      row([season('winter', '❄'), season('summer', '☀')]),
+      line(tr(`hint_${prefs.season}`), { color: GREY, fontSize: '13px', marginTop: '8px' }),
+      label('prepare_temp'),
+      row([
+        chip('−', false, () => setTemp(-1)),
+        line(targetTempText(seasonTemp(prefs), lang), { fontSize: '24px', fontWeight: 'bold', color: '#111', marginLeft: '16px', marginRight: '8px' }),
+        chip('+', false, () => setTemp(1))
+      ]),
+      label('guard_on_lock'),
+      row([chip(tr('yes'), prefs.guardOnLock, () => setPrefs({ guardOnLock: true })), chip(tr('no'), !prefs.guardOnLock, () => setPrefs({ guardOnLock: false }))]),
+      line(tr('hint_prefs'), { color: GREY, fontSize: '13px', marginTop: '12px' })
+    ])
+
     // ---- My buttons: a folded list; tapping one opens its fields ----
     const buttons = readButtons(s.getItem('botones'))
     const editing = s.getItem('boton_abierto')
@@ -139,6 +165,8 @@ AppSettingsPage({
         }),
         connected ? button(tr('btn_disconnect'), () => s.setItem('salir', String(Date.now())), outline(RED)) : null
       ]),
+
+      prefsCard,
 
       buttonsCard,
 

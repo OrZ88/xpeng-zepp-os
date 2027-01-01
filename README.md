@@ -58,7 +58,6 @@ issue template lets you share what worked.
 <td align="center" width="33%"><img src="docs/images/en/controls.png" width="230" alt="Controls"><br><b>Controls</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/en/settings.png" width="230" alt="Settings"><br><b>Settings</b></td>
 <td align="center" width="33%"><img src="docs/images/en/confirm.png" width="230" alt="Confirmation"><br><b>Confirmation</b></td>
 <td align="center" width="33%"><img src="docs/images/en/card.png" width="230" alt="Quick card"><br><b>Quick card</b></td>
 </tr>
@@ -89,7 +88,7 @@ data.
   automation of your Home Assistant. See [docs/my-buttons.md](docs/my-buttons.md).
 - **No scripts needed**: with the xpeng integration alone, everything else works.
 - **Your model**: G6, G9 or P7, recognised by itself or chosen on the phone.
-- **Winter or summer**: one switch on the watch changes the main button from
+- **Winter or summer**: one switch on the phone changes the main button from
   **Heat** to **Cool** and swaps the climate and seat controls.
 - **Find the car**: an arrow, the distance in a straight line and the rough
   walking time.
@@ -126,7 +125,7 @@ and likely to look wrong. No real device has been validated yet — see
 
 ```mermaid
 flowchart LR
-    W["Watch app<br>7 screens<br>+ quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
+    W["Watch app<br>6 screens<br>+ quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
     S["Settings page<br>in the Zepp app"] -- "address, car ID,<br>user, password" --> P
     P -- "HTTPS, with the<br>watch user" --> HA["Your Home Assistant"]
     HA --> I["xpeng integration"]
@@ -135,7 +134,7 @@ flowchart LR
 
 In words:
 
-1. The watch shows seven screens you swipe through. When a screen needs
+1. The watch shows six screens you swipe through. When a screen needs
    data, it asks the phone side service.
 2. The side service logs into Home Assistant with the user you configured,
    reads the car entities one by one and runs the actions you tap. It only
@@ -303,11 +302,12 @@ The four pressures and the days left for the maintenance are always below. The
 integration does not publish the warning lights of the dashboard (calibration of
 cameras, faults...), so the watch cannot know them.
 
-### Settings
+### On the phone
 
 **Winter** or **Summer**, the temperature used to prepare the car in that
-season, and **X-Guard on lock**. They stay on the watch and never send an
-order to the car.
+season, and **X-Guard on lock** are in the settings page of the app (Zepp app →
+My XPENG → settings), next to **My buttons**. The watch takes them the next time
+it reads the Main screen.
 
 ### Find the car
 

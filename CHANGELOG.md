@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 — 2027-01-02
+
+- Winter or summer, the temperature and **X-Guard on lock** are now chosen on the
+  phone, with everything else. The watch has no Settings screen any more: six
+  screens, all about the car. What you had chosen on the watch is kept.
+
 ## 1.6.0 — 2027-01-02
 
 - Whatever is open (hood, driver side doors, trunk, windows) lights up in red on

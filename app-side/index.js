@@ -1,5 +1,6 @@
 import { BaseSideService } from '@zeppos/zml/base-side'
 import { readGroup, sendOrder, waitAnswer, testConnection, createSession } from '../lib/ha.js'
+import { readPrefs, phonePrefs, savePhonePrefs } from '../lib/prefs.js'
 
 // On the phone the storage hangs from the global `settings`; there is no
 // `settingsStorage` global here (only the settings page gets one, in props).
@@ -28,6 +29,11 @@ AppSideService(
             : req.method === 'RESPUESTA'
               ? await waitAnswer({ fetchImpl: fetch, settings: s.settings, since: req.params.since })
               : await sendOrder({ fetchImpl: fetch, settings: s.settings, action: req.params.action, value: req.params.value })
+        if (r.ok && r.group === 'principal') {
+          // What was chosen on the watch before the phone had these settings is kept
+          if (req.params.prefs) savePhonePrefs(store(), readPrefs(req.params.prefs), true)
+          r.data.prefs = phonePrefs(store())
+        }
         // Rejected access: the next request will ask for a new one
         if (r.error === 'token' || r.code === 'token') getSession().forgetAccess()
         return res(null, r)

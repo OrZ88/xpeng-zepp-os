@@ -5,8 +5,8 @@
     "appName": "My XPENG",
     "appType": "app",
     "version": {
-      "code": 10,
-      "name": "1.6.0"
+      "code": 11,
+      "name": "1.7.0"
     },
     "icon": "icon.png",
     "vender": "community",
