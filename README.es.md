@@ -80,8 +80,8 @@ datos inventados.
   de **Calentar** a **Enfriar** y los controles de clima y asientos.
 - **Dónde está el coche**: una flecha, la distancia en línea recta y los
   minutos andando aproximados.
-- **Idiomas**: español e inglés en el reloj, según su idioma. La página de
-  ajustes del móvil está solo en inglés (Zepp no da acceso al idioma del
+- **Idiomas**: español e inglés en el reloj, según su idioma. En los
+  ajustes del móvil se elige con un botón (Zepp no da acceso al idioma del
   teléfono).
 - **Confirmaciones**: abrir cosas, quitar X-Guard y parar la carga piden un
   segundo toque en 4 segundos.

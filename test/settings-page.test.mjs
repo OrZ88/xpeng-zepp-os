@@ -1,0 +1,52 @@
+// The REAL phone settings page (setting/index.js), drawn with plain objects
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+for (const kind of ['View', 'TextInput', 'Button']) globalThis[kind] = (props, children) => ({ kind, props, children: children || [] })
+let page = null
+globalThis.AppSettingsPage = (c) => { page = c }
+await import('../setting/index.js')
+
+function draw(map) {
+  const settingsStorage = { getItem: (k) => (k in map ? map[k] : null), setItem: (k, v) => { map[k] = v } }
+  const all = []
+  const walk = (n) => {
+    if (!n) return
+    all.push(n)
+    if (n.children) for (const c of [].concat(n.children)) walk(c)
+  }
+  walk(page.build({ settingsStorage }))
+  return { inputs: all.filter((n) => n.kind === 'TextInput'), button: (label) => all.find((n) => n.kind === 'Button' && n.props.label === label), texts: all.filter((n) => typeof n === 'string') }
+}
+const READY = { ha_url: 'https://ha.example.com', vin: 'abc123', usuario: 'watch' }
+
+test('with everything filled in, only user and password are in sight', () => {
+  const map = Object.assign({}, READY)
+  assert.equal(draw(map).inputs.length, 2)
+  draw(map).button('Show settings').props.onClick()
+  assert.equal(draw(map).inputs.length, 8)
+  draw(map).button('Hide settings').props.onClick()
+  assert.equal(draw(map).inputs.length, 2)
+})
+
+test('missing address or car: the section opens by itself and says so', () => {
+  const d = draw({})
+  assert.equal(d.inputs.length, 8)
+  assert.ok(d.texts.includes('Enter the Home Assistant address'))
+  assert.equal(d.button('Hide settings'), undefined)
+})
+
+test('testing the connection answers at once; a typed password is never shown', () => {
+  const map = Object.assign({}, READY)
+  draw(map).button('Test connection').props.onClick()
+  assert.equal(map.resultado_prueba, 'msg_checking')
+  assert.ok(map.probar)
+  draw(map).inputs[1].props.onChange('secret')
+  assert.equal(map.clave_nueva, 'secret')
+  const d = draw(map)
+  assert.ok(!d.texts.includes('secret') && d.inputs.every((i) => i.props.value !== 'secret'))
+})
+
+test('Spanish can be chosen and is used for every text', () => {
+  assert.ok(draw(Object.assign({ idioma: 'es' }, READY)).button('Probar conexión'))
+})

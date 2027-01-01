@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 — 2027-01-01
+
+- Fixed: the phone service never reached Home Assistant on a real phone (it
+  looked for the settings storage under a name that only existed in the tests).
+- Redesigned phone settings page: clear editable boxes, English and Spanish.
+- Fixed: a default user name that was never edited was sent empty at login.
+- The settings page answers at once when you test the connection.
+
 ## 1.2.0 — 2027-01-01
 
 First public release.

@@ -1,8 +1,12 @@
 import { BaseSideService } from '@zeppos/zml/base-side'
 import { readGroup, runAction, testConnection, createSession } from '../lib/ha.js'
 
+// On the phone the storage hangs from the global `settings`; there is no
+// `settingsStorage` global here (only the settings page gets one, in props).
+const store = () => settings.settingsStorage
+
 let session = null
-const getSession = () => session || (session = createSession({ fetchImpl: fetch, storage: settingsStorage }))
+const getSession = () => session || (session = createSession({ fetchImpl: fetch, storage: store() }))
 
 AppSideService(
   BaseSideService({
@@ -40,13 +44,13 @@ AppSideService(
         if (key === 'clave_nueva') {
           // If another login was already running, the new password stays
           // pending: it is used now.
-          if (settingsStorage.getItem('clave_nueva') && s.error !== 'red') await getSession().settings()
+          if (store().getItem('clave_nueva') && s.error !== 'red') await getSession().settings()
           return // settings() has already left the result for the page
         }
         const r = s.error ? { code: s.error } : await testConnection({ fetchImpl: fetch, settings: s.settings })
-        settingsStorage.setItem('resultado_prueba', r.code)
+        store().setItem('resultado_prueba', r.code)
       } catch (e) {
-        settingsStorage.setItem('resultado_prueba', 'err_no_response')
+        store().setItem('resultado_prueba', 'err_no_response')
       }
     },
 

@@ -81,8 +81,8 @@ data.
 - **Find the car**: an arrow, the distance in a straight line and the rough
   walking time.
 - **Languages**: English and Spanish on the watch, following its language.
-  The phone settings page is English only (the Zepp settings runtime gives no
-  access to the phone language).
+  On the phone settings page you choose the language with a button (Zepp gives
+  no access to the phone language).
 - **Confirmations**: opening things, removing X-Guard and stopping a charge
   ask for a second tap within 4 seconds.
 - **No tracking**: no analytics, no accounts, no third-party servers. See

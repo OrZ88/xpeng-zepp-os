@@ -142,8 +142,8 @@ log, no request carries them. `onDestroy` stops both sensors.
 - The page caches the detected language in local storage so the quick card
   (which has no language API) can use it.
 - The settings page has **no phone-language API** in the Zepp settings
-  runtime, so it is English only; every string still comes from
-  `lib/i18n.js`. This is documented in the README.
+  runtime, so the language is chosen on the page itself; every string comes
+  from `lib/i18n.js`.
 - The side service returns codes only; translating on the watch keeps all
   user-visible text in one file.
 

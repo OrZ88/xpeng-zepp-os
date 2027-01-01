@@ -9,6 +9,7 @@ import { writeFileSync } from 'node:fs'
 register('./mocks/hooks.mjs', import.meta.url)
 
 const { createSession } = await import('../lib/ha.js')
+const { DEFAULT_SETTINGS } = await import('../lib/defaults.js')
 const { COLORS } = await import('../lib/format.js')
 
 const URL_HA = 'https://ha.ejemplo.eu'
@@ -127,6 +128,19 @@ test('login keeps only the grant, wipes the password and reuses the token', asyn
   const r2 = await s.settings()
   assert.equal(r2.settings.ha_token, 'ACC1')
   assert.equal(tokenCalls(log), calls)
+})
+
+test('a user field never touched logs in with its default', async () => {
+  const before = DEFAULT_SETTINGS.usuario
+  DEFAULT_SETTINGS.usuario = 'reloj'
+  try {
+    const st = store({ ha_url: URL_HA, vin: 'abc123', clave_nueva: 'buena' })
+    const r = await createSession({ fetchImpl: fakeHa(), storage: st }).settings()
+    assert.equal(r.error, undefined)
+    assert.equal(st.map.resultado_prueba, 'msg_connected')
+  } finally {
+    DEFAULT_SETTINGS.usuario = before
+  }
 })
 
 test('wrong password: err_bad_credentials, wiped and never retried', async () => {
@@ -281,7 +295,8 @@ async function sideEnv(vals) {
   const ha = fakeHa({ log })
   globalThis.fetch = ha
   const settingsStorage = store(vals)
-  globalThis.settingsStorage = settingsStorage
+  // The real runtime only has settings.settingsStorage, never a bare global
+  globalThis.settings = { settingsStorage }
   let cfg = null
   globalThis.AppSideService = (c) => {
     cfg = c
