@@ -11,8 +11,7 @@ export function create(ctx, i) {
   const t = ctx.t
   const clock = createClock(ctx, i)
 
-  createText(ctx, i, { x: 0, y: 58, w: 480, h: 30, size: 22, color: COLORS.GRAY, text: t('inside') })
-  const interior = createText(ctx, i, { x: 0, y: 82, w: 480, h: 66, size: 50, text: t('no_value_temp') })
+  const interior = createText(ctx, i, { x: 0, y: 92, w: 480, h: 38, size: 25, color: COLORS.GRAY, text: t('inside') })
 
   // Side buttons: defrost in winter; max cold and seat ventilation in summer
   const SIDE = { y: 170, d: 104, iconSize: 44, iconDy: 19, textDy: 69, textSize: 18, textColor: COLORS.TEXT }
@@ -103,7 +102,7 @@ export function create(ctx, i) {
   function paint(d) {
     d = d || {}
     const c = d.clima
-    put(interior, prop.TEXT, c && c.actual !== null && c.actual !== undefined ? insideTempText(c.actual, ctx.lang) : t('no_value_temp'))
+    put(interior, prop.TEXT, `${t('inside')} · ${insideTempText(c && c.actual, ctx.lang)}`)
     put(climateState, prop.TEXT, c && c.estado && c.estado !== 'off' ? t('climate_on') : c && c.estado ? t('climate_off') : t('no_data'))
 
     // The HA target wins while no local change is pending

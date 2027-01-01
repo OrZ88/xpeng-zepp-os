@@ -140,14 +140,14 @@ AppSettingsPage({
         connected ? button(tr('btn_disconnect'), () => s.setItem('salir', String(Date.now())), outline(RED)) : null
       ]),
 
+      buttonsCard,
+
       card([
         heading(tr('model_title')),
         View({ style: { display: 'flex', marginTop: '12px', marginLeft: '-8px' } },
           MODEL_CHOICES.map((m) => chip(m === 'auto' ? tr('model_auto') : `XPENG ${m.toUpperCase()}`, m === a.modelo, () => s.setItem('modelo', m)))),
         line(tr('hint_model'), { color: GREY, fontSize: '13px', marginTop: '8px' })
       ]),
-
-      buttonsCard,
 
       card([
         heading(tr('advanced')),

@@ -72,7 +72,7 @@ export function create(ctx, i) {
   createRoundButton(ctx, i, {
     x: 248, y: 248, d: 136, icon: 'car-search_b_56.png', iconSize: 56, iconDy: 29, textDy: 87,
     textSize: 18, text: t('find'), textColor: COLORS.TEXT,
-    onTap: () => push({ url: 'page/find' })
+    onTap: () => (ctx.demo ? notice(ctx, t('demo_no')) : push({ url: 'page/find' }))
   })
 
   function paint(d) {

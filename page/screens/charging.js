@@ -4,7 +4,7 @@
 import { prop } from '@zos/ui'
 import { put, createText, createRoundButton, paintRoundButton, showButton, createClock, createArc, arcEndAngle } from './common.js'
 import { confirm, choose, notice } from './layers.js'
-import { COLORS, batteryColor, minutesText, decimalNumber, chargeOptionText } from '../../lib/format.js'
+import { COLORS, batteryColor, chargeOptionText, chargeNowText, chargeEndText, lastChargeText } from '../../lib/format.js'
 
 export function create(ctx, i) {
   const t = ctx.t
@@ -15,7 +15,7 @@ export function create(ctx, i) {
   const valueArc = createArc(ctx, i, { x: 10, y: 10, w: 460, color: COLORS.GREEN, level: 0 })
 
   const pct = createText(ctx, i, { x: 0, y: 72, w: 480, h: 76, size: 60, color: COLORS.GREEN, text: '--%' })
-  const state = createText(ctx, i, { x: 0, y: 144, w: 480, h: 36, size: 24, text: t('no_data') })
+  const state = createText(ctx, i, { x: 0, y: 143, w: 480, h: 36, size: 24, text: t('no_data') })
   const detail = createText(ctx, i, { x: 0, y: 179, w: 480, h: 30, size: 20, color: COLORS.GRAY, text: '' })
   const limitTitle = createText(ctx, i, { x: 0, y: 217, w: 480, h: 30, size: 19, color: COLORS.GRAY, text: t('charge_to') })
 
@@ -76,16 +76,15 @@ export function create(ctx, i) {
     put(pct, prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
     put(pct, prop.COLOR, batteryColor(b))
 
-    const kw = decimalNumber(d.potencia, 1, ctx.lang)
     if (charging) {
-      put(state, prop.TEXT, kw === null ? t('charging') : t('charging_kw', { n: kw }))
-      put(detail, prop.TEXT, t('remaining', { time: minutesText(d.restante, ctx.lang) }))
+      put(state, prop.TEXT, chargeEndText(d.restante, undefined, ctx.lang))
+      put(detail, prop.TEXT, chargeNowText(d, ctx.lang))
     } else if (preparing) {
       put(state, prop.TEXT, plugged ? t('preparing') : t('plug_in'))
       put(detail, prop.TEXT, plugged ? t('plugged') : '')
     } else {
-      put(state, prop.TEXT, d.cargando === 'off' ? t('not_charging') : t('no_data'))
-      put(detail, prop.TEXT, plugged ? t('plugged') : d.enchufado === 'off' ? t('unplugged') : '')
+      put(state, prop.TEXT, plugged ? t('plugged') : d.enchufado === 'off' ? t('unplugged') : t('no_data'))
+      put(detail, prop.TEXT, lastChargeText(d, ctx.lang))
     }
 
     // A limit set elsewhere (85 %...) lights no button: its value is written

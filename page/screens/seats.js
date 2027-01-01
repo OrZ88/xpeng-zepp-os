@@ -8,7 +8,7 @@ function seatButton(ctx, i, cfg) {
   const refs = createRoundButton(
     ctx,
     i,
-    Object.assign({ iconSize: 48, iconDy: 28, textDy: 84, textSize: 18, icon: cfg.iconOff }, cfg, {
+    Object.assign({ iconSize: 48, iconDy: 18, textDy: 70, textSize: 17, icon: cfg.iconOff }, cfg, {
       onTap: () => refs.onTap()
     })
   )
@@ -35,33 +35,33 @@ export function create(ctx, i) {
 
   const heated = (key, plaza, x, y) =>
     seatButton(ctx, i, {
-      key, x, y, d: 128, text: '--', colorText: COLORS.ORANGE,
+      key, x, y, d: 108, text: '--', colorText: COLORS.ORANGE,
       iconOff: 'car-seat-heater_b_48.png', iconOn: 'car-seat-heater_n_48.png',
       action: 'asiento', value: (current) => ({ plaza, nivel: nextSeat(current) }), textOf: seatLevelText
     })
   const cooled = (key, plaza, x) =>
     seatButton(ctx, i, {
-      key, x, y: 176, d: 128, text: '--', colorText: COLORS.BLUE,
+      key, x, y: 186, d: 108, text: '--', colorText: COLORS.BLUE,
       iconOff: 'car-seat-cooler_b_48.png', iconOn: 'car-seat-cooler_a_48.png',
       action: 'ventilar', value: (current) => ({ plaza, nivel: nextVent(current) }), textOf: ventLevelText
     })
 
   const winter = () => ({
-    asiento_conductor: heated('asiento_conductor', 'conductor', 64, 76),
-    asiento_pasajero: heated('asiento_pasajero', 'pasajero', 288, 76),
-    asiento_tras_izq: heated('asiento_tras_izq', 'trasero_izq', 64, 276),
-    asiento_tras_der: heated('asiento_tras_der', 'trasero_der', 288, 276),
+    asiento_conductor: heated('asiento_conductor', 'conductor', 74, 86),
+    asiento_pasajero: heated('asiento_pasajero', 'pasajero', 298, 86),
+    asiento_tras_izq: heated('asiento_tras_izq', 'trasero_izq', 74, 286),
+    asiento_tras_der: heated('asiento_tras_der', 'trasero_der', 298, 286),
     // Wheel: Off -> Low -> Medium -> High
     volante: seatButton(ctx, i, {
-      key: 'volante', x: 176, y: 176, d: 128, text: '--', colorText: COLORS.ORANGE,
+      key: 'volante', x: 186, y: 186, d: 108, text: '--', colorText: COLORS.ORANGE,
       iconOff: 'steering_b_48.png', iconOn: 'steering_n_48.png',
       action: 'volante', value: (current) => ({ nivel: nextWheel(current) }), textOf: wheelLevelText
     })
   })
   // Only the two front seats are ventilated
   const summer = () => ({
-    ventila_conductor: cooled('ventila_conductor', 'conductor', 88),
-    ventila_pasajero: cooled('ventila_pasajero', 'pasajero', 264)
+    ventila_conductor: cooled('ventila_conductor', 'conductor', 98),
+    ventila_pasajero: cooled('ventila_pasajero', 'pasajero', 274)
   })
   const sets = bySeason(ctx, { winter, summer })
   sets.now()

@@ -1,7 +1,7 @@
-// "My buttons": the ones defined on the phone. This screen only exists when
-// there is at least one. Answers to choose from, when the button has them, are
+// "My buttons": the ones defined on the phone; with none, it says where to add
+// them. Answers to choose from, when the button has them, are
 // the confirmation; otherwise it asks first unless the user turned that off.
-import { createRoundButton, paintRoundButton, createClock } from './common.js'
+import { createText, createIcon, createRoundButton, paintRoundButton, createClock } from './common.js'
 import { confirm, choose } from './layers.js'
 import { COLORS, chargeOptionText } from '../../lib/format.js'
 
@@ -14,6 +14,12 @@ const PLACES = {
 
 export function create(ctx, i) {
   const clock = createClock(ctx, i)
+  if (!ctx.buttons.length) {
+    createText(ctx, i, { x: 60, y: 96, w: 360, h: 40, size: 28, text: ctx.t('buttons_title') })
+    createIcon(ctx, i, { x: 212, y: 150, w: 56, h: 56, src: 'my-star_b_56.png' })
+    createText(ctx, i, { x: 60, y: 216, w: 360, h: 160, size: 22, color: COLORS.GRAY, wrap: true, text: ctx.t('buttons_where') })
+    return { clock, paint() {} }
+  }
   const all = ctx.buttons.map((b, n) => {
     const [x, y] = PLACES[ctx.buttons.length][n]
     const icon = `my-${b.icon}_b_56.png`

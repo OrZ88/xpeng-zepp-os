@@ -1,6 +1,7 @@
 // Screen 1 · Main (like the mock-up, with X-Guard)
-import { prop } from '@zos/ui'
-import { put, createText, createIcon, createZone, createRoundButton, paintRoundButton, createClock, createPrepare, createArc, arcEndAngle } from './common.js'
+import { createWidget, widget, prop } from '@zos/ui'
+import { px } from '@zos/utils'
+import { put, createText, createIcon, createZone, createRoundButton, paintRoundButton, createClock, createPrepare } from './common.js'
 import { confirm, notice } from './layers.js'
 import { COLORS, carImage, kmText, batteryColor, dataTime, openText } from '../../lib/format.js'
 
@@ -8,12 +9,14 @@ export function create(ctx, i) {
   const t = ctx.t
   const clock = createClock(ctx, i)
 
-  // Battery ring around the edge (only its angle and color change)
-  createArc(ctx, i, { x: 8, y: 8, w: 464, width: 8, color: 0x222222, level: 100 })
-  const ring = createArc(ctx, i, { x: 8, y: 8, w: 464, width: 8, color: COLORS.GREEN, level: 0 })
-
   const pct = createText(ctx, i, { x: 84, y: 66, w: 150, h: 48, size: 38, color: COLORS.GREEN, text: '--%' })
-  createText(ctx, i, { x: 84, y: 112, w: 150, h: 26, size: 19, color: COLORS.GRAY, text: t('battery') })
+  // Battery bar: two flat rectangles, far lighter to move than a ring
+  const barAt = (level, color) => ({
+    x: i * ctx.W + px(99), y: px(120), w: Math.max(px(12), Math.round(px(120) * Math.min(100, level || 0) / 100)), h: px(12), radius: px(6), color
+  })
+  createWidget(widget.FILL_RECT, barAt(100, 0x333336)).setEnable(false)
+  const bar = createWidget(widget.FILL_RECT, barAt(0, COLORS.GRAY))
+  bar.setEnable(false)
   const range = createText(ctx, i, { x: 232, y: 66, w: 170, h: 48, size: 38, text: t('no_value_km') })
   createText(ctx, i, { x: 232, y: 112, w: 170, h: 26, size: 19, color: COLORS.GRAY, text: t('range') })
 
@@ -77,7 +80,7 @@ export function create(ctx, i) {
     const b = d.bateria
     put(pct, prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
     put(pct, prop.COLOR, batteryColor(b))
-    put(ring, prop.MORE, { end_angle: arcEndAngle(b), color: batteryColor(b) })
+    put(bar, prop.MORE, barAt(b, batteryColor(b)))
     put(range, prop.TEXT,
       d.autonomia === null || d.autonomia === undefined ? t('no_value_km') : t('km', { n: Math.round(d.autonomia) })
     )

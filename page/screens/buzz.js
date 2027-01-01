@@ -1,6 +1,6 @@
 // The ONLY vibrations of the app, always the answer to an order to the car:
-//   one tap  + green "Sent to the car" = Home Assistant accepted it
-//   two taps + orange explanation      = it failed, or nobody confirmed it
+//   one tap  + green text          = the car did it (or a script was called)
+//   two taps + orange explanation  = it failed, or nobody confirmed it
 import { Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_NOTIFICATION } from '@zos/sensor'
 import { notice, sentNotice } from './layers.js'
 
@@ -14,9 +14,9 @@ function buzz(ctx, mode) {
   }
 }
 
-export function orderDone(ctx) {
+export function orderDone(ctx, key) {
   buzz(ctx, VIBRATOR_SCENE_SHORT_STRONG)
-  sentNotice(ctx)
+  sentNotice(ctx, ctx.t(key), 1800)
 }
 
 export function orderFailed(ctx, text) {

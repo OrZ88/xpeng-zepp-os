@@ -9,8 +9,8 @@
       <path d="M 144.91 443.92 A 225 225 0 1 1 335.09 443.92" fill="none" stroke="#222222" stroke-width="10"/>
       <path d="M 144.91 443.92 A 225 225 0 1 1 376.03 60.78" fill="none" stroke="#4ade80" stroke-width="10"/>
       <text x="240" y="110" font-family="Roboto, DejaVu Sans, sans-serif" font-size="60" fill="#4ade80" text-anchor="middle" dominant-baseline="central">62%</text>
-      <text x="240" y="162" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central">No está cargando</text>
-      <text x="240" y="194" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Enchufado</text>
+      <text x="240" y="161" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Lista a las 11:59 · 1 h 35 min</text>
+      <text x="240" y="194" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">7,2 kW · 32 A</text>
       <text x="240" y="232" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Límite del coche</text>
       <rect x="81" y="247" width="86" height="86" rx="43" fill="#1c1c1e"/>
       <circle cx="124" cy="290" r="43" fill="#4ade80"/>
@@ -20,9 +20,9 @@
       <rect x="313" y="247" width="86" height="86" rx="43" fill="#1c1c1e"/>
       <text x="356" y="289.5" font-family="Roboto, DejaVu Sans, sans-serif" font-size="25" fill="#ffffff" text-anchor="middle" dominant-baseline="central">100%</text>
       <rect x="194" y="348" width="92" height="92" rx="46" fill="#1c1c1e"/>
-      <image x="220" y="360" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAAXNSR0IArs4c6QAAAUVJREFUWIXtljEvBFEURs8TEolCo1GpFCKq1aJT7w9QkVBr+RG0anpaEgVbSVSrUGho9CqqPZqZZMlumDdvZpt36vfuPfny5s6FTCaTyVRG7ahh0h5jUa/Ue3V50i4jKQRVP9UjdWbSTj8YEizpq+tN9JpKVGcNeFBP1LlENeMZkeAwr+p2ql6pEhxmCbhWz9WFusWaECzZAZ7Vbp0iTQoCLACX6qW6GFOgacGSbpHmftUB35YgwDxwBtxVGfBtCpZsAP3/DvhYQSPvlcwCh8DmXwdjBesuChfASgjh9q+D0zUbVeUN2A8h3Pz3QltvcACcAqtV5GgpwSdgN4TwGHO5yQS/gGOgEytHgwn2gL0QwkvdQqkT/AAOgK0UctGMWbei/7fJ+SX4XndjSU4hOFDP1Pkme8V+JC/FO+sl9slkMpnML74B817ZEl6A6XsAAAAASUVORK5CYII="/>
-      <text x="240" y="415" font-family="Roboto, DejaVu Sans, sans-serif" font-size="16" fill="#4ade80" text-anchor="middle" dominant-baseline="central">Cargar</text>
-      <image x="185" y="458" width="110" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAAAMCAYAAACDZ4iqAAAAAXNSR0IArs4c6QAAAQxJREFUWIXtl0FqAkEQRV91XyEXMSguDHiNBknEa8St4DlEcFzPEYILwSw8SK5gVxYmIZCZWJNkhtj0W3bVoz/8Rc9AJpPpDmmyHMJDzzlGADHqfrtdP6fsqmoPGAE3hvUXYC8inWQzFzeZTBcg889nMeqyKFaPKbqqugDml/YqWIpIq9mwFhfCfd97f6iaqep4s1k9peSqah+odI2MRaSVbO84Swrv/V3dTERuU3OBWtdIm9nAWlzm/2EqLsZT7aP53exaXcD8kfAT/5fZwFpcUax3oOXXiZbnWVquiOyACtdE+ea3ku0jY5NEIcyGzp0GnB/Ro/WSa3VVdQgMGvwOHC+V9lfZMplMl7wCWVgUJIqhWn8AAAAASUVORK5CYII="/>
+      <image x="220" y="360" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAsCAYAAAAehFoBAAAAAXNSR0IArs4c6QAAAERJREFUWIXtzrENgEAMwMAP++8cVoDCEhJ3tQufAwB8yLyJd3eTiZnHH1cxUDJcM1wzXDNcM1wzXDNcM1wzXDMMAPzKDUIsBCyodZsIAAAAAElFTkSuQmCC"/>
+      <text x="240" y="415" font-family="Roboto, DejaVu Sans, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Parar</text>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAASBJREFUWIXtl0FqAkEQAKt3vpCPGBQPBvzGgiSSb8Sr4DtEcD3vE4IHITn4EL/gdA4mEDI77iTjJsSZOm53dfdCH3ogk8lkPhBfoCwfekXBCMBa3W02q9fQojGuqvaAEXATkH4AdiLyK7Nds9u4CJPJdA4y+/zNWl1U1fKprXGMq6pzYNaW18BCRDqd7dpdZxHK8r5vjHlpKqyq4/V6+exrHOOqah9odAMZi0gns6XgFl+TjDF3vuIicuuLxbqA1w2ks9lScJ1FyKSJswjWHr2HyLlYrAsEH0A/8f/qv/6L6yxCVa22oLWra32K+YlxRWQLNLhB1O9+J7Ol4J55Pj4Oi+I44HRc7NsaX8pV1SEw+Mbzcd+2BJeaLTU3k8mkyhvR93fERjMlwQAAAABJRU5ErkJggg=="/>
       </g>
     </g>
 </svg>

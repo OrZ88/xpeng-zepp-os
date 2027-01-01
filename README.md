@@ -65,6 +65,7 @@ issue template lets you share what worked.
 <tr>
 <td align="center" width="33%"><img src="docs/images/en/how-much.png" width="230" alt="How much to charge?"><br><b>How much to charge?</b></td>
 <td align="center" width="33%"><img src="docs/images/en/my-buttons.png" width="230" alt="My buttons"><br><b>My buttons</b></td>
+<td align="center" width="33%"><img src="docs/images/en/warnings.png" width="230" alt="Warnings"><br><b>Warnings</b></td>
 </tr>
 </table>
 
@@ -75,7 +76,9 @@ data.
 
 - **Read**: battery, range, odometer, time of the car's last data, lock,
   X-Guard, what is open, inside and target temperature, seat and wheel
-  levels, charging state, power, time remaining and charge limit.
+  levels, charging state, power, when it ends, charge limit and last charge.
+- **Warnings**: messages of the XPENG app, tire pressures and maintenance.
+- **The car's answer**: every order ends with what the car itself answered.
 - **Act**: lock (optionally arming X-Guard) and unlock, heat or cool the car,
   front and rear defrost, maximum cold, seat heating and ventilation,
   steering wheel, windows, trunk, charge port, charge limit (80, 90 or
@@ -123,7 +126,7 @@ and likely to look wrong. No real device has been validated yet — see
 
 ```mermaid
 flowchart LR
-    W["Watch app<br>6 screens, or 7 with<br>your buttons, + quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
+    W["Watch app<br>8 screens<br>+ quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
     S["Settings page<br>in the Zepp app"] -- "address, car ID,<br>user, password" --> P
     P -- "HTTPS, with the<br>watch user" --> HA["Your Home Assistant"]
     HA --> I["xpeng integration"]
@@ -132,7 +135,7 @@ flowchart LR
 
 In words:
 
-1. The watch shows six screens you swipe through. When a screen needs
+1. The watch shows eight screens you swipe through. When a screen needs
    data, it asks the phone side service.
 2. The side service logs into Home Assistant with the user you configured,
    reads the car entities one by one and runs the actions you tap. It only
@@ -245,16 +248,11 @@ what you accept.
 
 ### Main
 
-Battery (green above 20 %, orange to 20 %, red at 10 % or less), range and
+Battery bar (green above 20 %, orange to 20 %, red at 10 % or less), range and
 odometer. The line below shows whatever is open, in red (*Trunk open +1*
 means one more thing), or else the time of the car's last data. Tapping the
 car or that line asks the car for fresh data. Three buttons: the lock,
 **X-Guard** and **Heat** / **Cool**.
-
-### My buttons
-
-Only there if you defined some on the phone. Each button asks before sending,
-unless you turned that off. See [docs/my-buttons.md](docs/my-buttons.md).
 
 ### Controls
 
@@ -275,13 +273,28 @@ steering wheel; in summer, the ventilation of the two front seats.
 
 ### Charging
 
-Battery arc, power and time remaining. **Car limit** sets the limit to 80, 90
-or 100 %; a limit set elsewhere is written next to the title. **Start**
-appears when the car is plugged in and idle, **Stop** while it charges.
+When it will end and how much is left, with the power and the current. While
+it is not charging, whether it is plugged in and the last charge. **Car
+limit** sets the limit to 80, 90 or 100 %; a limit set elsewhere is written
+next to the title. **Start** appears when the car is plugged in and idle,
+**Stop** while it charges.
 
 With a [charging script](docs/charging-script.md), **Charge** takes the place
 of **Start**: it asks how much and sends your choice to the script. While the
 script waits, the screen says *Plug the car in*.
+
+### My buttons
+
+The ones you created on the phone: Zepp app → My XPENG → settings → **My
+buttons**. Without any, the screen says so. Each button asks before sending,
+unless you turned that off. See [docs/my-buttons.md](docs/my-buttons.md).
+
+### Warnings
+
+The last messages of the XPENG app (14 days, read from the history of Home
+Assistant, in the language the integration receives them), a tire under
+2.1 bar and a maintenance in 30 days or less. Tap one to read it whole. The
+four pressures are always below.
 
 ### Settings
 
@@ -302,12 +315,16 @@ compass. **Lights** and **Horn** help over the last meters.
 
 The watch only vibrates to answer an order to the car:
 
-- **One tap** and green text, *Sent to the car*: Home Assistant accepted it.
+- **One tap** and green text, *Done by the car*: the car confirmed it. For
+  your own buttons and scripts it says *Sent*: Home Assistant accepted the call.
 - **Two taps** and orange text: it failed, or nobody confirmed it. The text
   says which: after *No response: check the car*, look before repeating.
 
-Accepted is not the same as done: the car may take a while, and the screen
-reads it again 3 and 10 seconds later.
+The answer of the car usually takes a few seconds; meanwhile the watch says
+*Waiting for the car…*. *The car has no connection* means that nothing was
+done: it happens in garages without coverage. The answer comes from
+`sensor.xpeng_<ID>_command_feedback`; if your version of the integration does
+not have it, the watch only says *Sent*.
 
 ## Buttons and confirmations
 
@@ -367,6 +384,9 @@ on your car: if an entity is missing, its place on the watch shows `--` or
 | `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Seat ventilation | Seats, Climate (summer) |
 | `binary_sensor.xpeng_<ID>_charging`, `_plugged_in` | Charging, cable connected | Charging |
 | `sensor.xpeng_<ID>_charge_power`, `_charge_current`, `_charge_time_remaining` | Power, current, time remaining | Charging |
+| `sensor.xpeng_<ID>_last_charge_energy`, `_last_charge_range_added` | Last charge | Charging |
+| `sensor.xpeng_<ID>_tyre_pressure_…`, `_next_maintenance`, `_last_notification` | Tires, maintenance, messages | Warnings |
+| `sensor.xpeng_<ID>_command_feedback` | What the car answered | Every order |
 | `number.xpeng_<ID>_charge_limit` | Charge limit (%) | Charging |
 | `switch.xpeng_<ID>_charging` | Start and stop charging | Charging |
 | `script.<name>` | Your optional scripts | Main, Climate |

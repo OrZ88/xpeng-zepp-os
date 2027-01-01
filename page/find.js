@@ -16,8 +16,9 @@ import { COLORS, positionTime } from '../lib/format.js'
 import { distance, bearing, arrowAngle, walkingMinutes, distanceText, validPoint } from '../lib/geo.js'
 import { createText, createRoundButton, createClock, clockText } from './screens/common.js'
 import { cancelLayer } from './screens/layers.js'
-import { orderDone, orderFailed } from './screens/buzz.js'
-import { ACTION_ERRORS, READ_ERRORS } from './screens/errors.js'
+import { orderFailed } from './screens/buzz.js'
+import { orderAnswered, waitingNotice } from './screens/reply.js'
+import { READ_ERRORS } from './screens/errors.js'
 
 const HERE_M = 25
 const RETRY_MS = 15000
@@ -110,6 +111,8 @@ Page(
         }
       }
 
+      ctx.ask = (method, params) => this.request({ method, params }, { timeout: 45000 })
+
       // The car position, read once (it is parked); again only if it failed
       const read = () => {
         if (ctx.car || ctx.reading || ctx.closed) return
@@ -134,14 +137,16 @@ Page(
 
       // One order at a time and NEVER retried, like on the main page
       const order = (action, refs, text) => {
-        if (ctx.busy) return
+        if (ctx.busy) {
+          if (ctx.waitingCar) waitingNotice(ctx)
+          return
+        }
         ctx.busy = true
         refs.label.setProperty(prop.TEXT, '…')
-        this.request({ method: 'ACCION', params: { action, value: null } })
+        ctx.ask('ACCION', { action, value: null })
           .then((r) => {
             if (ctx.closed) return
-            if (r && r.ok === true) orderDone(ctx)
-            else orderFailed(ctx, t((r && (ACTION_ERRORS[r.code] || READ_ERRORS[r.error])) || 'err_action_generic'))
+            return orderAnswered(ctx, r)
           })
           .catch(() => { if (!ctx.closed) orderFailed(ctx, t('err_phone')) })
           .then(() => {

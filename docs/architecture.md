@@ -7,7 +7,7 @@ The user-facing description lives in the README.
 
 ```mermaid
 flowchart LR
-    WATCH["Watch page<br>6 screens, find page"] -- "ESTADO / ACCION<br>(codes only)" --> SIDE
+    WATCH["Watch page<br>8 screens, find page"] -- "ESTADO / ACCION / RESPUESTA<br>(codes only)" --> SIDE
     CARD["Quick card"] -- "cached data only" --> CACHE
     WATCH --> CACHE["Watch local cache<br>car data only"]
     SETTINGS["Settings page<br>(in the Zepp app)"] -- "user, password,<br>address, car ID" --> STORE
@@ -22,7 +22,7 @@ There are four runtime pieces, each with its own Zepp OS entry point:
 
 | Piece | Entry | Runs on | Job |
 | --- | --- | --- | --- |
-| Watch page | `page/index.js` | Watch | Six horizontal screens, full-screen layers, all interaction |
+| Watch page | `page/index.js` | Watch | Eight horizontal screens, full-screen layers, all interaction |
 | Find page | `page/find.js` | Watch | Arrow, distance, lights and horn |
 | Side service | `app-side/index.js` | Phone | The only piece that talks to Home Assistant |
 | Settings page | `setting/index.js` | Phone | Home Assistant login and configuration |
@@ -37,12 +37,17 @@ side only). Nothing in `lib/` imports `@zos`, so `node --test` can run it.
 
 ## Message protocol
 
-The watch page and the side service exchange two requests through zml:
+The watch page and the side service exchange three requests through zml:
 
 - `ESTADO` with `{ group, season }` → reads a group of entities →
   `{ ok, group, data }` or `{ ok: false, error }`.
 - `ACCION` with `{ action, value }` → runs one action of the closed list →
-  `{ ok: true }` or `{ ok: false, code }`.
+  `{ ok: true }` or `{ ok: false, code }`. For orders that go straight to the
+  car it adds `since`, the number of answers the car had given before.
+- `RESPUESTA` with `{ since }` → waits about 11 s for the answers after that
+  one → `{ ok, state }`, `done`, `rejected` (with the code of the car in
+  `reply`) or `silent`. It only reads; nothing is sent again. Until it ends the watch
+  sends no other order, so an answer is never taken for that of another one.
 
 Answers only carry **codes**, never user-visible text and never secrets:
 `sin_configurar`, `token`, `red`, `ha`, plus the action codes (`action`,
@@ -110,9 +115,20 @@ inside the entity names (`sensor.xpeng_<ID>_battery`).
 - After a successful action the watch re-reads that screen's group after
   3 s and again after 10 s.
 - `page/screens/buzz.js` holds the only vibrations: one tap plus a green line
-  (sent), two taps plus an orange notice (failed or not confirmed).
+  (done or sent), two taps plus an orange notice (failed or not confirmed).
 - With a charging script, `cargar` only accepts one of the answers written in
   the settings; choosing it is the confirmation. See `charging-script.md`.
+
+## Warnings
+
+The group `avisos` reads the tires, the maintenance and, with one request to
+`/api/history/period`, the values `sensor.xpeng_<ID>_last_notification` had in
+the last 14 days. They are texts of the car's maker shown as they come.
+
+## Demonstration
+
+`lib/demo.js` answers instead of the phone while `ctx.demo` is on: nothing is
+requested, sent or stored. It ends when the app closes.
 
 ## Seasons, heating and cooling
 
@@ -161,8 +177,8 @@ log, no request carries them. `onDestroy` stops both sensors.
 - `boton` carries the position and the name of a user button; the phone looks up what
   it calls and refuses if the name no longer matches.
 - Screens are built one by one: the first at start, the rest in the background
-  (`ctx.ensure`). Widgets are written through `put()`, which skips equal values.
-- The six screens (seven with user buttons) use `SCROLL_MODE_SWIPER_HORIZONTAL`, not
+  (`ctx.ensure`), never within a moment of a swipe. Widgets are written through `put()`, which skips equal values.
+- The eight screens use `SCROLL_MODE_SWIPER_HORIZONTAL`, not
   `offScrollMode`.
 - The page draws in **design units of the 480-wide screen** and only uses
   the real device width (`ctx.W`, 480 or 466) for the horizontal offset of
@@ -178,7 +194,7 @@ log, no request carries them. `onDestroy` stops both sensors.
   address binding.
 - `test/format.test.mjs` — units, colors, levels, clamping, data time.
 - `test/i18n.test.mjs` — same keys in both dictionaries, parameters.
-- `test/page.test.mjs` — the six screens, the find page and the layers with the mocks in
+- `test/page.test.mjs` — the eight screens, the find page and the layers with the mocks in
   `test/mocks/` (widgets, router, settings, storage, sensors).
 
 The mocks are also used by `tools/` to dump the real widget tree for the

@@ -3,6 +3,7 @@ const R = () => globalThis.__FALSOS
 
 export const widget = { TEXT: 1, IMG: 2, CIRCLE: 3, BUTTON: 4, FILL_RECT: 5, STROKE_RECT: 6, ARC: 7, ARC_PROGRESS: 8 }
 export const prop = { X: 'X', Y: 'Y', W: 'W', H: 'H', TEXT: 'TEXT', COLOR: 'COLOR', SRC: 'SRC', MORE: 'MORE', VISIBLE: 'VISIBLE', TEXT_SIZE: 'TEXT_SIZE' }
+export const text_style = { WRAP: 1 }
 export const align = { LEFT: 0, CENTER_H: 1, TOP: 2, CENTER_V: 3 }
 
 export function createWidget(type, opts) {

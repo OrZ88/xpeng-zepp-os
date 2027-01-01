@@ -10,7 +10,7 @@ import {
   readGroup,
   summarize,
   translateAction,
-  runAction,
+  runAction, sendOrder, waitAnswer,
   testConnection,
   createSession,
   mapLimit,
@@ -444,9 +444,9 @@ test('readGroup: at most 4 requests at a time', async () => {
     running--
     return haState('on')
   })
-  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' }) // 7 entities
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' }) // 9 entities
   assert.equal(r.ok, true)
-  assert.equal(f.log.length, 7)
+  assert.equal(f.log.length, 9)
   assert.equal(peak, 4)
 })
 
@@ -715,4 +715,70 @@ test('my buttons: the watch gets names only, and the phone calls exactly what wa
   assert.equal(quiet.calls ? quiet.calls.length : 0, 0)
   // Rubbish in the storage is no buttons, never a crash
   for (const text of ['', '{', '{}', 'null']) assert.deepEqual(normalizeSettings({ botones: text }).botones, [])
+})
+
+// ---- What the car answered ---------------------------------------------------------
+
+// A fake car: `codes` are the answers it has given; each order adds `adds`
+function fakeCar({ codes = [200, 200], adds = [200], status = 200, missing = false } = {}) {
+  const log = []
+  const f = async (o) => {
+    log.push(o)
+    if (o.method === 'POST') {
+      codes = codes.concat(adds)
+      return { status, body: '[]' }
+    }
+    if (missing) return { status: 404, body: '{}' }
+    return { status: 200, body: JSON.stringify({ state: 'x', attributes: { count: codes.length, recent: codes.slice(-5).map((code) => ({ code })) } }) }
+  }
+  f.posts = () => log.filter((o) => o.method === 'POST').length
+  f.log = log
+  return f
+}
+const pause = async () => {}
+
+test('an order is sent once and followed until the car answers', async () => {
+  for (const [adds, expected] of [[[200], { ok: true, state: 'done' }], [[200, 200, 1], { ok: true, state: 'rejected', reply: 1 }], [[], { ok: true, state: 'silent' }], [[null], { ok: true, state: 'silent' }], [[null, 8], { ok: true, state: 'rejected', reply: 8 }]]) {
+    const f = fakeCar({ codes: [1, 200, 1], adds })
+    const r = await sendOrder({ fetchImpl: f, settings: SETTINGS, action: 'cerrar' })
+    assert.deepEqual(r, { ok: true, since: 3 })
+    assert.deepEqual(await waitAnswer({ fetchImpl: f, settings: SETTINGS, since: r.since, pause }), expected)
+    assert.equal(f.posts(), 1)
+  }
+})
+
+test('the reason of the car wins over a general error; without the sensor nothing is promised', async () => {
+  const refusing = fakeCar({ adds: [1], status: 500 })
+  assert.deepEqual(await sendOrder({ fetchImpl: refusing, settings: SETTINGS, action: 'abrir' }), { ok: false, code: 'car', reply: 1 })
+  const quiet = fakeCar({ adds: [], status: 500 })
+  assert.deepEqual(await sendOrder({ fetchImpl: quiet, settings: SETTINGS, action: 'abrir' }), { ok: false, code: 'ha_not_allowed' })
+  const old = fakeCar({ missing: true })
+  assert.deepEqual(await sendOrder({ fetchImpl: old, settings: SETTINGS, action: 'abrir' }), { ok: true })
+  assert.deepEqual(await waitAnswer({ fetchImpl: old, settings: SETTINGS, since: '3; x', pause }), { ok: true, state: 'silent' })
+  // Home Assistant restarted in between: the counter starts again
+  assert.deepEqual(await waitAnswer({ fetchImpl: fakeCar({ codes: [200] }), settings: SETTINGS, since: 9, pause }), { ok: true, state: 'done' })
+  const script = fakeCar()
+  assert.deepEqual(await sendOrder({ fetchImpl: script, settings: CHARGE, action: 'cargar', value: '75' }), { ok: true })
+  assert.equal(script.log.length, 1, 'scripts are not followed')
+})
+
+test('warnings: tires in bar, maintenance and the messages of the last days', async () => {
+  const NOW = Date.parse('2027-01-02T10:00:00Z')
+  const f = fakeFetch((o) => {
+    if (o.url.includes('/api/history/')) {
+      assert.ok(o.url.startsWith(`${SETTINGS.ha_url}/api/history/period/2026-12-19T10:00:00.000Z?filter_entity_id=sensor.xpeng_123456_last_notification&`))
+      return { status: 200, body: JSON.stringify([[
+        { state: 'unknown', last_changed: '2026-12-20T00:00:00Z' }, { state: 'One', last_changed: '2026-12-21T00:00:00Z' },
+        { state: 'unavailable', last_changed: '2026-12-22T00:00:00Z' }, { state: 'One', last_changed: '2026-12-22T00:01:00Z' }, { state: 'Two', last_changed: '2026-12-30T00:00:00Z' }
+      ]]) }
+    }
+    if (o.url.endsWith('front_left')) return { status: 200, body: JSON.stringify({ state: '35', attributes: { unit_of_measurement: 'psi' } }) }
+    if (o.url.endsWith('front_right')) return haState('unavailable')
+    return { status: 200, body: JSON.stringify({ state: o.url.endsWith('maintenance') ? '175' : '281', attributes: { unit_of_measurement: 'kPa' } }) }
+  })
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'avisos', now: NOW })
+  assert.deepEqual(r.data, {
+    ruedas: [2.41, null, 2.81, 2.81], revision: 175,
+    mensajes: [{ texto: 'Two', hora: '2026-12-30T00:00:00Z' }, { texto: 'One', hora: '2026-12-21T00:00:00Z' }]
+  })
 })

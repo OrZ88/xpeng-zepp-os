@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" width="520" height="520">
+  <circle cx="260" cy="260" r="258" fill="#34343c"/>
+    <circle cx="260" cy="260" r="254" fill="#17171b"/>
+    <g transform="translate(20,20)">
+      <clipPath id="scr-warnings"><circle cx="240" cy="240" r="240"/></clipPath>
+      <circle cx="240" cy="240" r="240" fill="#000000"/>
+      <g clip-path="url(#scr-warnings)">
+      <text x="240" y="33" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#dddddd" text-anchor="middle" dominant-baseline="central">10:23</text>
+      <text x="240" y="69" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Avisos</text>
+      <rect x="62" y="92" width="356" height="76" rx="22" fill="#1c1c1e"/>
+      <text x="240" y="130" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#fb923c" text-anchor="middle" dominant-baseline="central">Revisión en 21 días</text>
+      <text x="240" y="358" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Ruedas, en bar: delante | detrás</text>
+      <text x="240" y="389" font-family="Roboto, DejaVu Sans, sans-serif" font-size="23" fill="#ffffff" text-anchor="middle" dominant-baseline="central">2,4 · 2,4   |   2,8 · 2,8</text>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAASBJREFUWIXtl0tqAkEQQF91XyEXMSguDHiNAUlCrhG3gucQwXE9RwguhGThQXIFu7IwgZDudnpCPtPYbzlVr7prqEU1FAqFwgcSC1TV3cAYJgDO6X67Xb+kFs3RVdUBMAGuEtJfgb2I9L6vVDc4CLPZ/QJk/vmbc7qs69Vj28E5uqq6AOZteQGWItLbvrq43iBU1e3QWvscKqyq081m9RQ7OEdXVYdA0E1kKiK966ura74mWWtvYsVF5DoWy9UFom4iveyrq+sNQuEy8QbBuWN0ETkXy9UFkhev7/i5/BNvEOp6vQNtfF2bUyxOjq6I7ICAm0Tz7v/K3f7SPfN8fBgbcxxxWi4ObQfn7qrqGBh1eD4e2obgp+72X26hULhU3gCLLnfEGZ7hwgAAAABJRU5ErkJggg=="/>
+      </g>
+    </g>
+</svg>

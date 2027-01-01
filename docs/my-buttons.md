@@ -15,8 +15,8 @@ button**:
 | Icon | ★ ▶ ⌂ ϟ ♪ 🚗 | |
 | Ask before sending | Yes | On by default. With answers, choosing one is the confirmation |
 
-Open the app on the watch: the buttons are the second screen. With none
-defined, that screen does not exist.
+Open the app on the watch: the buttons are on the fourth screen, after
+Charging. With none defined, that screen tells you where to add them.
 
 What Home Assistant receives:
 
@@ -48,7 +48,7 @@ sequence:
 
 Name it `script.going_home` and give the button the answers `19,21,23`.
 
-*Sent to the car* on the watch means that Home Assistant accepted the call,
+*Sent* on the watch means that Home Assistant accepted the call,
 not that the script finished. The watch only knows the name of each button;
 what it calls stays on the phone. The Home Assistant user you chose must be
 allowed to use those entities.

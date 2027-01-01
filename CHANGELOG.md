@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 — 2027-01-02
+
+- **The car's own answer**: after an order the watch waits for the car and says
+  *Done by the car*, or why it refused (for example, no connection in a
+  garage). Before, *Sent* only meant that Home Assistant had accepted it.
+- **Warnings** screen: messages of the XPENG app from the last 14 days, tire
+  pressures in bar, low tires and a maintenance that is near.
+- Charging shows when it ends, kW and A; idle, the last charge.
+- New order: Main, Controls, Charging, My buttons, Warnings, Climate, Seats,
+  Settings. *My buttons* is always there and says where to add them.
+- Lighter swiping: nothing is built or asked while you swipe, and the battery
+  ring is now a flat bar.
+- **See a demo**: the app can be seen with made-up data, without Home Assistant.
+
 ## 1.4.0 — 2027-01-01
 
 - Lighter: only the first screen is built when the app opens (the others follow

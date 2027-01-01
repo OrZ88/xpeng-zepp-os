@@ -6,10 +6,9 @@
       <circle cx="240" cy="240" r="240" fill="#000000"/>
       <g clip-path="url(#scr-main-summer)">
       <text x="240" y="33" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#dddddd" text-anchor="middle" dominant-baseline="central">10:23</text>
-      <path d="M 143.64 446.64 A 228 228 0 1 1 336.36 446.64" fill="none" stroke="#222222" stroke-width="8"/>
-      <path d="M 143.64 446.64 A 228 228 0 1 1 467.64 227.27" fill="none" stroke="#4ade80" stroke-width="8"/>
       <text x="159" y="90" font-family="Roboto, DejaVu Sans, sans-serif" font-size="38" fill="#4ade80" text-anchor="middle" dominant-baseline="central">78%</text>
-      <text x="159" y="125" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">batería</text>
+      <rect x="99" y="120" width="120" height="12" rx="6" fill="#333336"/>
+      <rect x="99" y="120" width="94" height="12" rx="6" fill="#4ade80"/>
       <text x="317" y="90" font-family="Roboto, DejaVu Sans, sans-serif" font-size="38" fill="#ffffff" text-anchor="middle" dominant-baseline="central">342 km</text>
       <text x="317" y="125" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">autonomía</text>
       <rect x="112" y="146" width="256" height="118" rx="0" fill="#000000"/>
@@ -26,7 +25,7 @@
       <rect x="304" y="320" width="92" height="92" rx="46" fill="#1c1c1e"/>
       <image x="326" y="329" width="48" height="48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAA51JREFUaIHtmF2IVVUYht+lN2IJDpZgIYh6IRGkpQOhBoMz/lAGkV7oRXbhtZCVoOBfiFcapOAPeOE/Uv4wFpISFBElZSWKTYKCqEjqqIODKII8XszauDxnrb3X2rOPI3FeOLDW+tb3fu+7z1l7f/tITTTRhBfAh8BZnuAGsHCgdUUB+Ag/Lg20tigANwMGblXEP8MZt1fB6ZIvCIgHWFUB/37L9Smw3I73VKO+r8CugPjfKuI/4uE+VAV3VuBcwMCCCmscaYh4S34tYGBkAserwOfA1kB8ssM7MbBntf28nmrgUcDA4AQOV+Cwgvhbnvgg4J6NL86rNShyTZJaYg0YY05J6rHTqZ4t7lV/wxNvkzTUjr+PrSv1ub8V+AZmRuZvrjlHV4G5NtYC7PFw7waG2z0f2Bw3/+ssHiPgrKcAQGdk/lG7/z5w0ck/Clx35qftJ8N14FigdneUeCvguwAJwLSI/LeBNmf+ifN7zrDGia/x1PkDmAS8CSwDVqQY2JRjoCua6GnONoej7q4DTHTiW1K4fQf2fM7+CcDKlAIWvdnAGHO6Nliz9ncKsc9AXYEafAGMTynSSPgMxFyB7Yl1pmSDwHPBXXsxkbsewC855yDDvEDuQmAtMB0YA3TW5P0HLHL2f2zXXGwEXrDxVuDdVAPrIgxcCOSG7mK9wF1nftLebVxcccbXgJ5sPdVAe4QB3L7eyT3v2XcYeAUYCez0xLuADpv/mee2+0P0g8ySDIk0EGrW2oE7ds+Xnnirw7HNE3/Niec2c96+xxjzQNKPEV7rGjGLc5KyK3bQw/+7M/3LE/9H0r922pEnINS4SdKJvESLsYH1lyQdk3TRGPNrAQeB9U5JpyQ9jNDhYe17lBehJ4LKxz3b4fimlMDIQt0FBs6U4JxlGz0XewFTRmPeT0iSiq7OnyVqLpY0RFKXpK/s2hxJY0pw5aPmq/bhnZK864AWO14KTKhcvFOsNyC+6HA+HwD2BQy0DrS2KADzPeLXD7SuDIUn33aKd52l48aY2YG9oyWNiypszE8pQvsF4IC98j8Dde0uMNPGUtBtO9WXn4WBDmCDZ72l4B06BleAEQ034RE/uebvj/5gx7MWv6Qi4RnS+v1+CB8KfFuxeIBQQ1eIolaiFu9Leq9ssUYg1cAJSXcaoONq2cQkA8aY25IWRWxNxfEGcIZh7/uhHikVl5Pedys0MQrYANwuKfymfdlv/IOsiSb+x3gMtmf2FHYDvpAAAAAASUVORK5CYII="/>
       <text x="350" y="388" font-family="Roboto, DejaVu Sans, sans-serif" font-size="16" fill="#60a5fa" text-anchor="middle" dominant-baseline="central">Enfriar</text>
-      <image x="185" y="458" width="110" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAAAMCAYAAACDZ4iqAAAAAXNSR0IArs4c6QAAAP1JREFUWIXt10GKwkAQBdD/u68wF3FQXDjgNRpkFK+hW8FziGBc5wiDi4Cz8CBewa5ZTASVblNxIYL1tvV/hVCLEMAY8zxsExaRDoABgA9F/AigIvmr3R/CuOMcBgAQo1Tb7dq6GerDicgCwFybv7AkOWsKjUaTBcCr/THKsihW1k1QHU5EugD2mmzGkORPbhjCd9d7n9wvIsPNZmXdG64pUPtS5nI+7w2999n9JK2boD2ceTHaw6k/mo/0Yzxl5/dm79g9Ux2O5A5AqckmlHU/qyjWO0AS+6X8n1n3VtvfgT6AXovfgUPT0S6FMO07d+rVzzpoX+Idu8aYZ/oD5uoUJBaGLcAAAAAASUVORK5CYII="/>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAAQNJREFUWIXtlzGKQjEURe9NtuBGHBQLBbcRkFHchtMKrkMEv/VfwmDxYSxciFswz0IHFJP8WMyk8J325txH4BUJoCiK8gtjgYh0AQwBdDJ6TgAakofcwc5Nu8ZgCADeS7PbbdQt6AYXQUSWAL5yh92xIrloOzSZzJYAH/q9l1VVrdUt5D4tgoj0APy0DUkwJvkdC5377Flrg/0iMt5u1+oWcE3g3ChWnslHKrTWRvtJqlvIDS2C8oaEFiH7IRIh6Xt/juapTN2/dZ8WgeQeQJ0akqC++VGqarMHJNAv9TVTt4Sb+j4OAPRf+D4e25bgHufmA2PO/dusY9vF1P1/V1GUd+UCGM93xDo4JN8AAAAASUVORK5CYII="/>
       </g>
     </g>
 </svg>

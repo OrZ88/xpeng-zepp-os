@@ -15,7 +15,7 @@ test('t translates both ways and fills {params}', () => {
   assert.equal(t('es', 'heating'), 'Calentar')
   assert.equal(t('es', 'level', { n: 2 }), 'Nivel 2')
   assert.equal(t('en', 'data_ago', { n: 3 }), 'Data from 3 h ago')
-  assert.equal(t('es', 'remaining', { time: '1 h 20 min' }), 'Quedan 1 h 20 min')
+  assert.equal(t('es', 'ready_at', { time: '06:40', left: '1 h 20 min' }), 'Lista a las 06:40 · 1 h 20 min')
   // every placeholder is replaced, also when it appears twice
   assert.equal(t('en', 'km', { n: '12' }), '12 km')
   assert.equal(t('es', 'charge_to_now', { n: 85 }), 'Límite del coche (ahora 85 %)')

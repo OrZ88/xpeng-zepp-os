@@ -170,7 +170,7 @@ function heroFile() {
   <text x="640" y="171" font-family="${FONT}" font-size="19" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Unofficial, open source</text>
   ${watch(0, get('en', 'winter'), 0)}
   ${watch(1, get('en', 'find'), 0)}
-  ${watch(2, get('en', 'summer'), 2)}
+  ${watch(2, get('en', 'summer'), 5)}
 </svg>
 `
 }
@@ -184,14 +184,15 @@ for (const lang of ['en', 'es']) {
   add('main-winter', 'winter', 0)
   add('main-summer', 'summer', 0)
   add('controls', 'winter', 1)
-  add('climate-winter', 'winter', 2)
-  add('climate-summer', 'summer', 2)
-  add('seats-winter', 'winter', 3)
-  add('seats-summer', 'summer', 3)
-  add('charging', 'winter', 4)
-  add('how-much', 'how-much', 4)
-  add('settings', 'summer', 5)
-  add('my-buttons', 'buttons', 1)
+  add('climate-winter', 'winter', 5)
+  add('climate-summer', 'summer', 5)
+  add('seats-winter', 'winter', 6)
+  add('seats-summer', 'summer', 6)
+  add('charging', 'winter', 2)
+  add('how-much', 'how-much', 2)
+  add('settings', 'summer', 7)
+  add('warnings', 'winter', 4)
+  add('my-buttons', 'buttons', 3)
   add('confirm', 'confirm', 0)
   add('find', 'find', 0)
   files[`art/screens/${lang}/card.svg`] = cardFile(cards.find((c) => c.lang === lang && c.name === 'normal').widgets)

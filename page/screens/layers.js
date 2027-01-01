@@ -179,20 +179,20 @@ export function choose(ctx, cfg) {
   list.push(createText(ctx, i, { x: 160, y: 388, w: 160, h: 34, size: 22, color: COLORS.GRAY, text: ctx.t('cancel') }))
 }
 
-// Short green line: the order was accepted. It is not a layer: painting goes on
+// Short green line: how the order is going. It is not a layer: painting goes on
 // below it, and any layer replaces it.
-export function sentNotice(ctx) {
+export function sentNotice(ctx, text, ms) {
   if (ctx.state.layer) return
   dropSent(ctx)
   const i = ctx.state.screen
   const sent = {
     widgets: [
       createWidget(widget.FILL_RECT, { x: i * ctx.W + px(100), y: px(210), w: px(280), h: px(60), radius: px(30), color: COLORS.CIRCLE }),
-      createText(ctx, i, { x: 100, y: 218, w: 280, h: 44, size: 24, color: COLORS.GREEN, text: ctx.t('sent') })
+      createText(ctx, i, { x: 100, y: 218, w: 280, h: 44, size: 24, color: COLORS.GREEN, text })
     ]
   }
   sent.widgets[0].setEnable(false)
-  sent.timer = setTimeout(() => { if (ctx.state.sent === sent) dropSent(ctx) }, 1300)
+  sent.timer = setTimeout(() => { if (ctx.state.sent === sent) dropSent(ctx) }, ms)
   ctx.state.sent = sent
 }
 
@@ -211,10 +211,24 @@ export function notice(ctx, message) {
       h: 100,
       size: 22,
       color: COLORS.ORANGE,
+      wrap: true,
       text: message
     })
   )
   openLayer(ctx, 'notice', list, 3000)
+}
+
+// A long text on the whole screen; a tap or 30 s closes it
+export function readText(ctx, text) {
+  if (ctx.state.layer) return
+  const i = ctx.state.screen
+  const list = []
+  const layer = openLayer(ctx, 'read', list, 30000)
+  list.push(createWidget(widget.BUTTON, {
+    x: i * ctx.W, y: 0, w: ctx.W, h: ctx.W, radius: 0, normal_color: COLORS.BACKGROUND, press_color: COLORS.BACKGROUND, text: '',
+    click_func: () => ctx.tap(() => { if (ctx.state.layer && ctx.state.layer.id === layer.id) closeLayer(ctx) })
+  }))
+  list.push(createText(ctx, i, { x: 60, y: 80, w: 360, h: 300, size: 23, wrap: true, text }))
 }
 
 // Persistent "not configured" layer: opaque, no timer
@@ -236,9 +250,15 @@ export function settingsLayer(ctx) {
       h: 90,
       size: 24,
       color: COLORS.ORANGE,
+      wrap: true,
       text: ctx.t('settings_layer')
     })
   )
+  list.push(createWidget(widget.BUTTON, {
+    x: OX + px(120), y: px(330), w: px(240), h: px(64), radius: px(32),
+    normal_color: COLORS.CIRCLE, press_color: 0x3a3a3c, text: '', click_func: () => ctx.tap(() => ctx.startDemo())
+  }))
+  list.push(createText(ctx, i, { x: 120, y: 343, w: 240, h: 38, size: 23, text: ctx.t('demo_start') }))
   openLayer(ctx, 'settings', list, 0)
 }
 

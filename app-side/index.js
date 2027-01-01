@@ -1,5 +1,5 @@
 import { BaseSideService } from '@zeppos/zml/base-side'
-import { readGroup, runAction, testConnection, createSession } from '../lib/ha.js'
+import { readGroup, sendOrder, waitAnswer, testConnection, createSession } from '../lib/ha.js'
 
 // On the phone the storage hangs from the global `settings`; there is no
 // `settingsStorage` global here (only the settings page gets one, in props).
@@ -16,7 +16,7 @@ AppSideService(
     // Answers carry CODES, never text: the watch translates them (lib/i18n.js).
     async onRequest(req, res) {
       try {
-        if (req.method !== 'ESTADO' && req.method !== 'ACCION') return res(null, { ok: false, error: 'unknown_method' })
+        if (['ESTADO', 'ACCION', 'RESPUESTA'].indexOf(req.method) < 0) return res(null, { ok: false, error: 'unknown_method' })
 
         const s = await getSession().settings()
         if (s.error) return res(null, { ok: false, error: s.error })
@@ -25,7 +25,9 @@ AppSideService(
         const r =
           req.method === 'ESTADO'
             ? await readGroup({ fetchImpl: fetch, settings: s.settings, group: req.params.group, season: req.params.season })
-            : await runAction({ fetchImpl: fetch, settings: s.settings, action: req.params.action, value: req.params.value })
+            : req.method === 'RESPUESTA'
+              ? await waitAnswer({ fetchImpl: fetch, settings: s.settings, since: req.params.since })
+              : await sendOrder({ fetchImpl: fetch, settings: s.settings, action: req.params.action, value: req.params.value })
         // Rejected access: the next request will ask for a new one
         if (r.error === 'token' || r.code === 'token') getSession().forgetAccess()
         return res(null, r)

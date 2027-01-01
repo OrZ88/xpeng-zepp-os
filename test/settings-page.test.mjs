@@ -53,7 +53,7 @@ test('Spanish can be chosen and is used for every text', () => {
 
 test('the car model is chosen with a tap; the vibrations are explained', () => {
   const map = Object.assign({}, READY)
-  assert.ok(draw(map).texts.includes('One tap and green text: the order was sent.'))
+  assert.ok(draw(map).texts.includes('One tap and green text: the car did it (or your script was called).'))
   draw(map).chip('XPENG G9').props.onClick()
   assert.equal(map.modelo, 'g9')
 })

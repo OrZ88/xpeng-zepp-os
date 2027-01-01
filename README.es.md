@@ -65,6 +65,7 @@ plantilla de issue *Tested device report* sirve para contar qué funcionó.
 <tr>
 <td align="center" width="33%"><img src="docs/images/es/how-much.png" width="230" alt="¿Cuánto quieres cargar?"><br><b>¿Cuánto quieres cargar?</b></td>
 <td align="center" width="33%"><img src="docs/images/es/my-buttons.png" width="230" alt="Mis botones"><br><b>Mis botones</b></td>
+<td align="center" width="33%"><img src="docs/images/es/warnings.png" width="230" alt="Avisos"><br><b>Avisos</b></td>
 </tr>
 </table>
 
@@ -75,7 +76,10 @@ datos inventados.
 
 - **Leer**: batería, autonomía, kilómetros, hora del último dato, cierre,
   X-Guard, qué está abierto, temperatura interior y objetivo, niveles de
-  asientos y volante, estado de carga, potencia, tiempo restante y límite.
+  asientos y volante, estado de carga, potencia, a qué hora acaba, límite y última
+  carga.
+- **Avisos**: mensajes de la app de XPENG, presión de las ruedas y revisión.
+- **La respuesta del coche**: cada orden acaba con lo que contestó el propio coche.
 - **Actuar**: cerrar (activando X-Guard si quieres) y abrir, calentar o
   enfriar el coche, desempañar delante y detrás, máximo frío, asientos
   calefactados y ventilados, volante, ventanas, maletero, puerto de carga,
@@ -124,7 +128,7 @@ Todavía no se ha validado en ningún aparato real: ver
 
 ```mermaid
 flowchart LR
-    W["App del reloj<br>6 pantallas, o 7 con<br>tus botones, + tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
+    W["App del reloj<br>8 pantallas<br>+ tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
     S["Página de ajustes<br>en la app Zepp"] -- "dirección, ID del coche,<br>usuario, contraseña" --> P
     P -- "HTTPS, con el<br>usuario del reloj" --> HA["Tu Home Assistant"]
     HA --> I["integración xpeng"]
@@ -133,7 +137,7 @@ flowchart LR
 
 En palabras:
 
-1. El reloj muestra seis pantallas que se recorren deslizando. Cuando una
+1. El reloj muestra ocho pantallas que se recorren deslizando. Cuando una
    pantalla necesita datos, se lo pide al servicio del móvil.
 2. Ese servicio entra en Home Assistant con el usuario que configuraste,
    lee las entidades del coche una a una y ejecuta las órdenes que tocas.
@@ -249,16 +253,11 @@ Configurar**) y activa solo lo que aceptes.
 
 ### Principal
 
-Batería (verde por encima del 20 %, naranja hasta el 20 %, roja al 10 % o
+Barra de batería (verde por encima del 20 %, naranja hasta el 20 %, roja al 10 % o
 menos), autonomía y kilómetros. La línea de debajo muestra en rojo lo que esté
 abierto (*Maletero abierto +1* significa que hay algo más) o, si no, la hora
 del último dato. Al tocar el coche o esa línea se piden datos frescos. Tres
 botones: el cierre, **X-Guard** y **Calentar** / **Enfriar**.
-
-### Mis botones
-
-Solo aparece si has creado alguno en el móvil. Cada botón pregunta antes de
-enviar, salvo que lo desactives.
 
 ### Controles
 
@@ -279,14 +278,28 @@ calefactados y el volante; en verano, la ventilación de los dos delanteros.
 
 ### Carga
 
-Arco de batería, potencia y tiempo restante. **Límite del coche** fija el límite en
-80, 90 o 100 %; si se puso otro desde fuera, se escribe junto al título.
-**Empezar** aparece con el coche enchufado y sin cargar; **Parar**, mientras
-carga.
+A qué hora acabará y cuánto falta, con la potencia y la corriente. Si no está
+cargando, si está enchufado y la última carga. **Límite del coche** fija el
+límite en 80, 90 o 100 %; si se puso otro desde fuera, se escribe junto al
+título. **Empezar** aparece con el coche enchufado y sin cargar; **Parar**,
+mientras carga.
 
 Con un [script de carga](docs/charging-script.md), **Cargar** sustituye a
 **Empezar**: pregunta cuánto y le pasa tu elección al script. Mientras el
 script espera, la pantalla dice *Enchufa el coche*.
+
+### Mis botones
+
+Los que hayas creado en el móvil: app Zepp → Mi XPENG → ajustes → **Mis
+botones**. Si no hay ninguno, la pantalla lo explica. Cada botón pregunta antes
+de enviar, salvo que lo desactives.
+
+### Avisos
+
+Los últimos mensajes de la app de XPENG (14 días, leídos del historial de Home
+Assistant, en el idioma en que los recibe la integración), una rueda por debajo
+de 2,1 bar y una revisión a 30 días o menos. Toca uno para leerlo entero. Debajo
+están siempre las cuatro presiones.
 
 ### Ajustes
 
@@ -306,12 +319,16 @@ haciendo un 8 para calibrar la brújula. **Luces** y **Claxon** ayudan en los
 
 El reloj solo vibra para contestar a una orden al coche:
 
-- **Un toque** y texto verde, *Enviado al coche*: Home Assistant la aceptó.
+- **Un toque** y texto verde, *Hecho por el coche*: el coche lo ha confirmado.
+  Con tus botones y scripts dice *Enviado*: Home Assistant aceptó la llamada.
 - **Dos toques** y texto naranja: ha fallado, o nadie lo ha confirmado. El
   texto lo dice: con *Sin respuesta: comprueba el coche*, mira antes de repetir.
 
-Aceptada no es lo mismo que hecha: el coche puede tardar, y la pantalla vuelve
-a leerlo a los 3 y a los 10 segundos.
+La respuesta del coche suele tardar unos segundos; mientras tanto el reloj dice
+*Esperando al coche…*. *El coche no tiene conexión* significa que no se ha hecho
+nada: pasa en garajes sin cobertura. La respuesta sale de
+`sensor.xpeng_<ID>_command_feedback`; si tu versión de la integración no lo
+tiene, el reloj solo dice *Enviado*.
 
 ## Botones y confirmaciones
 
@@ -370,6 +387,9 @@ no se envía nada.
 | `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Asientos ventilados | Asientos, Clima (verano) |
 | `binary_sensor.xpeng_<ID>_charging`, `_plugged_in` | Cargando, cable conectado | Carga |
 | `sensor.xpeng_<ID>_charge_power`, `_charge_current`, `_charge_time_remaining` | Potencia, corriente, tiempo restante | Carga |
+| `sensor.xpeng_<ID>_last_charge_energy`, `_last_charge_range_added` | Última carga | Carga |
+| `sensor.xpeng_<ID>_tyre_pressure_…`, `_next_maintenance`, `_last_notification` | Ruedas, revisión, mensajes | Avisos |
+| `sensor.xpeng_<ID>_command_feedback` | Lo que contestó el coche | Todas las órdenes |
 | `number.xpeng_<ID>_charge_limit` | Límite de carga (%) | Carga |
 | `switch.xpeng_<ID>_charging` | Empezar y parar la carga | Carga |
 | `script.<nombre>` | Tus scripts opcionales | Principal, Clima |

@@ -3,7 +3,7 @@
 // convert with px(); the screen offset is i * ctx.W in real pixels.
 // TAP RULE: on Zepp OS the topmost widget keeps the touch, so everything
 // decorative carries setEnable(false) and the tap reaches the button below.
-import { createWidget, widget, prop, align } from '@zos/ui'
+import { createWidget, widget, prop, align, text_style } from '@zos/ui'
 import { px } from '@zos/utils'
 import { COLORS } from '../../lib/format.js'
 import { seasonTemp } from '../../lib/prefs.js'
@@ -51,7 +51,8 @@ export function createText(ctx, i, cfg) {
     text_size: px(cfg.size || 20),
     text: cfg.text || '',
     align_h: cfg.left === true ? align.LEFT : align.CENTER_H,
-    align_v: align.CENTER_V
+    align_v: align.CENTER_V,
+    ...(cfg.wrap ? { text_style: text_style.WRAP } : {})
   })
 }
 
@@ -62,7 +63,9 @@ export function createIcon(ctx, i, cfg) {
     w: px(cfg.w),
     h: px(cfg.h),
     src: cfg.src,
-    auto_scale: true // on a 466 px screen the image shrinks instead of clipping
+    // Only a 466 px screen needs the image to shrink. At 480 it is drawn as it is:
+    // scaling every icon on every frame makes the swipe heavier.
+    ...(ctx.W === DESIGN ? {} : { auto_scale: true })
   })
 }
 
