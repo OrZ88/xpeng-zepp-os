@@ -53,8 +53,8 @@ issue template lets you share what worked.
 <td align="center" width="33%"><img src="docs/images/en/climate-summer.png" width="230" alt="Climate, summer"><br><b>Climate, summer</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/en/seats-winter.png" width="230" alt="Seats, winter"><br><b>Seats, winter</b></td>
-<td align="center" width="33%"><img src="docs/images/en/seats-summer.png" width="230" alt="Seats, summer"><br><b>Seats, summer</b></td>
+<td align="center" width="33%"><img src="docs/images/en/seats-winter.png" width="230" alt="Customize, winter"><br><b>Customize, winter</b></td>
+<td align="center" width="33%"><img src="docs/images/en/seats-summer.png" width="230" alt="Customize, summer"><br><b>Customize, summer</b></td>
 <td align="center" width="33%"><img src="docs/images/en/controls.png" width="230" alt="Controls"><br><b>Controls</b></td>
 </tr>
 <tr>
@@ -77,7 +77,7 @@ data.
 - **Read**: battery, range, odometer, time of the car's last data, lock,
   X-Guard, what is open, inside and target temperature, seat and wheel
   levels, charging state, power, when it ends, charge limit and last charge.
-- **Warnings**: messages of the XPENG app, tire pressures and maintenance.
+- **Warnings**: low tires, maintenance, car updates and messages of the XPENG app.
 - **The car's answer**: every order ends with what the car itself answered.
 - **Act**: lock (optionally arming X-Guard) and unlock, heat or cool the car,
   front and rear defrost, maximum cold, seat heating and ventilation,
@@ -126,7 +126,7 @@ and likely to look wrong. No real device has been validated yet — see
 
 ```mermaid
 flowchart LR
-    W["Watch app<br>8 screens<br>+ quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
+    W["Watch app<br>7 screens<br>+ quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
     S["Settings page<br>in the Zepp app"] -- "address, car ID,<br>user, password" --> P
     P -- "HTTPS, with the<br>watch user" --> HA["Your Home Assistant"]
     HA --> I["xpeng integration"]
@@ -135,7 +135,7 @@ flowchart LR
 
 In words:
 
-1. The watch shows eight screens you swipe through. When a screen needs
+1. The watch shows seven screens you swipe through. When a screen needs
    data, it asks the phone side service.
 2. The side service logs into Home Assistant with the user you configured,
    reads the car entities one by one and runs the actions you tap. It only
@@ -250,7 +250,8 @@ what you accept.
 
 Battery bar (green above 20 %, orange to 20 %, red at 10 % or less), range and
 odometer. The line below shows whatever is open, in red (*Trunk open +1*
-means one more thing), or else the time of the car's last data. Tapping the
+means one more thing), or else the time of the car's last data. Hood, trunk, windows
+and the two doors of the driver side (left) also light up in red on the picture. Tapping the
 car or that line asks the car for fresh data. Three buttons: the lock,
 **X-Guard** and **Heat** / **Cool**.
 
@@ -258,18 +259,6 @@ car or that line asks the car for fresh data. Three buttons: the lock,
 
 **Windows**, **Trunk** and **Port** (the charge port): opening asks for
 confirmation, closing goes straight ahead. **Find** opens *Find the car*.
-
-### Climate
-
-Inside temperature and the climate target with **−** and **+** (15.5 to
-32.5 °C; the value is sent once, one second after your last tap). Tap the
-target to turn the climate on or off. In winter, **Front** and **Rear**
-defrost; in summer, **Max cold** and **Vent** (driver seat ventilation).
-
-### Seats
-
-Every tap moves to the next level. In winter, the four seat heaters and the
-steering wheel; in summer, the ventilation of the two front seats.
 
 ### Charging
 
@@ -283,6 +272,18 @@ With a [charging script](docs/charging-script.md), **Charge** takes the place
 of **Start**: it asks how much and sends your choice to the script. While the
 script waits, the screen says *Plug the car in*.
 
+### Climate
+
+**Heat** (or **Cool**) prepares everything at once. Below, the climate target
+with **−** and **+** (15.5 to 32.5 °C; the value is sent once, one second after
+your last tap); tap the target to turn the climate on or off. In winter,
+**Front** and **Rear** defrost; in summer, **Max cold** and **Vent** (driver
+seat ventilation).
+
+**Customize** opens the seats one by one: every tap moves to the next level. In
+winter, the four seat heaters and the steering wheel; in summer, the
+ventilation of the two front seats.
+
 ### My buttons
 
 The ones you created on the phone: Zepp app → My XPENG → settings → **My
@@ -291,10 +292,16 @@ unless you turned that off. See [docs/my-buttons.md](docs/my-buttons.md).
 
 ### Warnings
 
-The last messages of the XPENG app (14 days, read from the history of Home
-Assistant, in the language the integration receives them), a tire under
-2.1 bar and a maintenance in 30 days or less. Tap one to read it whole. The
-four pressures are always below.
+- A tire under 2.1 bar, or 0.3 bar below the other one of its axle.
+- Maintenance in 30 days or 1000 km, or less.
+- An update ready for the car.
+- The messages of the XPENG app of the last 14 days (for example, Sentry mode
+  noticed a knock). The integration receives them in German: the known ones are
+  translated, and the others say what they are about and keep the original text.
+
+The four pressures and the days left for the maintenance are always below. The
+integration does not publish the warning lights of the dashboard (calibration of
+cameras, faults...), so the watch cannot know them.
 
 ### Settings
 
@@ -344,7 +351,8 @@ not have it, the watch only says *Sent*.
 | Climate | Vent | Next level of driver seat ventilation | No |
 | Climate | − / + | Lower / raise the target temperature | No |
 | Climate | Temperature (lower middle) | Climate on / off | No |
-| Seats | Each seat, wheel | Next level | No |
+| Climate | Customize | Open the seats and the wheel, one by one | No |
+| Customize | Each seat, wheel | Next level | No |
 | Charging | 80%, 90%, 100% | Set the charge limit | No |
 | Charging | Start | Start charging | No |
 | Charging | Charge (with a script) | Ask how much, then run your script | Your answer is the confirmation |

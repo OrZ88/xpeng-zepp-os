@@ -1,4 +1,5 @@
-// Screen 4 · Seats (and wheel in winter): every tap moves to the next level
+// Customize: seat by seat (and wheel in winter), opened from Climate.
+// Every tap moves to the next level
 // Unknown state: "--" and a tap sends nothing
 import { createRoundButton, paintRoundButton, showButton, createClock, bySeason } from './common.js'
 import { notice } from './layers.js'
@@ -76,5 +77,12 @@ export function create(ctx, i) {
     for (const key of Object.keys(now)) now[key].paint(d[key])
   }
 
-  return { clock, paint }
+  const widgets = () => {
+    const out = [clock]
+    for (const season of Object.keys(sets.made)) {
+      for (const b of Object.values(sets.made[season])) out.push(b.button, b.icon, b.label)
+    }
+    return out.filter(Boolean)
+  }
+  return { clock, paint, widgets }
 }

@@ -15,8 +15,8 @@ button**:
 | Icon | ★ ▶ ⌂ ϟ ♪ 🚗 | |
 | Ask before sending | Yes | On by default. With answers, choosing one is the confirmation |
 
-Open the app on the watch: the buttons are on the fourth screen, after
-Charging. With none defined, that screen tells you where to add them.
+Open the app on the watch: the buttons are on the fifth screen, after
+Climate. With none defined, that screen tells you where to add them.
 
 What Home Assistant receives:
 

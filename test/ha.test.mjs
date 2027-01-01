@@ -774,11 +774,20 @@ test('warnings: tires in bar, maintenance and the messages of the last days', as
     }
     if (o.url.endsWith('front_left')) return { status: 200, body: JSON.stringify({ state: '35', attributes: { unit_of_measurement: 'psi' } }) }
     if (o.url.endsWith('front_right')) return haState('unavailable')
-    return { status: 200, body: JSON.stringify({ state: o.url.endsWith('maintenance') ? '175' : '281', attributes: { unit_of_measurement: 'kPa' } }) }
+    return { status: 200, body: JSON.stringify({ state: o.url.endsWith('maintenance') ? '175 days' : o.url.endsWith('ota_update') ? 'Available: XOS 5.13' : '281', attributes: { unit_of_measurement: 'kPa', km_remaining: 9000 } }) }
   })
   const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'avisos', now: NOW })
   assert.deepEqual(r.data, {
-    ruedas: [2.41, null, 2.81, 2.81], revision: 175,
+    ruedas: [2.41, null, 2.81, 2.81], revision: 175, revision_km: 9000, actualizacion: 'XOS 5.13',
     mensajes: [{ texto: 'Two', hora: '2026-12-30T00:00:00Z' }, { texto: 'One', hora: '2026-12-21T00:00:00Z' }]
   })
+})
+
+test('which door is open is only asked when one is', async () => {
+  for (const open of [false, true]) {
+    const f = fakeFetch((o) => haState(/_doors$|passenger_door$|rear_left_door$/.test(o.url) && open ? 'on' : 'off'))
+    const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'principal' })
+    assert.deepEqual(r.data.abiertas, open ? ['pasajero', 'tras_izq'] : [])
+    assert.equal(f.log.filter((o) => /_door$/.test(o.url)).length, open ? 4 : 0)
+  }
 })

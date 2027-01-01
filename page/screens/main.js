@@ -3,7 +3,7 @@ import { createWidget, widget, prop } from '@zos/ui'
 import { px } from '@zos/utils'
 import { put, createText, createIcon, createZone, createRoundButton, paintRoundButton, createClock, createPrepare } from './common.js'
 import { confirm, notice } from './layers.js'
-import { COLORS, carImage, kmText, batteryColor, dataTime, openText } from '../../lib/format.js'
+import { COLORS, carImage, kmText, batteryColor, dataTime, openText, openParts, openImage } from '../../lib/format.js'
 
 export function create(ctx, i) {
   const t = ctx.t
@@ -23,6 +23,21 @@ export function create(ctx, i) {
   // The car picture: invisible button below, image on top (tap = refresh)
   createZone(ctx, i, { x: 112, y: 146, w: 256, h: 118, onTap: () => ctx.refreshAndRead() })
   const car = createIcon(ctx, i, { x: 112, y: 146, w: 256, h: 118, src: carImage() })
+
+  // What is open lights up in red on the picture. Each mark exists only from
+  // the first time it is needed.
+  const marks = {}
+  let model = null
+  function paintMarks(d) {
+    const open = openParts(d)
+    for (const part of Object.keys(open)) {
+      const src = openImage(model, part)
+      if (open[part] && !marks[part]) marks[part] = createIcon(ctx, i, { x: 112, y: 146, w: 256, h: 118, src })
+      if (!marks[part]) continue
+      put(marks[part], prop.SRC, src)
+      put(marks[part], prop.VISIBLE, open[part])
+    }
+  }
 
   // The "Data at ..." line also refreshes when tapped
   createZone(ctx, i, { x: 180, y: 268, w: 120, h: 58, onTap: () => ctx.refreshAndRead() })
@@ -76,7 +91,11 @@ export function create(ctx, i) {
   function paint(d) {
     d = d || {}
     // With no model read, the picture already there stays
-    if (d.modelo) put(car, prop.SRC, carImage(d.modelo))
+    if (d.modelo) {
+      model = d.modelo
+      put(car, prop.SRC, carImage(model))
+    }
+    paintMarks(d)
     const b = d.bateria
     put(pct, prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
     put(pct, prop.COLOR, batteryColor(b))

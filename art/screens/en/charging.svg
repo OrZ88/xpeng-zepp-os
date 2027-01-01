@@ -22,7 +22,7 @@
       <rect x="194" y="348" width="92" height="92" rx="46" fill="#1c1c1e"/>
       <image x="220" y="360" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAsCAYAAAAehFoBAAAAAXNSR0IArs4c6QAAAERJREFUWIXtzrENgEAMwMAP++8cVoDCEhJ3tQufAwB8yLyJd3eTiZnHH1cxUDJcM1wzXDNcM1wzXDNcM1wzXDMMAPzKDUIsBCyodZsIAAAAAElFTkSuQmCC"/>
       <text x="240" y="415" font-family="Roboto, DejaVu Sans, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Stop</text>
-      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAASBJREFUWIXtl0FqAkEQAKt3vpCPGBQPBvzGgiSSb8Sr4DtEcD3vE4IHITn4EL/gdA4mEDI77iTjJsSZOm53dfdCH3ogk8lkPhBfoCwfekXBCMBa3W02q9fQojGuqvaAEXATkH4AdiLyK7Nds9u4CJPJdA4y+/zNWl1U1fKprXGMq6pzYNaW18BCRDqd7dpdZxHK8r5vjHlpKqyq4/V6+exrHOOqah9odAMZi0gns6XgFl+TjDF3vuIicuuLxbqA1w2ks9lScJ1FyKSJswjWHr2HyLlYrAsEH0A/8f/qv/6L6yxCVa22oLWra32K+YlxRWQLNLhB1O9+J7Ol4J55Pj4Oi+I44HRc7NsaX8pV1SEw+Mbzcd+2BJeaLTU3k8mkyhvR93fERjMlwQAAAABJRU5ErkJggg=="/>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAAR9JREFUWIXtlzFKA0EUhr8/4IKQKheQCMELWFqlSS6wTSrBg3iElLY2mz1CipAbeAOFYG9lEcRAno3B7BJxZ3BcJ8xXPt7H/DM8dnmQSCQSO+Qj5XnezbLTMegcOs/wPi+K4jW0a2ZdYAxcACc/tG+AJ2AuKXi2GN19nAdhMrkeAAuJs6+qrcw0ms3uH0O5ZjYAFrDvNmIFjCQFyxajW6fj0gwg2bR6MID6kt2FdIGpxxAA9IGg2WJ06zgPgpmuvqlfhnSBg25DgmaL0a3jPAiJ48Tn1/DgUv8tF2jS4+22da8W37OCzxfhFljXauvP+l+7TWgr2393K3iujze9LNsMdyvLdvu2LMvyJbRrZj1g6Lg+LiUFzxajm0gkEof5AFXGDKPVriD7AAAAAElFTkSuQmCC"/>
       </g>
     </g>
 </svg>

@@ -1,4 +1,4 @@
-// Main page with 8 horizontal screens (swiper) for a round display.
+// Main page with 7 horizontal screens (swiper) for a round display.
 import * as hmUI from '@zos/ui'
 import { prop } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
@@ -12,6 +12,7 @@ import { readPrefs } from '../lib/prefs.js'
 import { createT } from '../lib/i18n.js'
 import { detectLang } from '../lib/detect-lang.js'
 import { notice, settingsLayer, closeSettingsLayer, cancelLayer, hasLayer } from './screens/layers.js'
+import { closePanel } from './screens/panel.js'
 import { orderFailed } from './screens/buzz.js'
 import { orderAnswered, waitingNotice } from './screens/reply.js'
 import { demoAnswer } from '../lib/demo.js'
@@ -21,7 +22,6 @@ import { create as createMain } from './screens/main.js'
 import { create as createButtons } from './screens/buttons.js'
 import { create as createControls } from './screens/controls.js'
 import { create as createClimate } from './screens/climate.js'
-import { create as createSeats } from './screens/seats.js'
 import { create as createCharging } from './screens/charging.js'
 import { create as createWarnings } from './screens/warnings.js'
 import { create as createSettings } from './screens/settings.js'
@@ -39,10 +39,9 @@ const SCREENS = [
   [createMain, 'principal'],
   [createControls, 'controles'],
   [createCharging, 'carga'],
+  [createClimate, 'clima'],
   [createButtons, null],
   [createWarnings, 'avisos'],
-  [createClimate, 'clima'],
-  [createSeats, 'asientos'],
   [createSettings, null] // nothing of the car
 ]
 
@@ -158,6 +157,14 @@ Page(
       ctx.paintCurrent = () => {
         const i = ctx.state.screen
         ctx.screens[i].paint(ctx.data[ctx.groups[i]])
+        const panel = ctx.state.panel
+        if (panel) panel.paint(ctx.data[panel.group])
+      }
+
+      // What the user is looking at: the panel if one is open, or the screen
+      ctx.view = () => {
+        const i = ctx.state.screen
+        return ctx.state.panel || { group: ctx.groups[i], clock: (ctx.screens[i] || {}).clock, paint: (d) => ctx.screens[i].paint(d) }
       }
 
       // With an open layer nothing paints on top; data is stored and painted on close
@@ -170,6 +177,8 @@ Page(
         }
         const i = ctx.groups.indexOf(group)
         if (i === ctx.state.screen) ctx.screens[i].paint(data)
+        const panel = ctx.state.panel
+        if (panel && panel.group === group) panel.paint(data)
       }
 
       // Everything asked to the phone goes through here; in the demonstration a
@@ -183,7 +192,7 @@ Page(
         closeSettingsLayer(ctx)
         ctx.lastAsk = {}
         ctx.inFlight = {}
-        ctx.request(ctx.groups[ctx.state.screen], true)
+        ctx.request(ctx.view().group, true)
       }
 
       // Asks the side service for one group; two requests of the same group never overlap
@@ -203,7 +212,7 @@ Page(
             ctx.inFlight[group] = false
             if (season !== ctx.prefs.season) {
               // The season changed meanwhile: this answer is for the other one
-              if (ctx.groups[ctx.state.screen] === group) ctx.request(group, true)
+              if (ctx.view().group === group) ctx.request(group, true)
               return
             }
             if (!r || r.ok !== true) {
@@ -236,7 +245,7 @@ Page(
           return
         }
         ctx.state.busy = true
-        const origin = ctx.state.screen
+        const origin = ctx.view()
         const label = refs && refs.label ? refs.label : null
         if (label) put(label, prop.TEXT, '…')
         const release = () => {
@@ -244,7 +253,7 @@ Page(
           if (ctx.closed) return
           // ALWAYS repaint from the data (the "…" never gets stuck) on the
           // ORIGIN screen, even if the user already swiped elsewhere
-          ctx.screens[origin].paint(ctx.data[ctx.groups[origin]])
+          if (!origin.closed) origin.paint(ctx.data[origin.group])
           // Target temperature that arrived while busy: ONE single send
           if (ctx.pendingTemp !== undefined && ctx.pendingTemp !== null) {
             const temp = ctx.pendingTemp
@@ -257,7 +266,7 @@ Page(
             if (ctx.closed) return
             if (r && r.ok === true) {
               // Re-read the origin screen group at 3 s and at 10 s
-              const group = ctx.groups[origin]
+              const group = origin.group
               ctx.timers.push(setTimeout(() => ctx.request(group, true), 3000))
               ctx.timers.push(setTimeout(() => ctx.request(group, true), 10000))
               return orderAnswered(ctx, r, () => ctx.request(group, true))
@@ -287,6 +296,7 @@ Page(
               ctx.state.screen = screen
               ctx.state.movedAt = Date.now()
               cancelLayer(ctx) // changing screens cancels the confirmation
+              closePanel(ctx)
               if (ctx.screens[screen]) ctx.paintCurrent() // it may have received data while off-screen
               else ctx.ensure(screen)
               // Arriving at a screen asks for its group if it is older than 20 s
@@ -315,10 +325,9 @@ Page(
       // Refresh every 30 s, ONLY of the visible screen (no overlapping requests)
       ctx.timers.push(
         setInterval(() => {
-          const g = ctx.groups[ctx.state.screen]
-          ctx.request(g, false)
-          const s = ctx.screens[ctx.state.screen]
-          if (s && s.clock) put(s.clock, prop.TEXT, clockText())
+          const view = ctx.view()
+          ctx.request(view.group, false)
+          if (view.clock) put(view.clock, prop.TEXT, clockText())
         }, REPEAT_MS)
       )
 
@@ -349,6 +358,7 @@ Page(
       ctx.pendingTemp = null // cancels anything pending
       if (ctx.cancelTemp) ctx.cancelTemp()
       cancelLayer(ctx)
+      closePanel(ctx)
       offGesture()
     }
   })

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 — 2027-01-02
+
+- Whatever is open (hood, driver side doors, trunk, windows) lights up in red on
+  the car picture, and the line below says which door it is.
+- The seats are no longer a screen: **Customize**, inside Climate, opens them.
+  **Heat** still prepares everything at once.
+- New order: Main, Controls, Charging, Climate, My buttons, Warnings, Settings.
+- **Warnings** is about the state of the car: low tires, maintenance (by days or
+  km) and updates. The messages of the XPENG app, which arrive in German, are
+  told in your language, and the ones that are not warnings are left out.
+- Fixed: a maintenance that was near never showed up.
+
 ## 1.5.0 — 2027-01-02
 
 - **The car's own answer**: after an order the watch waits for the car and says

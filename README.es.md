@@ -53,8 +53,8 @@ plantilla de issue *Tested device report* sirve para contar qué funcionó.
 <td align="center" width="33%"><img src="docs/images/es/climate-summer.png" width="230" alt="Clima, verano"><br><b>Clima, verano</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/es/seats-winter.png" width="230" alt="Asientos, invierno"><br><b>Asientos, invierno</b></td>
-<td align="center" width="33%"><img src="docs/images/es/seats-summer.png" width="230" alt="Asientos, verano"><br><b>Asientos, verano</b></td>
+<td align="center" width="33%"><img src="docs/images/es/seats-winter.png" width="230" alt="Personalizar, invierno"><br><b>Personalizar, invierno</b></td>
+<td align="center" width="33%"><img src="docs/images/es/seats-summer.png" width="230" alt="Personalizar, verano"><br><b>Personalizar, verano</b></td>
 <td align="center" width="33%"><img src="docs/images/es/controls.png" width="230" alt="Controles"><br><b>Controles</b></td>
 </tr>
 <tr>
@@ -78,7 +78,7 @@ datos inventados.
   X-Guard, qué está abierto, temperatura interior y objetivo, niveles de
   asientos y volante, estado de carga, potencia, a qué hora acaba, límite y última
   carga.
-- **Avisos**: mensajes de la app de XPENG, presión de las ruedas y revisión.
+- **Avisos**: ruedas bajas, revisión, actualizaciones del coche y mensajes de la app de XPENG.
 - **La respuesta del coche**: cada orden acaba con lo que contestó el propio coche.
 - **Actuar**: cerrar (activando X-Guard si quieres) y abrir, calentar o
   enfriar el coche, desempañar delante y detrás, máximo frío, asientos
@@ -128,7 +128,7 @@ Todavía no se ha validado en ningún aparato real: ver
 
 ```mermaid
 flowchart LR
-    W["App del reloj<br>8 pantallas<br>+ tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
+    W["App del reloj<br>7 pantallas<br>+ tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
     S["Página de ajustes<br>en la app Zepp"] -- "dirección, ID del coche,<br>usuario, contraseña" --> P
     P -- "HTTPS, con el<br>usuario del reloj" --> HA["Tu Home Assistant"]
     HA --> I["integración xpeng"]
@@ -137,7 +137,7 @@ flowchart LR
 
 En palabras:
 
-1. El reloj muestra ocho pantallas que se recorren deslizando. Cuando una
+1. El reloj muestra siete pantallas que se recorren deslizando. Cuando una
    pantalla necesita datos, se lo pide al servicio del móvil.
 2. Ese servicio entra en Home Assistant con el usuario que configuraste,
    lee las entidades del coche una a una y ejecuta las órdenes que tocas.
@@ -256,25 +256,14 @@ Configurar**) y activa solo lo que aceptes.
 Barra de batería (verde por encima del 20 %, naranja hasta el 20 %, roja al 10 % o
 menos), autonomía y kilómetros. La línea de debajo muestra en rojo lo que esté
 abierto (*Maletero abierto +1* significa que hay algo más) o, si no, la hora
-del último dato. Al tocar el coche o esa línea se piden datos frescos. Tres
+del último dato. El capó, el maletero, las ventanas y las dos puertas del lado del
+conductor (izquierda) se iluminan además en rojo sobre la foto. Al tocar el coche o esa línea se piden datos frescos. Tres
 botones: el cierre, **X-Guard** y **Calentar** / **Enfriar**.
 
 ### Controles
 
 **Ventanas**, **Maletero** y **Puerto** (el de carga): abrir pide confirmación
 y cerrar va directo. **Buscar** abre *Dónde está el coche*.
-
-### Clima
-
-Temperatura interior y objetivo con **−** y **+** (de 15,5 a 32,5 °C; se envía
-una sola vez, un segundo después del último toque). Toca la temperatura
-objetivo para encender o apagar el clima. En invierno, desempañar **Delante** y
-**Detrás**; en verano, **Máx. frío** y **Ventilar** (asiento del conductor).
-
-### Asientos
-
-Cada toque pasa al nivel siguiente. En invierno, los cuatro asientos
-calefactados y el volante; en verano, la ventilación de los dos delanteros.
 
 ### Carga
 
@@ -288,6 +277,18 @@ Con un [script de carga](docs/charging-script.md), **Cargar** sustituye a
 **Empezar**: pregunta cuánto y le pasa tu elección al script. Mientras el
 script espera, la pantalla dice *Enchufa el coche*.
 
+### Clima
+
+**Calentar** (o **Enfriar**) lo prepara todo de una vez. Debajo, la temperatura
+objetivo con **−** y **+** (de 15,5 a 32,5 °C; se envía una sola vez, un segundo
+después del último toque); tócala para encender o apagar el clima. En invierno,
+desempañar **Delante** y **Detrás**; en verano, **Máx. frío** y **Ventilar**
+(asiento del conductor).
+
+**Personalizar** abre los asientos uno a uno: cada toque pasa al nivel
+siguiente. En invierno, los cuatro asientos calefactados y el volante; en
+verano, la ventilación de los dos delanteros.
+
 ### Mis botones
 
 Los que hayas creado en el móvil: app Zepp → Mi XPENG → ajustes → **Mis
@@ -296,10 +297,16 @@ de enviar, salvo que lo desactives.
 
 ### Avisos
 
-Los últimos mensajes de la app de XPENG (14 días, leídos del historial de Home
-Assistant, en el idioma en que los recibe la integración), una rueda por debajo
-de 2,1 bar y una revisión a 30 días o menos. Toca uno para leerlo entero. Debajo
-están siempre las cuatro presiones.
+- Una rueda por debajo de 2,1 bar, o 0,3 bar por debajo de la otra de su eje.
+- La revisión a 30 días o 1000 km, o menos.
+- Una actualización lista para el coche.
+- Los mensajes de la app de XPENG de los últimos 14 días (por ejemplo, que el
+  modo centinela notó un golpe). La integración los recibe en alemán: los
+  conocidos salen traducidos; los demás dicen de qué tratan, con el original.
+
+Debajo están siempre las cuatro presiones y los días que faltan para la
+revisión. La integración no publica los testigos del cuadro (calibración de
+cámaras, averías...), así que el reloj no puede saberlos.
 
 ### Ajustes
 
@@ -348,7 +355,8 @@ tiene, el reloj solo dice *Enviado*.
 | Clima | Ventilar | Nivel siguiente del asiento del conductor | No |
 | Clima | − / + | Bajar / subir la temperatura objetivo | No |
 | Clima | Temperatura (centro inferior) | Clima encendido / apagado | No |
-| Asientos | Cada asiento y el volante | Nivel siguiente | No |
+| Clima | Personalizar | Abrir los asientos y el volante, uno a uno | No |
+| Personalizar | Cada asiento y el volante | Nivel siguiente | No |
 | Carga | 80%, 90%, 100% | Fijar el límite de carga | No |
 | Carga | Empezar | Empezar a cargar | No |
 | Carga | Cargar (con script) | Preguntar cuánto y lanzar tu script | Tu respuesta es la confirmación |

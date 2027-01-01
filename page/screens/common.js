@@ -84,6 +84,15 @@ export function createZone(ctx, i, cfg) {
   })
 }
 
+// Flat button with a text; returns its widgets
+export function createPill(ctx, i, cfg) {
+  const button = createWidget(widget.BUTTON, {
+    x: i * ctx.W + px(cfg.x), y: px(cfg.y), w: px(cfg.w), h: px(cfg.h), radius: px(cfg.h / 2),
+    normal_color: COLORS.CIRCLE, press_color: 0x3a3a3c, text: '', click_func: () => ctx.tap(cfg.onTap)
+  })
+  return [button, createText(ctx, i, { x: cfg.x, y: cfg.y + (cfg.h - 34) / 2, w: cfg.w, h: 34, size: cfg.size || 22, text: cfg.text })]
+}
+
 function pressedColor(color) {
   if (color === COLORS.ORANGE) return 0xfdba74
   if (color === COLORS.GREEN) return 0x86efac

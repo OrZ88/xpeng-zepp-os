@@ -1,8 +1,11 @@
-// Screen 3 · Climate: interior, target with −/+, heat/cool and the season extras
-// On/off: lower central zone (x180 y318 w120 h80), NOT the interior temperature
+// Screen 4 · Climate: interior, target with −/+, heat/cool (everything at once),
+// the season extras and Customize, which opens the seats one by one.
+// On/off: lower central zone (x180 y241 w120 h80), NOT the interior temperature
 import { prop } from '@zos/ui'
-import { put, createText, createZone, createRoundButton, paintRoundButton, showButton, createClock, createPrepare, bySeason } from './common.js'
+import { put, createText, createZone, createRoundButton, paintRoundButton, showButton, createClock, createPrepare, createPill, bySeason } from './common.js'
 import { notice } from './layers.js'
+import { openPanel } from './panel.js'
+import { create as createSeats } from './seats.js'
 import { COLORS, clampTemp, insideTempText, targetTempText, ventLevelText, nextVent } from '../../lib/format.js'
 
 const none = (v) => v === null || v === undefined
@@ -11,10 +14,10 @@ export function create(ctx, i) {
   const t = ctx.t
   const clock = createClock(ctx, i)
 
-  const interior = createText(ctx, i, { x: 0, y: 92, w: 480, h: 38, size: 25, color: COLORS.GRAY, text: t('inside') })
+  const interior = createText(ctx, i, { x: 0, y: 56, w: 480, h: 36, size: 23, color: COLORS.GRAY, text: t('inside') })
 
   // Side buttons: defrost in winter; max cold and seat ventilation in summer
-  const SIDE = { y: 170, d: 104, iconSize: 44, iconDy: 19, textDy: 69, textSize: 18, textColor: COLORS.TEXT }
+  const SIDE = { y: 104, d: 104, iconSize: 44, iconDy: 19, textDy: 69, textSize: 18, textColor: COLORS.TEXT }
   function toggle(x, key, icon, text, color) {
     const refs = createRoundButton(ctx, i, Object.assign({}, SIDE, {
       x, icon: `${icon}_b_44.png`, text: t(text), colorOn: color,
@@ -58,29 +61,31 @@ export function create(ctx, i) {
   const sides = bySeason(ctx, { winter, summer })
   sides.now()
 
-  const prepare = createPrepare(ctx, i, { x: 182, y: 164, d: 116, iconDy: 20, textDy: 74, textSize: 18 }, 'clima')
+  const prepare = createPrepare(ctx, i, { x: 182, y: 98, d: 116, iconDy: 20, textDy: 74, textSize: 18 }, 'clima')
 
   // − and +: change the on-screen target; it is sent ONCE, 1 s after the last tap
   createRoundButton(ctx, i, {
-    x: 89, y: 313, d: 82, icon: 'minus_b_36.png', iconSize: 36, iconDy: 23, fast: true,
+    x: 89, y: 236, d: 82, icon: 'minus_b_36.png', iconSize: 36, iconDy: 23, fast: true,
     onTap: () => changeTemp(-0.5)
   })
   createRoundButton(ctx, i, {
-    x: 309, y: 313, d: 82, icon: 'plus_b_36.png', iconSize: 36, iconDy: 23, fast: true,
+    x: 309, y: 236, d: 82, icon: 'plus_b_36.png', iconSize: 36, iconDy: 23, fast: true,
     onTap: () => changeTemp(0.5)
   })
 
   // Lower central zone: turns the climate on/off (the target sits on top)
   createZone(ctx, i, {
-    x: 180, y: 318, w: 120, h: 80,
+    x: 180, y: 241, w: 120, h: 80,
     onTap: () => {
       const c = (ctx.data.clima || {}).clima
       if (!c || c.estado === null || c.estado === undefined) return notice(ctx, t('no_data_yet'))
       ctx.send(c.estado === 'off' ? 'clima_encender' : 'clima_apagar', null, { label: climateState })
     }
   })
-  const target = createText(ctx, i, { x: 160, y: 322, w: 160, h: 52, size: 38, text: t('no_value_deg') })
-  const climateState = createText(ctx, i, { x: 0, y: 370, w: 480, h: 30, size: 20, color: COLORS.GRAY, text: t('no_data') })
+  const target = createText(ctx, i, { x: 160, y: 245, w: 160, h: 52, size: 38, text: t('no_value_deg') })
+  const climateState = createText(ctx, i, { x: 0, y: 293, w: 480, h: 30, size: 20, color: COLORS.GRAY, text: t('no_data') })
+
+  createPill(ctx, i, { x: 125, y: 342, w: 230, h: 62, size: 24, text: t('customize'), onTap: () => openPanel(ctx, createSeats, 'asientos') })
 
   let localTemp = null // target on screen (not sent yet)
   let pending = null // timer of the deferred send

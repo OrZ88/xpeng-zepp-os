@@ -24,7 +24,7 @@
       <text x="114" y="383" font-family="Roboto, DejaVu Sans, sans-serif" font-size="21" fill="#ffffff" text-anchor="start" dominant-baseline="central">X-Guard on lock</text>
       <rect x="312" y="367" width="58" height="32" rx="16" fill="#4ade80"/>
       <circle cx="354" cy="383" r="13" fill="#ffffff"/>
-      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAAQ5JREFUWIXtlzFuAjEQRd+sr5CLEIEoiMQ1LKEkyjVCi8Q5EBJLvUeIKJBIwUFyBTwpSKRsbLNO4ybzyp15f1xMMQuGYRjfSK7g/dOoaZgBhKDH/X77Xhpqbh1XVUfADLgraP8AjiKSzE8uwmLxvAJZ/vwWgq7bdvM6NM3cOq6qroDlUF+CtYhE+dEieP84ds6dMsPnu93mLTfB3Dquqo6BpFvIXER6+c3vDufcQ84Wkftb6ebWcYGsW0iUHy2C8T+JFiGES/ZYuVUzt54LFB+UpX60CG27PYB2savdtZbH3DquiByAhFtE9+X3M3Pd3r9Mm+Yy4XqcnIceZ259V1WnwOQPv4/n1BIYhmH0+QSg+XfEEjq0hQAAAABJRU5ErkJggg=="/>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAARBJREFUWIXtlzFKA0EUhr8/4IKQKheQCMELWFqlSS6wTSrBg3iElLY2mz1CipAb5AYKwd7KIoiBPBsDuyEmM8PYyPvKx3z/zMBjhgeO4zh7lCKVZdktissx6Bo6b/A1r6rqw928rpl1gTFwA1ycWb4FXoG5pKD8JtGNMJncD4CFxFXjyGszjWaz5xd387hmNgAW0HSDWAMjSSfzD+lEboJk0/bFANSX7MndfC4wTWgCgD4Qkt8iuhHMdPdL/dbdfC5w1A0kJL9FdCM4/5OUr2EVU3c3zQVC1mRzU16ER2BzUNv81N39WzeE0PwWiePjQ68otsP9SLTbfS7run53N69rZj1gGDk+LiUF5TuO4xznGzDiDKPhqF5DAAAAAElFTkSuQmCC"/>
       </g>
     </g>
 </svg>

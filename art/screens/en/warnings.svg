@@ -9,9 +9,10 @@
       <text x="240" y="69" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Warnings</text>
       <rect x="62" y="92" width="356" height="76" rx="22" fill="#1c1c1e"/>
       <text x="240" y="130" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#fb923c" text-anchor="middle" dominant-baseline="central">Maintenance in 21 days</text>
-      <text x="240" y="358" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Tires, in bar: front | rear</text>
-      <text x="240" y="389" font-family="Roboto, DejaVu Sans, sans-serif" font-size="23" fill="#ffffff" text-anchor="middle" dominant-baseline="central">2.4 · 2.4   |   2.8 · 2.8</text>
-      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAASBJREFUWIXtl0tqAkEQQF91XyEXMSguDHiNAUlCrhG3gucQwXE9RwguhGThQXIFu7IwgZDudnpCPtPYbzlVr7prqEU1FAqFwgcSC1TV3cAYJgDO6X67Xb+kFs3RVdUBMAGuEtJfgb2I9L6vVDc4CLPZ/QJk/vmbc7qs69Vj28E5uqq6AOZteQGWItLbvrq43iBU1e3QWvscKqyq081m9RQ7OEdXVYdA0E1kKiK966ura74mWWtvYsVF5DoWy9UFom4iveyrq+sNQuEy8QbBuWN0ETkXy9UFkhev7/i5/BNvEOp6vQNtfF2bUyxOjq6I7ICAm0Tz7v/K3f7SPfN8fBgbcxxxWi4ObQfn7qrqGBh1eD4e2obgp+72X26hULhU3gCLLnfEGZ7hwgAAAABJRU5ErkJggg=="/>
+      <text x="240" y="290" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Tires, in bar: front | rear</text>
+      <text x="240" y="321" font-family="Roboto, DejaVu Sans, sans-serif" font-size="23" fill="#ffffff" text-anchor="middle" dominant-baseline="central">2.4 · 2.4   |   2.8 · 2.8</text>
+      <text x="240" y="368" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central"></text>
+      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAARBJREFUWIXt1zFKA0EUxvH/F3BBSJULSITgBSyt0iQX2CaV4EE8Qkpbm80eIUXIDbyBQrC3sghiIM/G4G42kp2RsdD3Kx/zsV/xmGXAOed2FBPK87ybZadj0Dl0nuF9XhTFq2ebzKwLjIEL4OTI8Q3wBMwlJe9WFbwIk8n1AFhInH1NbWWm0Wx2/+jZyimzAbCAaraVFTCSlKzbvk5gQSSb1j8MoL5kd55tmEYsAUAfSN2tJngRzHT1zfzSsw0Hsy2l7lYTvAjub4r5NTyEzP9zFmhzJjr7w241MTfCLbDem60/5549nm3jN7rVRD4fb3pZthnunizb7duyLMsXzzaZWQ8YBj4fl5KSd3POucM+ADobDKOa+YISAAAAAElFTkSuQmCC"/>
       </g>
     </g>
 </svg>
