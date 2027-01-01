@@ -1,6 +1,6 @@
 // Screen 4 · Seats (and wheel in winter): every tap moves to the next level
 // Unknown state: "--" and a tap sends nothing
-import { createRoundButton, paintRoundButton, showButton, createClock, isSummer } from './common.js'
+import { createRoundButton, paintRoundButton, showButton, createClock, bySeason } from './common.js'
 import { notice } from './layers.js'
 import { COLORS, seatLevelText, wheelLevelText, ventLevelText, nextSeat, nextWheel, nextVent } from '../../lib/format.js'
 
@@ -46,7 +46,7 @@ export function create(ctx, i) {
       action: 'ventilar', value: (current) => ({ plaza, nivel: nextVent(current) }), textOf: ventLevelText
     })
 
-  const winter = {
+  const winter = () => ({
     asiento_conductor: heated('asiento_conductor', 'conductor', 64, 76),
     asiento_pasajero: heated('asiento_pasajero', 'pasajero', 288, 76),
     asiento_tras_izq: heated('asiento_tras_izq', 'trasero_izq', 64, 276),
@@ -57,17 +57,22 @@ export function create(ctx, i) {
       iconOff: 'steering_b_48.png', iconOn: 'steering_n_48.png',
       action: 'volante', value: (current) => ({ nivel: nextWheel(current) }), textOf: wheelLevelText
     })
-  }
+  })
   // Only the two front seats are ventilated
-  const summer = {
+  const summer = () => ({
     ventila_conductor: cooled('ventila_conductor', 'conductor', 88),
     ventila_pasajero: cooled('ventila_pasajero', 'pasajero', 264)
-  }
+  })
+  const sets = bySeason(ctx, { winter, summer })
+  sets.now()
 
   function paint(d) {
     d = d || {}
-    const now = isSummer(ctx) ? summer : winter
-    for (const set of [winter, summer]) for (const key of Object.keys(set)) showButton(set[key], set === now)
+    const now = sets.now()
+    for (const season of Object.keys(sets.made)) {
+      const set = sets.made[season]
+      for (const key of Object.keys(set)) showButton(set[key], set === now)
+    }
     for (const key of Object.keys(now)) now[key].paint(d[key])
   }
 

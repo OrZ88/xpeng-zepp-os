@@ -1,8 +1,9 @@
-// Main page with 6 horizontal screens (swiper) for a round display.
+// Main page with 6 or 7 horizontal screens (swiper) for a round display.
 import * as hmUI from '@zos/ui'
-import { createWidget, widget, prop } from '@zos/ui'
+import { prop } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
 import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL } from '@zos/page'
+import { replace } from '@zos/router'
 import { onGesture, offGesture, GESTURE_RIGHT } from '@zos/interaction'
 import { localStorage } from '@zos/storage'
 import { log as Logger, px } from '@zos/utils'
@@ -13,8 +14,9 @@ import { detectLang } from '../lib/detect-lang.js'
 import { notice, settingsLayer, closeSettingsLayer, cancelLayer, hasLayer } from './screens/layers.js'
 import { orderDone, orderFailed } from './screens/buzz.js'
 import { ACTION_ERRORS, READ_ERRORS } from './screens/errors.js'
-import { clockText } from './screens/common.js'
+import { clockText, createIcon, put } from './screens/common.js'
 import { create as createMain } from './screens/main.js'
+import { create as createButtons } from './screens/buttons.js'
 import { create as createControls } from './screens/controls.js'
 import { create as createClimate } from './screens/climate.js'
 import { create as createSeats } from './screens/seats.js'
@@ -23,9 +25,21 @@ import { create as createSettings } from './screens/settings.js'
 
 const logger = Logger.getLogger('xpeng-zepp-os')
 
-const GROUPS = ['principal', 'controles', 'clima', 'asientos', 'carga', null] // Settings has no car data
 const FRESH_MS = 20000 // ask for a group if it is older than 20 s
 const REPEAT_MS = 30000 // refresh of the visible screen
+const SETTLE_MS = 300 // the swipe ends before anything is asked to the phone
+const NEXT_SCREEN_MS = 120 // pause between the screens built in the background
+
+// [screen, group of data it shows]; the user's own buttons go second, if any
+const layout = (buttons) => [
+  [createMain, 'principal'],
+  ...(buttons.length ? [[createButtons, null]] : []),
+  [createControls, 'controles'],
+  [createClimate, 'clima'],
+  [createSeats, 'asientos'],
+  [createCharging, 'carga'],
+  [createSettings, null] // nothing of the car
+]
 
 Page(
   BasePage({
@@ -77,6 +91,21 @@ Page(
         }
       }
 
+      // The user's own buttons, as last read from the phone
+      const buttonsOf = (data) => (data && Array.isArray(data.botones) ? data.botones.slice(0, 4) : [])
+      ctx.buttons = buttonsOf(ctx.loadCache('principal'))
+      const screens = layout(ctx.buttons)
+      ctx.groups = screens.map((s) => s[1])
+
+      // Buttons changed on the phone: the page starts again with them. Only from
+      // a quiet first screen, and only if the cache took them (never in a loop).
+      ctx.reloadIfChanged = (data) => {
+        const now = JSON.stringify(buttonsOf(data))
+        if (now === JSON.stringify(ctx.buttons) || now !== JSON.stringify(buttonsOf(ctx.loadCache('principal')))) return
+        if (ctx.state.screen || ctx.state.busy || hasLayer(ctx)) return
+        replace({ url: 'page/index' })
+      }
+
       ctx.notice = (text) => notice(ctx, text)
 
       // Preferences of this watch (season, temperatures, X-Guard on lock)
@@ -103,16 +132,27 @@ Page(
           if (ctx.data.clima) set('clima', { clima: ctx.data.clima.clima })
           set('asientos', {})
           ctx.lastAsk = {}
-          ctx.screens.forEach((s, i) => s.paint(ctx.data[GROUPS[i]]))
+          ctx.screens.forEach((s, i) => s && s.paint(ctx.data[ctx.groups[i]]))
         } else {
           ctx.paintCurrent()
         }
       }
 
+      // Creates a screen the first time it is needed, already with its cached data
+      ctx.ensure = (i) => {
+        if (ctx.screens[i]) return
+        const s = screens[i][0](ctx, i)
+        ctx.screens[i] = s
+        createIcon(ctx, i, { x: 185, y: 458, w: 110, h: 12, src: `dots${screens.length}_${i}.png` })
+        const group = ctx.groups[i]
+        if (group && !ctx.data[group]) ctx.data[group] = ctx.loadCache(group) || undefined
+        s.paint(ctx.data[group])
+      }
+
       // Paints the CURRENT screen from the stored data
       ctx.paintCurrent = () => {
         const i = ctx.state.screen
-        ctx.screens[i].paint(ctx.data[GROUPS[i]])
+        ctx.screens[i].paint(ctx.data[ctx.groups[i]])
       }
 
       // With an open layer nothing paints on top; data is stored and painted on close
@@ -123,7 +163,7 @@ Page(
           ctx.repaintPending = true
           return
         }
-        const i = GROUPS.indexOf(group)
+        const i = ctx.groups.indexOf(group)
         if (i === ctx.state.screen) ctx.screens[i].paint(data)
       }
 
@@ -142,7 +182,7 @@ Page(
             ctx.inFlight[group] = false
             if (season !== ctx.prefs.season) {
               // The season changed meanwhile: this answer is for the other one
-              if (GROUPS[ctx.state.screen] === group) ctx.request(group, true)
+              if (ctx.groups[ctx.state.screen] === group) ctx.request(group, true)
               return
             }
             if (!r || r.ok !== true) {
@@ -154,6 +194,7 @@ Page(
             closeSettingsLayer(ctx)
             ctx.state.noPhone = false
             ctx.paintGroup(r.group, r.data)
+            if (r.group === 'principal') ctx.reloadIfChanged(r.data)
           })
           .catch(() => {
             ctx.inFlight[group] = false
@@ -175,12 +216,12 @@ Page(
         ctx.state.busy = true
         const origin = ctx.state.screen
         const label = refs && refs.label ? refs.label : null
-        if (label) label.setProperty(prop.TEXT, '…')
+        if (label) put(label, prop.TEXT, '…')
         const release = () => {
           ctx.state.busy = false
           // ALWAYS repaint from the data (the "…" never gets stuck) on the
           // ORIGIN screen, even if the user already swiped elsewhere
-          ctx.screens[origin].paint(ctx.data[GROUPS[origin]])
+          ctx.screens[origin].paint(ctx.data[ctx.groups[origin]])
           // Target temperature that arrived while busy: ONE single send
           if (ctx.pendingTemp !== undefined && ctx.pendingTemp !== null) {
             const temp = ctx.pendingTemp
@@ -193,7 +234,7 @@ Page(
             if (r && r.ok === true) {
               orderDone(ctx)
               // Re-read the origin screen group at 3 s and at 10 s
-              const group = GROUPS[origin]
+              const group = ctx.groups[origin]
               ctx.timers.push(setTimeout(() => ctx.request(group, true), 3000))
               ctx.timers.push(setTimeout(() => ctx.request(group, true), 10000))
             } else {
@@ -211,70 +252,48 @@ Page(
         ctx.timers.push(setTimeout(() => ctx.request('principal', true), 6000))
       }
 
-      // ---- 6 horizontal screens ----
+      // ---- Horizontal screens ----
       setScrollMode({
         mode: SCROLL_MODE_SWIPER_HORIZONTAL,
         options: {
           width: ctx.W,
           height: info.height,
-          count: 6,
+          count: screens.length,
           modeParams: {
             on_page: (screen) => {
               ctx.state.screen = screen
               cancelLayer(ctx) // changing screens cancels the confirmation
-              ctx.paintCurrent() // it may have received data while off-screen
+              if (ctx.screens[screen]) ctx.paintCurrent() // it may have received data while off-screen
+              else ctx.ensure(screen)
               // Arriving at a screen asks for its group if it is older than 20 s
-              ctx.request(GROUPS[screen], false)
+              clearTimeout(ctx.arrival)
+              ctx.arrival = setTimeout(() => ctx.request(ctx.groups[screen], false), SETTLE_MS)
+              ctx.timers.push(ctx.arrival)
             }
           }
         }
       })
 
-      ctx.screens = [
-        createMain(ctx, 0),
-        createControls(ctx, 1),
-        createClimate(ctx, 2),
-        createSeats(ctx, 3),
-        createCharging(ctx, 4),
-        createSettings(ctx, 5)
-      ]
-      // Main screen references (for the "…" of the refresh tap on picture/clock)
-      ctx.mainRefs = ctx.screens[0].refs
-
-      // Page dots: 6 fixed ones on EVERY screen
-      for (let i = 0; i < 6; i++) {
-        for (let p = 0; p < 6; p++) {
-          createWidget(widget.CIRCLE, {
-            center_x: i * ctx.W + px(197.5 + p * 17),
-            center_y: px(464),
-            radius: px(4),
-            color: p === i ? 0xffffff : 0x555555
-          }).setEnable(false)
-        }
-      }
-
-      // Paint whatever is cached right away
-      for (const g of GROUPS) {
-        try {
-          const d = g && ctx.loadCache(g)
-          if (d) {
-            ctx.data[g] = d
-            ctx.screens[GROUPS.indexOf(g)].paint(d)
-          }
-        } catch (e) {
-          logger.debug('no cache')
-        }
-      }
-      ctx.screens.forEach((s, i) => { if (!ctx.data[GROUPS[i]]) s.paint() })
+      // Only the first screen is built now, so the app opens at once; the others
+      // are built one by one in the background (or on arrival, if sooner)
+      ctx.ensure(0)
+      ctx.mainRefs = ctx.screens[0].refs // for the "…" of the tap on the picture
       ctx.request('principal', true)
+      const buildNext = () => {
+        const i = screens.findIndex((_, n) => !ctx.screens[n])
+        if (i < 0) return ctx.listenGesture() // once more, in case a reload dropped it
+        ctx.ensure(i)
+        ctx.timers.push(setTimeout(buildNext, NEXT_SCREEN_MS))
+      }
+      ctx.timers.push(setTimeout(buildNext, NEXT_SCREEN_MS))
 
       // Refresh every 30 s, ONLY of the visible screen (no overlapping requests)
       ctx.timers.push(
         setInterval(() => {
-          const g = GROUPS[ctx.state.screen]
+          const g = ctx.groups[ctx.state.screen]
           ctx.request(g, false)
           const s = ctx.screens[ctx.state.screen]
-          if (s && s.clock) s.clock.setProperty(prop.TEXT, clockText())
+          if (s && s.clock) put(s.clock, prop.TEXT, clockText())
         }, REPEAT_MS)
       )
 

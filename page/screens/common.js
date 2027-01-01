@@ -10,6 +10,31 @@ import { seasonTemp } from '../../lib/prefs.js'
 
 const DESIGN = 480
 
+// Every write to a widget costs the watch a redraw: a value it already shows is
+// not written again. All the writes of the 6 screens go through here.
+const shown = new WeakMap()
+export function put(w, key, value) {
+  let last = shown.get(w)
+  if (!last) shown.set(w, (last = {}))
+  const mark = typeof value === 'object' ? JSON.stringify(value) : value
+  if (last[key] === mark) return
+  last[key] = mark
+  w.setProperty(key, value)
+}
+
+// Season widgets: each set is created the first time its season is shown
+export function bySeason(ctx, makers) {
+  const made = {}
+  return {
+    made,
+    now() {
+      const season = ctx.prefs.season
+      if (!made[season]) made[season] = makers[season]()
+      return made[season]
+    }
+  }
+}
+
 function decorative(type, options) {
   const w = createWidget(type, options)
   w.setEnable(false)
@@ -87,7 +112,7 @@ export function createRoundButton(ctx, i, cfg) {
       radius: px(cfg.d / 2),
       color: cfg.colorOn
     })
-    fill.setProperty(prop.VISIBLE, false)
+    put(fill, prop.VISIBLE, false)
   }
   const icon = cfg.icon
     ? createIcon(ctx, i, {
@@ -114,11 +139,11 @@ export function createRoundButton(ctx, i, cfg) {
 
 // Repaints a round button without recreating anything
 export function paintRoundButton(refs, cfg) {
-  if (cfg.on !== undefined && refs.fill) refs.fill.setProperty(prop.VISIBLE, cfg.on && !refs.hidden)
-  if (cfg.icon !== undefined && refs.icon) refs.icon.setProperty(prop.SRC, cfg.icon)
+  if (cfg.on !== undefined && refs.fill) put(refs.fill, prop.VISIBLE, cfg.on && !refs.hidden)
+  if (cfg.icon !== undefined && refs.icon) put(refs.icon, prop.SRC, cfg.icon)
   if (refs.label) {
-    if (cfg.text !== undefined) refs.label.setProperty(prop.TEXT, cfg.text)
-    if (cfg.textColor !== undefined) refs.label.setProperty(prop.COLOR, cfg.textColor)
+    if (cfg.text !== undefined) put(refs.label, prop.TEXT, cfg.text)
+    if (cfg.textColor !== undefined) put(refs.label, prop.COLOR, cfg.textColor)
   }
 }
 
@@ -127,8 +152,8 @@ export function paintRoundButton(refs, cfg) {
 export function showButton(refs, visible) {
   if (refs.hidden === !visible) return
   refs.hidden = !visible
-  for (const w of [refs.button, refs.icon, refs.label]) if (w) w.setProperty(prop.VISIBLE, visible)
-  if (!visible && refs.fill) refs.fill.setProperty(prop.VISIBLE, false)
+  for (const w of [refs.button, refs.icon, refs.label]) if (w) put(w, prop.VISIBLE, visible)
+  if (!visible && refs.fill) put(refs.fill, prop.VISIBLE, false)
 }
 
 export const isSummer = (ctx) => ctx.prefs.season === 'summer'
@@ -158,13 +183,16 @@ export function createPrepare(ctx, i, cfg, group) {
     }
     return refs
   }
-  const winter = make('winter', 'car-seat-heater', 'heating', COLORS.ORANGE)
-  const summer = make('summer', 'car-seat-cooler', 'cooling', COLORS.BLUE)
+  const set = bySeason(ctx, {
+    winter: () => make('winter', 'car-seat-heater', 'heating', COLORS.ORANGE),
+    summer: () => make('summer', 'car-seat-cooler', 'cooling', COLORS.BLUE)
+  })
+  set.now()
   return {
     paint(state) {
-      showButton(winter, !isSummer(ctx))
-      showButton(summer, isSummer(ctx))
-      ;(isSummer(ctx) ? summer : winter).paint(state)
+      const now = set.now()
+      for (const season of Object.keys(set.made)) showButton(set.made[season], set.made[season] === now)
+      now.paint(state)
     }
   }
 }

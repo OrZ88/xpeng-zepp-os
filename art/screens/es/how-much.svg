@@ -22,12 +22,7 @@
       <rect x="194" y="348" width="92" height="92" rx="46" fill="#1c1c1e"/>
       <image x="220" y="360" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAAXNSR0IArs4c6QAAAUVJREFUWIXtljEvBFEURs8TEolCo1GpFCKq1aJT7w9QkVBr+RG0anpaEgVbSVSrUGho9CqqPZqZZMlumDdvZpt36vfuPfny5s6FTCaTyVRG7ahh0h5jUa/Ue3V50i4jKQRVP9UjdWbSTj8YEizpq+tN9JpKVGcNeFBP1LlENeMZkeAwr+p2ql6pEhxmCbhWz9WFusWaECzZAZ7Vbp0iTQoCLACX6qW6GFOgacGSbpHmftUB35YgwDxwBtxVGfBtCpZsAP3/DvhYQSPvlcwCh8DmXwdjBesuChfASgjh9q+D0zUbVeUN2A8h3Pz3QltvcACcAqtV5GgpwSdgN4TwGHO5yQS/gGOgEytHgwn2gL0QwkvdQqkT/AAOgK0UctGMWbei/7fJ+SX4XndjSU4hOFDP1Pkme8V+JC/FO+sl9slkMpnML74B817ZEl6A6XsAAAAASUVORK5CYII="/>
       <text x="240" y="415" font-family="Roboto, DejaVu Sans, sans-serif" font-size="16" fill="#4ade80" text-anchor="middle" dominant-baseline="central">Cargar</text>
-      <circle cx="198" cy="464" r="4" fill="#555555"/>
-      <circle cx="215" cy="464" r="4" fill="#555555"/>
-      <circle cx="232" cy="464" r="4" fill="#555555"/>
-      <circle cx="249" cy="464" r="4" fill="#555555"/>
-      <circle cx="266" cy="464" r="4" fill="#ffffff"/>
-      <circle cx="283" cy="464" r="4" fill="#555555"/>
+      <image x="185" y="458" width="110" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAAAMCAYAAACDZ4iqAAAAAXNSR0IArs4c6QAAAQxJREFUWIXtl0FqAkEQRV91XyEXMSguDHiNBknEa8St4DlEcFzPEYILwSw8SK5gVxYmIZCZWJNkhtj0W3bVoz/8Rc9AJpPpDmmyHMJDzzlGADHqfrtdP6fsqmoPGAE3hvUXYC8inWQzFzeZTBcg889nMeqyKFaPKbqqugDml/YqWIpIq9mwFhfCfd97f6iaqep4s1k9peSqah+odI2MRaSVbO84Swrv/V3dTERuU3OBWtdIm9nAWlzm/2EqLsZT7aP53exaXcD8kfAT/5fZwFpcUax3oOXXiZbnWVquiOyACtdE+ea3ku0jY5NEIcyGzp0GnB/Ro/WSa3VVdQgMGvwOHC+V9lfZMplMl7wCWVgUJIqhWn8AAAAASUVORK5CYII="/>
       <rect x="0" y="0" width="480" height="480" rx="0" fill="#000000"/>
       <text x="240" y="33" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#dddddd" text-anchor="middle" dominant-baseline="central">10:24</text>
       <text x="240" y="82" font-family="Roboto, DejaVu Sans, sans-serif" font-size="27" fill="#ffffff" text-anchor="middle" dominant-baseline="central">¿Cuánto quieres cargar?</text>

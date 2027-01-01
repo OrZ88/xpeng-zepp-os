@@ -158,7 +158,11 @@ log, no request carries them. `onDestroy` stops both sensors.
   changes are painted by recreating icons/text on top or switching the
   image.
 - VISIBLE changes travel alone (one property per update).
-- The six screens use `SCROLL_MODE_SWIPER_HORIZONTAL`, not
+- `boton` carries the position and the name of a user button; the phone looks up what
+  it calls and refuses if the name no longer matches.
+- Screens are built one by one: the first at start, the rest in the background
+  (`ctx.ensure`). Widgets are written through `put()`, which skips equal values.
+- The six screens (seven with user buttons) use `SCROLL_MODE_SWIPER_HORIZONTAL`, not
   `offScrollMode`.
 - The page draws in **design units of the 480-wide screen** and only uses
   the real device width (`ctx.W`, 480 or 466) for the horizontal offset of

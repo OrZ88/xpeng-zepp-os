@@ -24,12 +24,7 @@
       <text x="114" y="383" font-family="Roboto, DejaVu Sans, sans-serif" font-size="21" fill="#ffffff" text-anchor="start" dominant-baseline="central">X-Guard al cerrar</text>
       <rect x="312" y="367" width="58" height="32" rx="16" fill="#4ade80"/>
       <circle cx="354" cy="383" r="13" fill="#ffffff"/>
-      <circle cx="198" cy="464" r="4" fill="#555555"/>
-      <circle cx="215" cy="464" r="4" fill="#555555"/>
-      <circle cx="232" cy="464" r="4" fill="#555555"/>
-      <circle cx="249" cy="464" r="4" fill="#555555"/>
-      <circle cx="266" cy="464" r="4" fill="#555555"/>
-      <circle cx="283" cy="464" r="4" fill="#ffffff"/>
+      <image x="185" y="458" width="110" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAAAMCAYAAACDZ4iqAAAAAXNSR0IArs4c6QAAAP9JREFUWIXtl0FqAkEQRV91XyEXMSguDHiNAUkk14hbwXOI4LieIwQXQrLwIF7BriyMIZKedA0BCVhvOb9ewfAX3Q2O41wP6TJcVU+9EBgBpKS7zWb17m4eVe0BI+DOMH4AdiJi3m8ubjKZzkFm37+lpIu6Xr64e4mqzoFZaS7DQkSK+7EWV1WP/RjjWy5T1fF6vXx19yvvA1nXyFhEWvefCZZNMcaHtkxE7t29oNU1UtoP1uKc/4epuJSOrYfmb9ktuoD5gvEX31RcXa+2oM3PRJtT5u4ZEdkCGddE8+kX6fgceB6GcBxwOoT3pZ+4ZVdVh8Cgw3Ngby3NcZxr8wG17BQki4ptFQAAAABJRU5ErkJggg=="/>
       </g>
     </g>
 </svg>

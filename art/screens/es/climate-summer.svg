@@ -25,12 +25,7 @@
       <rect x="180" y="318" width="120" height="80" rx="0" fill="#000000"/>
       <text x="240" y="348" font-family="Roboto, DejaVu Sans, sans-serif" font-size="38" fill="#ffffff" text-anchor="middle" dominant-baseline="central">20°</text>
       <text x="240" y="385" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Encendido</text>
-      <circle cx="198" cy="464" r="4" fill="#555555"/>
-      <circle cx="215" cy="464" r="4" fill="#555555"/>
-      <circle cx="232" cy="464" r="4" fill="#ffffff"/>
-      <circle cx="249" cy="464" r="4" fill="#555555"/>
-      <circle cx="266" cy="464" r="4" fill="#555555"/>
-      <circle cx="283" cy="464" r="4" fill="#555555"/>
+      <image x="185" y="458" width="110" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAAAMCAYAAACDZ4iqAAAAAXNSR0IArs4c6QAAARpJREFUWIXtl0FqwzAQRd9IV+hFUhKySCHXMIS29BrNNpBzhECctY9Qsgi0ixykV4imizRQqF2P68rqQm/pmYdH+otBkMlkhkO6NBfFw8g5ZgAh6HG/374N4arqCJgBN4b2d+AoIoPMlso1B7dYPK5All+/haDrstw8x3RVdQUs2/pqWItI1NlSuViDK4r7sff+ta6mqvPdbvMSw1XVMVDrGpmLSJTZUrlXXFsDgPf+rqkmIrexXKDRNRJttoR3AtbgMv8PU3AhnBuX5k+1vi5gXta/8VOdq+edgDW4stweQKvvFa0utTiuiByAGtdE9elHmS2Ve6Xjc+Bp6tx5wmWJnqw/6euq6hSYdHgOnNpC+6vZUrmZTGZIPgCgIRQkTsC3bwAAAABJRU5ErkJggg=="/>
       </g>
     </g>
 </svg>

@@ -85,7 +85,7 @@ test('the URL is cleaned and validated (https:// and no trailing slash)', () => 
 
 test('fresh defaults: everything empty, nothing ready', () => {
   const a = normalizeSettings({})
-  assert.deepEqual(a, { ha_url: '', ha_token: '', usuario: '', vin: '', script_calentar: '', script_parar: '', script_enfriar: '', script_enfriar_parar: '', script_cargar: '', script_cargar_parar: '', cargar_opciones: '', modelo: 'g6' })
+  assert.deepEqual(a, { ha_url: '', ha_token: '', usuario: '', vin: '', script_calentar: '', script_parar: '', script_enfriar: '', script_enfriar_parar: '', script_cargar: '', script_cargar_parar: '', cargar_opciones: '', modelo: 'auto', botones: [] })
   assert.equal(readSettings({ getItem: () => null }).ha_url, '')
   // not ready -> the app reports 'sin_configurar' and sends nothing
   assert.equal(settingsReady(a), false)
@@ -159,8 +159,10 @@ test('groupIds: VIN inside the entity_id, heat script in main and climate', () =
     'binary_sensor.xpeng_123456_bonnet',
     'binary_sensor.xpeng_123456_trunk',
     'binary_sensor.xpeng_123456_doors',
-    'binary_sensor.xpeng_123456_windows'
+    'binary_sensor.xpeng_123456_windows',
+    'sensor.xpeng_123456_vehicle_identity' // model: automatic
   ])
+  assert.equal(groupIds('principal', Object.assign({}, SETTINGS, { modelo: 'g9' })).length, 11)
   assert.deepEqual(ids('controles'), ['cover.xpeng_123456_windows', 'cover.xpeng_123456_trunk', 'cover.xpeng_123456_charge_port'])
   assert.ok(ids('clima').includes('script.car_heat'))
   assert.ok(ids('asientos').includes('select.xpeng_123456_steering_wheel_heating'))
@@ -185,11 +187,12 @@ const VALID = {
   volante: { nivel: 'Off' },
   preparar: { season: 'winter', temp: 23 },
   preparar_parar: { season: 'winter' },
-  limite: 80
+  limite: 80,
+  boton: { n: 0, name: 'Gate' }
 }
 
 test('closed list: only known actions are translated', () => {
-  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, a === 'cargar' ? '75' : VALID[a] || null, CHARGE), a)
+  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, a === 'cargar' ? '75' : VALID[a] || null, Object.assign({}, CHARGE, { botones: [{ name: 'Gate', call: 'script.gate', options: '', icon: 'home', ask: true }] })), a)
   for (const a of ['abrir_coche', 'calentar', 'buscar', 'max_calor_si', 'constructor']) {
     assert.throws(() => translateAction(a, null, SETTINGS), /accion_desconocida/)
   }
@@ -661,7 +664,7 @@ test('charge answers: cleaned, up to 4, numbers 1-100 or short words; ignored wi
   const wrong = Object.assign({}, CHARGE, { cargar_opciones: '50;75' })
   assert.equal(settingsReady(wrong), true)
   assert.equal(translateAction('cargar', '75', wrong)[0].service, 'turn_on')
-  assert.equal(normalizeSettings({ modelo: '../x' }).modelo, 'g6')
+  assert.equal(normalizeSettings({ modelo: '../x' }).modelo, 'auto')
 })
 
 test('charging reads the script too; the main group says which car to draw', async () => {
@@ -672,4 +675,44 @@ test('charging reads the script too; the main group says which car to draw', asy
   const plain = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' })
   assert.equal(plain.data.opciones, undefined)
   assert.equal((await readGroup({ fetchImpl: f, settings: CHARGE, group: 'principal' })).data.modelo, 'g9')
+})
+
+test('the model comes from the xpeng integration; an unknown one draws nothing new', async () => {
+  const f = (state) => fakeFetch((o) => haState(o.url.endsWith('vehicle_identity') ? state : 'off'))
+  const model = async (state) => (await readGroup({ fetchImpl: f(state), settings: normalizeSettings(SETTINGS), group: 'principal' })).data.modelo
+  assert.equal(await model('XPENG G6'), 'g6')
+  assert.equal(await model('P7i'), 'p7')
+  assert.equal(await model('XPENG X9'), null)
+})
+
+test('my buttons: the watch gets names only, and the phone calls exactly what was defined', async () => {
+  const botones = JSON.stringify([
+    { name: 'Gate', call: 'script.gate', icon: 'home' },
+    { name: 'Gate', call: 'script.other' }, // same name: never offered
+    { name: 'Bad', call: 'lock.front_door' }, // not callable: never offered
+    { name: 'Charge', call: 'script.charge', options: 'work, 50,75%' }
+  ])
+  const settings = normalizeSettings(Object.assign({}, SETTINGS, { botones }))
+  const f = fakeFetch(() => haState('off'))
+  const sent = (await readGroup({ fetchImpl: f, settings, group: 'principal' })).data.botones
+  assert.deepEqual(sent, [
+    { name: 'Gate', icon: 'home', ask: true, options: [] },
+    { name: 'Charge', icon: 'star', ask: true, options: ['work', '50', '75'] }
+  ])
+  assert.deepEqual(normalizeSettings({ botones: [{ name: 'Night', call: 'scene.night' }] }).botones[0].ask, true)
+  const call = (value) => translateAction('boton', value, settings)[0]
+  assert.deepEqual(call({ n: 0, name: 'Gate' }), CALL('script', 'turn_on', { entity_id: 'script.gate' }))
+  assert.deepEqual(call({ n: 1, name: 'Charge', option: '75' }), CALL('script', 'turn_on', { entity_id: 'script.charge', variables: { option: '75' } }))
+  const night = normalizeSettings(Object.assign({}, SETTINGS, { botones: [{ name: 'Night', call: 'scene.night' }] }))
+  assert.deepEqual(translateAction('boton', { n: 0, name: 'Night' }, night)[0], CALL('scene', 'turn_on', { entity_id: 'scene.night' }))
+  for (const wrong of [null, {}, { n: 1, name: 'Gate' }, { n: 9, name: 'Gate' }, { n: '0', name: 'Gate' }, { n: 1, name: 'Charge', option: '99' }, { n: 1, name: 'Charge' }]) {
+    assert.throws(() => call(wrong))
+  }
+  // The list changed on the phone meanwhile: nothing is called
+  const quiet = fakeFetch(() => haState('off'))
+  const r = await runAction({ fetchImpl: quiet, settings, action: 'boton', value: { n: 0, name: 'Old' } })
+  assert.deepEqual(r, { ok: false, code: 'button' })
+  assert.equal(quiet.calls ? quiet.calls.length : 0, 0)
+  // Rubbish in the storage is no buttons, never a crash
+  for (const text of ['', '{', '{}', 'null']) assert.deepEqual(normalizeSettings({ botones: text }).botones, [])
 })

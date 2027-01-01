@@ -191,6 +191,7 @@ for (const lang of ['en', 'es']) {
   add('charging', 'winter', 4)
   add('how-much', 'how-much', 4)
   add('settings', 'summer', 5)
+  add('my-buttons', 'buttons', 1)
   add('confirm', 'confirm', 0)
   add('find', 'find', 0)
   files[`art/screens/${lang}/card.svg`] = cardFile(cards.find((c) => c.lang === lang && c.name === 'normal').widgets)

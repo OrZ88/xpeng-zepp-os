@@ -30,11 +30,11 @@ is sent anywhere else, and nothing is shared with this project.
 > - It is a personal tool, not a product. There is no app store listing and
 >   no support team behind it.
 
-## Status: tested with automated tests, not yet on real devices
+## Status: young project, tested on one watch
 
 An automated suite runs the real pages of the app against fake watch and
-Home Assistant services. The app has **not** been validated on a real watch
-or with a real car yet. Screens are designed for round watches with a
+Home Assistant services. It has been opened on one real watch, a T-Rex 3
+Pro, showing the data of a real G6; not every order has been tried on a car. Screens are designed for round watches with a
 480 × 480 or 466 × 466 display and Zepp OS API level 4.0; other combinations
 are untested. If you try it on a real device, the *Tested device report*
 issue template lets you share what worked.
@@ -64,6 +64,7 @@ issue template lets you share what worked.
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/en/how-much.png" width="230" alt="How much to charge?"><br><b>How much to charge?</b></td>
+<td align="center" width="33%"><img src="docs/images/en/my-buttons.png" width="230" alt="My buttons"><br><b>My buttons</b></td>
 </tr>
 </table>
 
@@ -81,7 +82,10 @@ data.
   100 %), start and stop charging, lights, horn.
 - **Charge how much?**: with your own charging script, the watch asks and
   passes your answer on.
-- **Your model**: pick G6, G9 or P7 on the phone and the watch shows it.
+- **My buttons**: up to four of your own, each calling a script, scene or
+  automation of your Home Assistant. See [docs/my-buttons.md](docs/my-buttons.md).
+- **No scripts needed**: with the xpeng integration alone, everything else works.
+- **Your model**: G6, G9 or P7, recognised by itself or chosen on the phone.
 - **Winter or summer**: one switch on the watch changes the main button from
   **Heat** to **Cool** and swaps the climate and seat controls.
 - **Find the car**: an arrow, the distance in a straight line and the rough
@@ -119,7 +123,7 @@ and likely to look wrong. No real device has been validated yet — see
 
 ```mermaid
 flowchart LR
-    W["Watch app<br>6 screens + quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
+    W["Watch app<br>6 screens, or 7 with<br>your buttons, + quick card"] -- "Bluetooth, through<br>the Zepp app" --> P["Phone<br>side service"]
     S["Settings page<br>in the Zepp app"] -- "address, car ID,<br>user, password" --> P
     P -- "HTTPS, with the<br>watch user" --> HA["Your Home Assistant"]
     HA --> I["xpeng integration"]
@@ -220,7 +224,8 @@ If you use your own heating or cooling scripts (optional), fill them under
 **Advanced** too — see [docs/heating-script.md](docs/heating-script.md). A
 charging script goes there as well: see
 [docs/charging-script.md](docs/charging-script.md). Under **Your car**, choose
-the model whose picture you want on the watch.
+the model whose picture you want, or leave it on **Automatic**. **My buttons**
+is where you add your own.
 
 The first time you open **Find**, the watch may ask for permission to use
 its location.
@@ -245,6 +250,11 @@ odometer. The line below shows whatever is open, in red (*Trunk open +1*
 means one more thing), or else the time of the car's last data. Tapping the
 car or that line asks the car for fresh data. Three buttons: the lock,
 **X-Guard** and **Heat** / **Cool**.
+
+### My buttons
+
+Only there if you defined some on the phone. Each button asks before sending,
+unless you turned that off. See [docs/my-buttons.md](docs/my-buttons.md).
 
 ### Controls
 

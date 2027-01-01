@@ -58,8 +58,8 @@ const drain = () => new Promise((ok) => setImmediate(ok))
 const ROOT = fileURLToPath(new URL('..', import.meta.url)) // app/
 let moduleCount = 0
 
-async function createEnv(width, lang = 'en', { prefs, file = 'index', gpsAllowed } = {}) {
-  const map = prefs ? { 'xpeng.prefs': JSON.stringify(prefs) } : {}
+async function createEnv(width, lang = 'en', { prefs, file = 'index', gpsAllowed, cache = {}, cold } = {}) {
+  const map = Object.assign({}, cache, prefs ? { 'xpeng.prefs': JSON.stringify(prefs) } : {})
   globalThis.__FALSOS = { width, widgets: [], scroll: null, gesture: null, vibrations: 0, map, lang, gpsAllowed }
   const requests = []
   globalThis.Page = (cfg) => {
@@ -77,8 +77,9 @@ async function createEnv(width, lang = 'en', { prefs, file = 'index', gpsAllowed
   }
   page.build.call(fake)
   const ctx = fake._ctx
-  // The app has been open for a while: the 400 ms guard does not block a first tap
-  advance(500)
+  if (cold) return { width, ctx, requests, fake, page }
+  // Open for a while: every screen is built and the 400 ms guard is over
+  advance(900)
   return { width, ctx, requests, fake, page }
 }
 
@@ -263,6 +264,7 @@ test('tapping outside the confirmation cancels it without sending', async () => 
 })
 
 test('changing screens cancels the confirmation and a refresh does not paint over it', async () => {
+  const started = NOW.t
   const env = await createEnv(480)
   const ctx = env.ctx
   const on_page = globalThis.__FALSOS.scroll.options.modeParams.on_page
@@ -273,13 +275,14 @@ test('changing screens cancels the confirmation and a refresh does not paint ove
   // Changing screens cancels the layer
   on_page(2)
   assert.equal(ctx.state.layer, null)
+  advance(300)
   assert.equal(actions(env).length, 0)
 
   // With the layer open, a data refresh does NOT paint over it
   // (back to Main, letting the 30 s refresh arrive with the layer open)
   await respond(env, 1, { ok: true, group: 'clima', data: CLIMATE }) // pending climate read
   on_page(0)
-  advance(29500) // right before the 30 s refresh
+  advance(30000 - (NOW.t - started) % 30000 - 500) // right before the 30 s refresh
   tap(env, 130, 366) // reopens the confirmation
   assert.equal(ctx.state.layer.kind, 'confirm')
   const before = globalThis.__FALSOS.widgets.length
@@ -313,7 +316,7 @@ test('heating ON sends preparar_parar; X-Guard ON asks before switching off', as
   await respond(env, 1, { ok: true })
 
   // X-Guard on: tap asks for confirmation (nothing is sent)
-  advance(500)
+  advance(900)
   tap(env, 240, 392)
   assert.equal(ctx.state.layer.kind, 'confirm')
   assert.equal(actions(env).length, 1, 'the guard is not removed without confirming')
@@ -358,10 +361,10 @@ test('the "…" clears after success and after error, and only one ACCION runs a
   assert.equal(textOf(heatLabel), 'Heat', 'after success it repaints from the data')
 
   // Two quick taps on different buttons: only one ACCION in flight
-  advance(500)
+  advance(900)
   const before = actions(env).length
   tap(env, 350, 366) // heating (stays in flight)
-  advance(500)
+  advance(900)
   tap(env, 130, 366) // lock open -> close; ignored, one is already running
   assert.equal(actions(env).length, before + 1, 'the second button launches no other ACCION')
   await respond(env, env.requests.length - 1, { ok: false, code: 'ha_not_allowed' })
@@ -381,6 +384,7 @@ test('temperature: 3 taps on + send ONE request with the final value', async () 
   await respond(env, 0, { ok: true, group: 'principal', data: PRINCIPAL })
 
   on_page(2) // climate screen
+  advance(300) // the swipe ends before the phone is asked
   const climateRequest = env.requests[env.requests.length - 1]
   assert.equal(climateRequest.params.group, 'clima')
   await respond(env, env.requests.length - 1, { ok: true, group: 'clima', data: CLIMATE })
@@ -509,7 +513,7 @@ test('charging: start only plugged in and idle, stop asks first, hidden unplugge
   actions(env)[0].resolve({ ok: true })
   await drain()
   await drain()
-  advance(500)
+  advance(900)
   env.ctx.paintGroup('carga', ALL.carga)
   tap(env, 240, 394, 4)
   assert.equal(actions(env).length, 1)
@@ -544,10 +548,10 @@ test('charge with a script: asks how much, sends that answer once; cancel sends 
   go(4)
   env.ctx.paintGroup('carga', ASKING)
   tap(env, 240, 394, 4)
-  advance(500)
+  advance(900)
   tap(env, 240, 405, 4) // cancel
   assert.equal(env.ctx.state.layer, null)
-  advance(500)
+  advance(900)
   tap(env, 240, 394, 4)
   advance(15000) // forgotten: it closes itself
   assert.equal(env.ctx.state.layer, null)
@@ -629,9 +633,9 @@ test('settings: season, temperature and X-Guard on lock stay on the watch', asyn
   const before = env.requests.length
   go(5)
   tap(env, 315, 160, 5) // summer
-  advance(500)
+  advance(900)
   tap(env, 350, 296, 5) // + : 20 -> 21
-  advance(500)
+  advance(900)
   tap(env, 240, 383, 5) // X-Guard on lock
   assert.equal(env.requests.length, before, 'nothing goes to the phone')
   assert.deepEqual(JSON.parse(globalThis.__FALSOS.map['xpeng.prefs']), { season: 'summer', tWinter: 23, tSummer: 21, guardOnLock: true })
@@ -641,7 +645,7 @@ test('settings: season, temperature and X-Guard on lock stay on the watch', asyn
   assert.equal(JSON.parse(globalThis.__FALSOS.map['xpeng.principal']).calentando, null)
   // the main screen already has the summer button, without an order until there is data
   go(0)
-  advance(500)
+  advance(900)
   tap(env, 350, 366)
   assert.equal(actions(env).length, 0)
   assert.equal(env.requests[env.requests.length - 1].params.season, 'summer')
@@ -806,13 +810,100 @@ test('the confirmation shows the title of what is about to happen', async () => 
 })
 
 test('the 4 seats and the wheel have icons (plus the 2 ventilated ones)', async () => {
-  await createEnv(480)
+  const env = await createEnv(480)
   const icons = globalThis.__FALSOS.widgets.filter((w) => w.type === 2 && w.opts.x >= 3 * 480 && w.opts.x < 4 * 480)
-  assert.equal(icons.length, 7)
+  assert.equal(icons.filter((w) => !/^dots/.test(w.opts.src)).length, 5)
+  env.ctx.setPrefs(Object.assign({}, env.ctx.prefs, { season: 'summer' })) // created when needed
+  assert.equal(globalThis.__FALSOS.widgets.filter((w) => w.type === 2 && w.opts.x >= 3 * 480 && w.opts.x < 4 * 480 && !/^dots/.test(w.opts.src)).length, 7)
   // the controls screen too: every button carries its icon (created once,
   // then only its SRC is swapped)
   const controlsIcons = globalThis.__FALSOS.widgets.filter((w) => w.type === 2 && w.opts.x >= 480 && w.opts.x < 2 * 480)
-  assert.equal(controlsIcons.length, 4)
+  assert.equal(controlsIcons.filter((w) => !/^dots/.test(w.opts.src)).length, 4)
+})
+
+// ---- Speed: what is created and written -------------------------------------------
+
+test('only the first screen is built at start; the rest come one by one, or on arrival', async () => {
+  const env = await createEnv(480, 'en', { cold: true })
+  const r = globalThis.__FALSOS
+  assert.equal(env.ctx.screens.filter(Boolean).length, 1)
+  assert.ok(r.widgets.length <= 30, `${r.widgets.length} widgets at start`)
+  go(4) // sooner than the background work
+  assert.ok(env.ctx.screens[4] && !env.ctx.screens[2])
+  advance(900)
+  assert.equal(env.ctx.screens.filter(Boolean).length, 6)
+  const total = r.widgets.length
+  advance(5000)
+  go(1)
+  assert.equal(r.widgets.length, total, 'nothing is ever created twice')
+})
+
+test('the same data again writes nothing on the screen; swiping through asks once', async () => {
+  const env = await createEnv(480)
+  env.ctx.paintGroup('principal', PRINCIPAL)
+  let writes = 0
+  for (const w of globalThis.__FALSOS.widgets) {
+    const real = w.setProperty
+    w.setProperty = (...a) => { writes++; real(...a) }
+  }
+  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL))
+  assert.equal(writes, 0)
+  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { autonomia: 300 }))
+  assert.equal(writes, 1)
+  const before = env.requests.length
+  go(1); advance(100); go(2); advance(100); go(3); advance(400)
+  assert.deepEqual(env.requests.slice(before).map((q) => q.params.group), ['asientos'])
+})
+
+// ---- My buttons --------------------------------------------------------------------
+
+const MINE = [
+  { name: 'Gate', icon: 'home', ask: true, options: [] },
+  { name: 'Charge', icon: 'bolt', ask: true, options: ['work', '50'] },
+  { name: 'Night', icon: 'star', ask: false, options: [] }
+]
+const WITH_MINE = { cache: { 'xpeng.principal': JSON.stringify(Object.assign({}, PRINCIPAL, { botones: MINE })) } }
+
+test('my buttons are the second screen and each one sends itself, asking first', async () => {
+  for (const width of [480, 466]) {
+    const env = await createEnv(width, 'en', WITH_MINE)
+    assert.equal(globalThis.__FALSOS.scroll.options.count, 7)
+    for (const w of globalThis.__FALSOS.widgets) if (w.type === 2) assert.ok(existsSync(`${ROOT}assets/common.r/${w.opts.src}`), w.opts.src)
+    go(1)
+    tap(env, 164, 164, 1)
+    assert.equal(actions(env).length, 0, 'asks first')
+    advance(600)
+    tap(env, 240, 230, 1)
+    assert.deepEqual(actions(env).map((q) => q.params), [{ action: 'boton', value: { n: 0, name: 'Gate', option: undefined } }])
+    actions(env)[0].resolve({ ok: true })
+    await drain(); await drain()
+    assert.ok(findLabel(env, 'Gate'), 'the name comes back')
+    advance(600)
+    tap(env, 316, 164, 1) // with answers
+    advance(600)
+    tap(env, 308, 234, 1)
+    assert.deepEqual(actions(env)[1].params.value, { n: 1, name: 'Charge', option: '50' })
+    actions(env)[1].resolve({ ok: false, code: 'button' })
+    await drain(); await drain()
+    assert.ok(findLabel(env, 'That button changed. Open the app again'))
+    advance(3500)
+    tap(env, 240, 316, 1) // no question
+    assert.equal(actions(env)[2].params.value.name, 'Night')
+  }
+})
+
+test('new buttons restart the page once, only from a quiet first screen', async () => {
+  const fresh = { ok: true, group: 'principal', data: Object.assign({}, PRINCIPAL, { botones: MINE }) }
+  const quiet = await createEnv(480)
+  await respond(quiet, 0, fresh)
+  assert.equal(globalThis.__FALSOS.replaced, 1)
+  const same = await createEnv(480, 'en', WITH_MINE)
+  await respond(same, 0, fresh)
+  assert.equal(globalThis.__FALSOS.replaced, undefined)
+  const away = await createEnv(480)
+  go(2)
+  await respond(away, 0, fresh)
+  assert.equal(globalThis.__FALSOS.replaced, undefined)
 })
 
 // ---- Languages ---------------------------------------------------------------------
@@ -900,7 +991,7 @@ if (process.env.DUMP) {
     for (const lang of ['en', 'es']) {
       for (const [season, data] of [['winter', winter], ['summer', summer]]) {
         TIMERS.clear() // those of earlier tests would all fire on the jump
-        NOW.t = CLOCK - 500 // createEnv advances half a second
+        NOW.t = CLOCK - 900 // createEnv advances 0.9 s
         const env = await createEnv(480, lang, { prefs: { season, guardOnLock: season === 'summer' } })
         Object.keys(data).forEach((g, n) => {
           go(n)
@@ -920,7 +1011,13 @@ if (process.env.DUMP) {
         }
       }
       TIMERS.clear()
-      NOW.t = CLOCK - 500
+      NOW.t = CLOCK - 900
+      const es = lang === 'es'
+      const mine = [[es ? 'Portón' : 'Gate', 'home'], [es ? 'Cargar' : 'Charge', 'bolt'], [es ? 'Noche' : 'Night', 'star'], [es ? 'Aviso' : 'Bell', 'bell']]
+      await createEnv(480, lang, { cache: { 'xpeng.principal': JSON.stringify({ botones: mine.map(([name, icon]) => ({ name, icon, ask: true, options: [] })) }) } })
+      save(lang, 'buttons')
+      TIMERS.clear()
+      NOW.t = CLOCK - 900
       const env = await createEnv(480, lang, { file: 'find' })
       await respond(env, 0, { ok: true, group: 'posicion', data: { lat: 40, lon: -3, hora: ago(64) } })
       globalThis.__FALSOS.gps.move(39.9942, -3)

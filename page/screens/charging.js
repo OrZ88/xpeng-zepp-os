@@ -2,7 +2,7 @@
 // With a charging script in the settings (d.opciones) "Charge" asks how much
 // first, and Stop goes through the script too.
 import { prop } from '@zos/ui'
-import { createText, createRoundButton, paintRoundButton, showButton, createClock, createArc, arcEndAngle } from './common.js'
+import { put, createText, createRoundButton, paintRoundButton, showButton, createClock, createArc, arcEndAngle } from './common.js'
 import { confirm, choose, notice } from './layers.js'
 import { COLORS, batteryColor, minutesText, decimalNumber, chargeOptionText } from '../../lib/format.js'
 
@@ -71,27 +71,27 @@ export function create(ctx, i) {
     const script = !!d.opciones
     const preparing = script && !charging && d.preparando === 'on'
 
-    valueArc.setProperty(prop.MORE, { end_angle: arcEndAngle(b), color: batteryColor(b) })
+    put(valueArc, prop.MORE, { end_angle: arcEndAngle(b), color: batteryColor(b) })
 
-    pct.setProperty(prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
-    pct.setProperty(prop.COLOR, batteryColor(b))
+    put(pct, prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
+    put(pct, prop.COLOR, batteryColor(b))
 
     const kw = decimalNumber(d.potencia, 1, ctx.lang)
     if (charging) {
-      state.setProperty(prop.TEXT, kw === null ? t('charging') : t('charging_kw', { n: kw }))
-      detail.setProperty(prop.TEXT, t('remaining', { time: minutesText(d.restante, ctx.lang) }))
+      put(state, prop.TEXT, kw === null ? t('charging') : t('charging_kw', { n: kw }))
+      put(detail, prop.TEXT, t('remaining', { time: minutesText(d.restante, ctx.lang) }))
     } else if (preparing) {
-      state.setProperty(prop.TEXT, plugged ? t('preparing') : t('plug_in'))
-      detail.setProperty(prop.TEXT, plugged ? t('plugged') : '')
+      put(state, prop.TEXT, plugged ? t('preparing') : t('plug_in'))
+      put(detail, prop.TEXT, plugged ? t('plugged') : '')
     } else {
-      state.setProperty(prop.TEXT, d.cargando === 'off' ? t('not_charging') : t('no_data'))
-      detail.setProperty(prop.TEXT, plugged ? t('plugged') : d.enchufado === 'off' ? t('unplugged') : '')
+      put(state, prop.TEXT, d.cargando === 'off' ? t('not_charging') : t('no_data'))
+      put(detail, prop.TEXT, plugged ? t('plugged') : d.enchufado === 'off' ? t('unplugged') : '')
     }
 
     // A limit set elsewhere (85 %...) lights no button: its value is written
     const limit = d.limite
     const other = typeof limit === 'number' && !limits.some((l) => l.value === limit)
-    limitTitle.setProperty(prop.TEXT, other ? t('charge_to_now', { n: Math.round(limit) }) : t('charge_to'))
+    put(limitTitle, prop.TEXT, other ? t('charge_to_now', { n: Math.round(limit) }) : t('charge_to'))
     for (const l of limits) {
       paintRoundButton(l, { on: l.value === limit, text: `${l.value}%`, textColor: l.value === limit ? COLORS.DARK : COLORS.TEXT })
     }

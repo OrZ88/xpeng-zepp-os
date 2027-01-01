@@ -30,11 +30,11 @@ se envía a ningún otro sitio y nada se comparte con este proyecto.
 > - Es una herramienta personal, no un producto: no está en ninguna tienda
 >   de apps y no hay un equipo de soporte detrás.
 
-## Estado: con pruebas automáticas, todavía no en dispositivos reales
+## Estado: proyecto joven, probado en un reloj
 
 Una batería de pruebas ejecuta las páginas reales de la app contra un reloj y
-un Home Assistant simulados por el propio proyecto. **No** se ha validado
-todavía en un reloj real ni con un coche real. Las pantallas están diseñadas
+un Home Assistant simulados por el propio proyecto. Se ha abierto en un reloj real, un
+T-Rex 3 Pro, con los datos de un G6 real; no se han probado todas las órdenes. Las pantallas están diseñadas
 para relojes redondos de 480 × 480 o 466 × 466 con Zepp OS API 4.0; cualquier
 otra combinación no está probada. Si la pruebas en un aparato real, la
 plantilla de issue *Tested device report* sirve para contar qué funcionó.
@@ -64,6 +64,7 @@ plantilla de issue *Tested device report* sirve para contar qué funcionó.
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/es/how-much.png" width="230" alt="¿Cuánto quieres cargar?"><br><b>¿Cuánto quieres cargar?</b></td>
+<td align="center" width="33%"><img src="docs/images/es/my-buttons.png" width="230" alt="Mis botones"><br><b>Mis botones</b></td>
 </tr>
 </table>
 
@@ -81,7 +82,10 @@ datos inventados.
   límite de carga (80, 90 o 100 %), empezar y parar la carga, luces y claxon.
 - **¿Cuánto quieres cargar?**: con tu propio script de carga, el reloj te lo
   pregunta y le pasa la respuesta.
-- **Tu modelo**: elige G6, G9 o P7 en el móvil y el reloj lo muestra.
+- **Mis botones**: hasta cuatro tuyos; cada uno llama a un script, una escena o una
+  automatización de tu Home Assistant. Ver [docs/my-buttons.md](docs/my-buttons.md) (en inglés).
+- **Sin scripts obligatorios**: con la integración xpeng basta para todo lo demás.
+- **Tu modelo**: G6, G9 o P7, reconocido solo o elegido en el móvil.
 - **Invierno o verano**: un interruptor en el reloj cambia el botón principal
   de **Calentar** a **Enfriar** y los controles de clima y asientos.
 - **Dónde está el coche**: una flecha, la distancia en línea recta y los
@@ -120,7 +124,7 @@ Todavía no se ha validado en ningún aparato real: ver
 
 ```mermaid
 flowchart LR
-    W["App del reloj<br>6 pantallas + tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
+    W["App del reloj<br>6 pantallas, o 7 con<br>tus botones, + tarjeta"] -- "Bluetooth, a través<br>de la app Zepp" --> P["Servicio en el móvil"]
     S["Página de ajustes<br>en la app Zepp"] -- "dirección, ID del coche,<br>usuario, contraseña" --> P
     P -- "HTTPS, con el<br>usuario del reloj" --> HA["Tu Home Assistant"]
     HA --> I["integración xpeng"]
@@ -224,7 +228,8 @@ Si usas tus propios scripts de calentar o enfriar (opcional), rellénalos
 también en **Advanced**: ver
 [docs/heating-script.md](docs/heating-script.md) (en inglés). El de carga va en
 el mismo sitio: ver [docs/charging-script.md](docs/charging-script.md). En
-**Tu coche** eliges el modelo cuya foto quieres ver en el reloj.
+**Tu coche** eliges el modelo de la foto, o lo dejas en **Automático**. En **Mis
+botones** añades los tuyos.
 
 La primera vez que abras **Buscar**, el reloj puede pedir permiso para usar
 su ubicación.
@@ -249,6 +254,11 @@ menos), autonomía y kilómetros. La línea de debajo muestra en rojo lo que est
 abierto (*Maletero abierto +1* significa que hay algo más) o, si no, la hora
 del último dato. Al tocar el coche o esa línea se piden datos frescos. Tres
 botones: el cierre, **X-Guard** y **Calentar** / **Enfriar**.
+
+### Mis botones
+
+Solo aparece si has creado alguno en el móvil. Cada botón pregunta antes de
+enviar, salvo que lo desactives.
 
 ### Controles
 

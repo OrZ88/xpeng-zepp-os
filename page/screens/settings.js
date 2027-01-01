@@ -2,7 +2,7 @@
 // Everything stays on the watch: this screen never sends an order to the car.
 import { createWidget, widget, prop } from '@zos/ui'
 import { px } from '@zos/utils'
-import { createText, createRoundButton, paintRoundButton, createClock, isSummer } from './common.js'
+import { put, createText, createRoundButton, paintRoundButton, createClock, isSummer } from './common.js'
 import { COLORS, targetTempText } from '../../lib/format.js'
 import { seasonTemp, withTemp } from '../../lib/prefs.js'
 
@@ -49,9 +49,9 @@ export function create(ctx, i) {
   function paint() {
     winter.paint(!isSummer(ctx))
     summer.paint(isSummer(ctx))
-    temp.setProperty(prop.TEXT, targetTempText(seasonTemp(ctx.prefs), ctx.lang))
-    for (const w of off) w.setProperty(prop.VISIBLE, !ctx.prefs.guardOnLock)
-    for (const w of on) w.setProperty(prop.VISIBLE, ctx.prefs.guardOnLock)
+    put(temp, prop.TEXT, targetTempText(seasonTemp(ctx.prefs), ctx.lang))
+    for (const w of off) put(w, prop.VISIBLE, !ctx.prefs.guardOnLock)
+    for (const w of on) put(w, prop.VISIBLE, ctx.prefs.guardOnLock)
   }
   paint()
 

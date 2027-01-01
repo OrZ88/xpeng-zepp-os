@@ -1,6 +1,6 @@
 // Screen 1 · Main (like the mock-up, with X-Guard)
 import { prop } from '@zos/ui'
-import { createText, createIcon, createZone, createRoundButton, paintRoundButton, createClock, createPrepare } from './common.js'
+import { put, createText, createIcon, createZone, createRoundButton, paintRoundButton, createClock, createPrepare, createArc, arcEndAngle } from './common.js'
 import { confirm, notice } from './layers.js'
 import { COLORS, carImage, kmText, batteryColor, dataTime, openText } from '../../lib/format.js'
 
@@ -8,15 +8,18 @@ export function create(ctx, i) {
   const t = ctx.t
   const clock = createClock(ctx, i)
 
-  const pct = createText(ctx, i, { x: 72, y: 62, w: 150, h: 52, size: 42, color: COLORS.GREEN, text: '--%' })
-  createText(ctx, i, { x: 72, y: 112, w: 150, h: 28, size: 20, color: COLORS.GRAY, text: t('battery') })
-  const range = createText(ctx, i, { x: 240, y: 62, w: 180, h: 52, size: 42, text: t('no_value_km') })
-  createText(ctx, i, { x: 240, y: 112, w: 180, h: 28, size: 20, color: COLORS.GRAY, text: t('range') })
+  // Battery ring around the edge (only its angle and color change)
+  createArc(ctx, i, { x: 8, y: 8, w: 464, width: 8, color: 0x222222, level: 100 })
+  const ring = createArc(ctx, i, { x: 8, y: 8, w: 464, width: 8, color: COLORS.GREEN, level: 0 })
+
+  const pct = createText(ctx, i, { x: 84, y: 66, w: 150, h: 48, size: 38, color: COLORS.GREEN, text: '--%' })
+  createText(ctx, i, { x: 84, y: 112, w: 150, h: 26, size: 19, color: COLORS.GRAY, text: t('battery') })
+  const range = createText(ctx, i, { x: 232, y: 66, w: 170, h: 48, size: 38, text: t('no_value_km') })
+  createText(ctx, i, { x: 232, y: 112, w: 170, h: 26, size: 19, color: COLORS.GRAY, text: t('range') })
 
   // The car picture: invisible button below, image on top (tap = refresh)
   createZone(ctx, i, { x: 112, y: 146, w: 256, h: 118, onTap: () => ctx.refreshAndRead() })
   const car = createIcon(ctx, i, { x: 112, y: 146, w: 256, h: 118, src: carImage() })
-  let shown = carImage()
 
   // The "Data at ..." line also refreshes when tapped
   createZone(ctx, i, { x: 180, y: 268, w: 120, h: 58, onTap: () => ctx.refreshAndRead() })
@@ -69,31 +72,29 @@ export function create(ctx, i) {
 
   function paint(d) {
     d = d || {}
-    if (carImage(d.modelo) !== shown) {
-      shown = carImage(d.modelo)
-      car.setProperty(prop.SRC, shown)
-    }
+    // With no model read, the picture already there stays
+    if (d.modelo) put(car, prop.SRC, carImage(d.modelo))
     const b = d.bateria
-    pct.setProperty(prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
-    pct.setProperty(prop.COLOR, batteryColor(b))
-    range.setProperty(
-      prop.TEXT,
+    put(pct, prop.TEXT, b === null || b === undefined ? '--%' : `${Math.round(b)}%`)
+    put(pct, prop.COLOR, batteryColor(b))
+    put(ring, prop.MORE, { end_angle: arcEndAngle(b), color: batteryColor(b) })
+    put(range, prop.TEXT,
       d.autonomia === null || d.autonomia === undefined ? t('no_value_km') : t('km', { n: Math.round(d.autonomia) })
     )
-    odometer.setProperty(prop.TEXT, kmText(d.odometro, ctx.lang))
+    put(odometer, prop.TEXT, kmText(d.odometro, ctx.lang))
 
     // One line: no phone, then whatever is open (red), then the data time
     const open = openText(d, ctx.lang)
     if (ctx.state.noPhone) {
-      data.setProperty(prop.TEXT, t('err_phone'))
-      data.setProperty(prop.COLOR, COLORS.ORANGE)
+      put(data, prop.TEXT, t('err_phone'))
+      put(data, prop.COLOR, COLORS.ORANGE)
     } else if (open) {
-      data.setProperty(prop.TEXT, open)
-      data.setProperty(prop.COLOR, COLORS.ALERT)
+      put(data, prop.TEXT, open)
+      put(data, prop.COLOR, COLORS.ALERT)
     } else {
       const h = dataTime(d.ultimo_dato, undefined, ctx.lang)
-      data.setProperty(prop.TEXT, h.text)
-      data.setProperty(prop.COLOR, h.stale ? COLORS.ORANGE : COLORS.GRAY)
+      put(data, prop.TEXT, h.text)
+      put(data, prop.COLOR, h.stale ? COLORS.ORANGE : COLORS.GRAY)
     }
 
     // Lock button (never recreated: only setProperty)

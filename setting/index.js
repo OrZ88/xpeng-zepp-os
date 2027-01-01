@@ -3,13 +3,15 @@
 // lib/i18n.js.
 import { validateSettings, readSettings } from '../lib/ha.js'
 import { PHONE_LANGUAGE } from '../lib/defaults.js'
-import { MODELS } from '../lib/format.js'
+import { MODEL_CHOICES } from '../lib/format.js'
+import { readButtons, buttonErrors, BUTTON_ICONS, MAX_BUTTONS } from '../lib/buttons.js'
 import { t } from '../lib/i18n.js'
 
 const BLUE = '#1f6fd6'
 const RED = '#c8452c'
 const GREEN = '#1b8a4b'
 const GREY = '#5d6673'
+const ICON_SIGNS = { star: '★', play: '▶', home: '⌂', bolt: 'ϟ', bell: '♪', car: '🚗' }
 const LANGUAGES = [['en', 'English'], ['es', 'Español']]
 // Anything that is neither a success nor a wait is an error, shown in red
 const GOOD = ['msg_connected', 'msg_connection_ok', 'msg_disconnected']
@@ -75,6 +77,46 @@ AppSettingsPage({
         onClick
       }, [name])
 
+    // ---- My buttons: a folded list; tapping one opens its fields ----
+    const buttons = readButtons(s.getItem('botones'))
+    const editing = s.getItem('boton_abierto')
+    const save = (list) => s.setItem('botones', JSON.stringify(list))
+    const change = (n, fields) => save(buttons.map((b, k) => (k === n ? Object.assign({}, b, fields) : b)))
+    const chips = (children) => View({ style: { display: 'flex', flexWrap: 'wrap', marginTop: '6px', marginLeft: '-8px' } }, children)
+    const buttonFields = (b, n) => {
+      const wrong = buttonErrors(b, buttons)
+      const text = (key, label, hint) =>
+        field(tr(label), b[key], (v) => change(n, { [key]: String(v).trim() }), { error: wrong[key], hint: hint && tr(hint) })
+      return [
+        text('name', 'label_button_name'),
+        text('call', 'label_button_call', 'hint_button_call'),
+        text('options', 'label_button_options', 'hint_button_options'),
+        chips(BUTTON_ICONS.map((icon) => chip(ICON_SIGNS[icon], icon === b.icon, () => change(n, { icon })))),
+        b.options ? null : line(tr('label_button_ask'), { fontWeight: 'bold', color: '#222', marginTop: '14px' }),
+        b.options ? null : chips([chip(tr('yes'), b.ask, () => change(n, { ask: true })), chip(tr('no'), !b.ask, () => change(n, { ask: false }))]),
+        button(tr('btn_delete'), () => {
+          s.setItem('boton_abierto', '')
+          save(buttons.filter((_, k) => k !== n))
+        }, outline(RED))
+      ]
+    }
+    const buttonsCard = card([
+      heading(tr('buttons_title')),
+      line(tr('hint_buttons'), { color: GREY, fontSize: '13px', marginTop: '8px' }),
+      ...buttons.reduce((all, b, n) => {
+        const isOpen = editing === String(n)
+        const bad = Object.keys(buttonErrors(b, buttons)).length > 0
+        all.push(button(`${ICON_SIGNS[b.icon]}  ${b.name || tr('button_new')}`, () => s.setItem('boton_abierto', isOpen ? '' : String(n)), outline(bad ? RED : BLUE)))
+        return isOpen ? all.concat(buttonFields(b, n)) : all
+      }, []),
+      buttons.length < MAX_BUTTONS
+        ? button(tr('btn_add'), () => {
+            s.setItem('boton_abierto', String(buttons.length))
+            save(buttons.concat({ name: '', call: 'script.', options: '', icon: BUTTON_ICONS[buttons.length], ask: true }))
+          })
+        : null
+    ])
+
     return View({ style: { padding: '14px', background: '#eceff3', minHeight: '100vh' } }, [
       View({ style: { display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' } },
         LANGUAGES.map(([code, name]) =>
@@ -101,9 +143,11 @@ AppSettingsPage({
       card([
         heading(tr('model_title')),
         View({ style: { display: 'flex', marginTop: '12px', marginLeft: '-8px' } },
-          MODELS.map((m) => chip(`XPENG ${m.toUpperCase()}`, m === a.modelo, () => s.setItem('modelo', m)))),
+          MODEL_CHOICES.map((m) => chip(m === 'auto' ? tr('model_auto') : `XPENG ${m.toUpperCase()}`, m === a.modelo, () => s.setItem('modelo', m)))),
         line(tr('hint_model'), { color: GREY, fontSize: '13px', marginTop: '8px' })
       ]),
+
+      buttonsCard,
 
       card([
         heading(tr('advanced')),

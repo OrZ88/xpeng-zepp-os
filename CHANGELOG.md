@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 — 2027-01-01
+
+- Lighter: only the first screen is built when the app opens (the others follow
+  in the background), and only what changed is redrawn.
+- **My buttons**: up to four of your own, each calling a script, scene or
+  automation of your Home Assistant (`docs/my-buttons.md`).
+- The car model is read from the xpeng integration; it can still be chosen.
+- Battery ring around the main screen, new page marker and new app icon.
+
 ## 1.3.0 — 2027-01-01
 
 - Real photos of the G6, G9 and P7; the model is chosen on the phone.

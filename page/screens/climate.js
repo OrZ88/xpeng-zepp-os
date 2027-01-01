@@ -1,7 +1,7 @@
 // Screen 3 · Climate: interior, target with −/+, heat/cool and the season extras
 // On/off: lower central zone (x180 y318 w120 h80), NOT the interior temperature
 import { prop } from '@zos/ui'
-import { createText, createZone, createRoundButton, paintRoundButton, showButton, createClock, createPrepare, isSummer } from './common.js'
+import { put, createText, createZone, createRoundButton, paintRoundButton, showButton, createClock, createPrepare, bySeason } from './common.js'
 import { notice } from './layers.js'
 import { COLORS, clampTemp, insideTempText, targetTempText, ventLevelText, nextVent } from '../../lib/format.js'
 
@@ -31,26 +31,33 @@ export function create(ctx, i) {
     }
     return refs
   }
-  const front = toggle(68, 'desempanar_del', 'car-defrost-front', 'front', COLORS.ORANGE)
-  const rear = toggle(308, 'desempanar_tra', 'car-defrost-rear', 'rear', COLORS.ORANGE)
-  const maxCold = toggle(68, 'max_frio', 'snowflake', 'max_cold', COLORS.BLUE)
-  const vent = createRoundButton(ctx, i, Object.assign({}, SIDE, {
-    x: 308, icon: 'fan_b_44.png', text: t('vent'),
-    onTap: () => {
-      const level = (ctx.data.clima || {}).ventila_conductor
-      if (none(level)) return notice(ctx, t('no_data_yet'))
-      ctx.send('ventilar', { plaza: 'conductor', nivel: nextVent(level) }, vent)
+  const winter = () => [
+    toggle(68, 'desempanar_del', 'car-defrost-front', 'front', COLORS.ORANGE),
+    toggle(308, 'desempanar_tra', 'car-defrost-rear', 'rear', COLORS.ORANGE)
+  ]
+  const ventButton = () => {
+    const vent = createRoundButton(ctx, i, Object.assign({}, SIDE, {
+      x: 308, icon: 'fan_b_44.png', text: t('vent'),
+      onTap: () => {
+        const level = (ctx.data.clima || {}).ventila_conductor
+        if (none(level)) return notice(ctx, t('no_data_yet'))
+        ctx.send('ventilar', { plaza: 'conductor', nivel: nextVent(level) }, vent)
+      }
+    }))
+    vent.paint = (d) => {
+      const level = d.ventila_conductor
+      const on = !none(level) && level !== 'Off'
+      paintRoundButton(vent, {
+        icon: on ? 'fan_a_44.png' : 'fan_b_44.png',
+        text: none(level) ? '--' : on ? ventLevelText(level, ctx.lang) : t('vent'),
+        textColor: on ? COLORS.BLUE : COLORS.TEXT
+      })
     }
-  }))
-  vent.paint = (d) => {
-    const level = d.ventila_conductor
-    const on = !none(level) && level !== 'Off'
-    paintRoundButton(vent, {
-      icon: on ? 'fan_a_44.png' : 'fan_b_44.png',
-      text: none(level) ? '--' : on ? ventLevelText(level, ctx.lang) : t('vent'),
-      textColor: on ? COLORS.BLUE : COLORS.TEXT
-    })
+    return vent
   }
+  const summer = () => [toggle(68, 'max_frio', 'snowflake', 'max_cold', COLORS.BLUE), ventButton()]
+  const sides = bySeason(ctx, { winter, summer })
+  sides.now()
 
   const prepare = createPrepare(ctx, i, { x: 182, y: 164, d: 116, iconDy: 20, textDy: 74, textSize: 18 }, 'clima')
 
@@ -83,7 +90,7 @@ export function create(ctx, i) {
     const c = (ctx.data.clima || {}).clima
     const base = localTemp === null ? (c && c.objetivo) || 20 : localTemp
     localTemp = clampTemp(base + delta)
-    target.setProperty(prop.TEXT, targetTempText(localTemp, ctx.lang))
+    put(target, prop.TEXT, targetTempText(localTemp, ctx.lang))
     if (pending) clearTimeout(pending)
     // A single send, 1 s after the last tap
     ctx.cancelTemp = () => { clearTimeout(pending); pending = null; localTemp = null }
@@ -96,24 +103,25 @@ export function create(ctx, i) {
   function paint(d) {
     d = d || {}
     const c = d.clima
-    interior.setProperty(prop.TEXT, c && c.actual !== null && c.actual !== undefined ? insideTempText(c.actual, ctx.lang) : t('no_value_temp'))
-    climateState.setProperty(prop.TEXT, c && c.estado && c.estado !== 'off' ? t('climate_on') : c && c.estado ? t('climate_off') : t('no_data'))
+    put(interior, prop.TEXT, c && c.actual !== null && c.actual !== undefined ? insideTempText(c.actual, ctx.lang) : t('no_value_temp'))
+    put(climateState, prop.TEXT, c && c.estado && c.estado !== 'off' ? t('climate_on') : c && c.estado ? t('climate_off') : t('no_data'))
 
     // The HA target wins while no local change is pending
     if (pending === null) {
       if (c && c.objetivo !== null && c.objetivo !== undefined) {
         localTemp = null
-        target.setProperty(prop.TEXT, targetTempText(c.objetivo, ctx.lang))
+        put(target, prop.TEXT, targetTempText(c.objetivo, ctx.lang))
       } else if (!c) {
         localTemp = null
-        target.setProperty(prop.TEXT, t('no_value_deg'))
+        put(target, prop.TEXT, t('no_value_deg'))
       }
     }
 
-    const summer = isSummer(ctx)
-    for (const b of [front, rear]) showButton(b, !summer)
-    for (const b of [maxCold, vent]) showButton(b, summer)
-    for (const b of summer ? [maxCold, vent] : [front, rear]) b.paint(d)
+    const now = sides.now()
+    for (const season of Object.keys(sides.made)) {
+      for (const b of sides.made[season]) showButton(b, sides.made[season] === now)
+    }
+    for (const b of now) b.paint(d)
     prepare.paint(d.calentando)
   }
 

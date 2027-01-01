@@ -12,12 +12,7 @@
       <rect x="264" y="176" width="128" height="128" rx="64" fill="#1c1c1e"/>
       <image x="304" y="204" width="48" height="48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAA51JREFUaIHtmF2IVVUYht+lN2IJDpZgIYh6IRGkpQOhBoMz/lAGkV7oRXbhtZCVoOBfiFcapOAPeOE/Uv4wFpISFBElZSWKTYKCqEjqqIODKII8XszauDxnrb3X2rOPI3FeOLDW+tb3fu+7z1l7f/tITTTRhBfAh8BZnuAGsHCgdUUB+Ag/Lg20tigANwMGblXEP8MZt1fB6ZIvCIgHWFUB/37L9Smw3I73VKO+r8CugPjfKuI/4uE+VAV3VuBcwMCCCmscaYh4S34tYGBkAserwOfA1kB8ssM7MbBntf28nmrgUcDA4AQOV+Cwgvhbnvgg4J6NL86rNShyTZJaYg0YY05J6rHTqZ4t7lV/wxNvkzTUjr+PrSv1ub8V+AZmRuZvrjlHV4G5NtYC7PFw7waG2z0f2Bw3/+ssHiPgrKcAQGdk/lG7/z5w0ck/Clx35qftJ8N14FigdneUeCvguwAJwLSI/LeBNmf+ifN7zrDGia/x1PkDmAS8CSwDVqQY2JRjoCua6GnONoej7q4DTHTiW1K4fQf2fM7+CcDKlAIWvdnAGHO6Nliz9ncKsc9AXYEafAGMTynSSPgMxFyB7Yl1pmSDwHPBXXsxkbsewC855yDDvEDuQmAtMB0YA3TW5P0HLHL2f2zXXGwEXrDxVuDdVAPrIgxcCOSG7mK9wF1nftLebVxcccbXgJ5sPdVAe4QB3L7eyT3v2XcYeAUYCez0xLuADpv/mee2+0P0g8ySDIk0EGrW2oE7ds+Xnnirw7HNE3/Niec2c96+xxjzQNKPEV7rGjGLc5KyK3bQw/+7M/3LE/9H0r922pEnINS4SdKJvESLsYH1lyQdk3TRGPNrAQeB9U5JpyQ9jNDhYe17lBehJ4LKxz3b4fimlMDIQt0FBs6U4JxlGz0XewFTRmPeT0iSiq7OnyVqLpY0RFKXpK/s2hxJY0pw5aPmq/bhnZK864AWO14KTKhcvFOsNyC+6HA+HwD2BQy0DrS2KADzPeLXD7SuDIUn33aKd52l48aY2YG9oyWNiypszE8pQvsF4IC98j8Dde0uMNPGUtBtO9WXn4WBDmCDZ72l4B06BleAEQ034RE/uebvj/5gx7MWv6Qi4RnS+v1+CB8KfFuxeIBQQ1eIolaiFu9Leq9ssUYg1cAJSXcaoONq2cQkA8aY25IWRWxNxfEGcIZh7/uhHikVl5Pedys0MQrYANwuKfymfdlv/IOsiSb+x3gMtmf2FHYDvpAAAAAASUVORK5CYII="/>
       <text x="328" y="273" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Off</text>
-      <circle cx="198" cy="464" r="4" fill="#555555"/>
-      <circle cx="215" cy="464" r="4" fill="#555555"/>
-      <circle cx="232" cy="464" r="4" fill="#555555"/>
-      <circle cx="249" cy="464" r="4" fill="#ffffff"/>
-      <circle cx="266" cy="464" r="4" fill="#555555"/>
-      <circle cx="283" cy="464" r="4" fill="#555555"/>
+      <image x="185" y="458" width="110" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAAAMCAYAAACDZ4iqAAAAAXNSR0IArs4c6QAAAQ5JREFUWIXtl0FqAkEQRV91XyEXMSguDHiNAUlCrhG3gucQwXE9RwguhGThQXIFu7IwQiAzmZqYOLXot+yqR3fxF0VDJpO5HtKluSgeBiEwAUhJ99vt+s27q6oDYALcGNrfgb2IuJ/LHNxs9rgAmX89S0mXZbl69uqq6gKYt/XVsBQRt3NhDa4o7ocxxte6mqpON5vVizdXVYdArWtkKiLu5joT2hoAYox3TTURufXoAo2uEa9zgTW4jD9MwaV0bFyaP9X6dAHzov+N3+NcYA2uLNc70Op7RatTzZ8rIjugxjVRffr/8rZL3DMdvwNP4xCOI05L9GC9pE9XVcfAqMN34NAW2l+97RI3k8lckw/8tRQkktWiIwAAAABJRU5ErkJggg=="/>
       </g>
     </g>
 </svg>
