@@ -67,6 +67,10 @@
     .node { flex: 1 }
     .fl { flex: 0 0 120px }
   }
+  .own { display: grid; gap: 18px 36px; align-items: center; margin-top: 18px }
+  .own .duo { max-width: 460px; margin: 0 auto }
+  .own li { margin: 8px 0 }
+  @media (min-width: 760px) { .own { grid-template-columns: 1fr 1fr } }
   ol.steps { margin: 18px 0 0; padding: 0 0 0 22px; display: grid; gap: 18px }
   ol.steps li::marker { color: var(--soft) }
   ol.steps strong { display: block; margin-bottom: 4px }
@@ -98,6 +102,7 @@
       <p class="badges" data-i18n="badges">Unofficial · Free · Open source (MIT)</p>
       <nav class="top" aria-label="Sections" data-i18n-aria="navLabel">
         <a href="#what" data-i18n="navWhat">What it does</a>
+        <a href="#buttons" data-i18n="navBtn">Your buttons</a>
         <a href="#screens" data-i18n="navScreens">Screens</a>
         <a href="#how" data-i18n="navHow">How it works</a>
         <a href="#need" data-i18n="navNeed">What you need</a>
@@ -153,6 +158,25 @@
           <img src="images/en/card.png" width="420" height="292" loading="lazy" alt="Quick card with the last known car data" data-i18n-alt="what6alt">
           <h3 data-i18n="what6t">The quick card</h3>
           <p data-i18n="what6p">The last known battery, range and lock state on your watch, without opening the app. Its buttons take you to the right screen; it never sends orders.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="buttons">
+      <h2 data-i18n="btnH">Your own buttons</h2>
+      <div class="own">
+        <div class="duo">
+          <img src="images/en/my-buttons.png" width="520" height="520" loading="lazy" alt="My buttons screen with four buttons: Gate, Charge, Night and Bell" data-i18n-alt="btnAlt1">
+          <img src="images/en/how-much.png" width="520" height="520" loading="lazy" alt="How much to charge? with several answers to choose from" data-i18n-alt="btnAlt2">
+        </div>
+        <div>
+          <p data-i18n="btn1">Up to four buttons on the watch for anything in your Home Assistant, not only the car: open the garage, turn off the lights, a night mode.</p>
+          <ul>
+            <li data-i18n="btn2">Each one calls a script, a scene, an automation or a button of yours.</li>
+            <li data-i18n="btn3">A script can ask first: the watch shows up to four answers and passes your choice on.</li>
+            <li data-i18n="btn4">You create them on your phone: name, icon and what it calls. They can ask for a second tap before sending.</li>
+          </ul>
+          <p><a href="https://github.com/OrZ88/xpeng-zepp-os/blob/main/docs/my-buttons.md" data-i18n="btnMore">How to create them, with an example</a></p>
         </div>
       </div>
     </section>
@@ -296,6 +320,10 @@
 // No libraries, no analytics, no requests other than the images next to this file.
 const UI = {
   en: {
+    navBtn: 'Your buttons', btnH: 'Your own buttons', btnAlt1: 'My buttons screen with four buttons: Gate, Charge, Night and Bell', btnAlt2: 'How much to charge? with several answers to choose from',
+    btn1: 'Up to four buttons on the watch for anything in your Home Assistant, not only the car: open the garage, turn off the lights, a night mode.',
+    btn2: 'Each one calls a script, a scene, an automation or a button of yours.', btn3: 'A script can ask first: the watch shows up to four answers and passes your choice on.',
+    btn4: 'You create them on your phone: name, icon and what it calls. They can ask for a second tap before sending.', btnMore: 'How to create them, with an example',
     docTitle: 'My XPENG for Amazfit — your XPENG on your watch',
     title: 'My XPENG for Amazfit', tag: 'See your XPENG car and control it from your Amazfit watch, through your own Home Assistant.',
     badges: 'Unofficial · Free · Open source (MIT)',
@@ -354,6 +382,10 @@ const UI = {
     legal: 'Unofficial project, not connected to XPENG, Amazfit or Zepp; their names belong to them. Car photo: Alexander Migl, CC BY-SA 4.0, retouched. Images drawn from the real app with made-up data.'
   },
   es: {
+    navBtn: 'Tus botones', btnH: 'Tus propios botones', btnAlt1: 'Pantalla Mis botones con cuatro botones: Portón, Cargar, Noche y Aviso', btnAlt2: '¿Cuánto quieres cargar? con varias respuestas para elegir',
+    btn1: 'Hasta cuatro botones en el reloj para cualquier cosa de tu Home Assistant, no solo el coche: abrir el garaje, apagar las luces, un modo noche.',
+    btn2: 'Cada uno llama a un script, una escena, una automatización o un botón tuyo.', btn3: 'Un script puede preguntar antes: el reloj muestra hasta cuatro respuestas y le pasa la que elijas.',
+    btn4: 'Los creas en el móvil: nombre, icono y a qué llaman. Pueden pedir un segundo toque antes de enviar.', btnMore: 'Cómo crearlos, con un ejemplo (en inglés)',
     docTitle: 'Mi XPENG para Amazfit — tu XPENG en tu reloj',
     title: 'Mi XPENG para Amazfit', tag: 'Mira tu coche XPENG y contrólalo desde tu reloj Amazfit, a través de tu propio Home Assistant.',
     badges: 'No oficial · Gratis · Código abierto (MIT)',
@@ -481,7 +513,7 @@ function show(change) {
   $('text').textContent = textOf(s)
   $('hero').src = `images/${state.lang}/main-${state.season}.png`
   $('hero').alt = ui[state.season === 'winter' ? 'what1altW' : 'what1altS']
-  document.querySelectorAll('#what img').forEach((img) => { img.src = img.getAttribute('src').replace(/images\/(en|es)\//, `images/${state.lang}/`) })
+  document.querySelectorAll('#what img, #buttons img').forEach((img) => { img.src = img.getAttribute('src').replace(/images\/(en|es)\//, `images/${state.lang}/`) })
   $('what-main').src = `images/${state.lang}/main-${state.season}.png`
   $('what-main').alt = ui[state.season === 'winter' ? 'what1altW' : 'what1altS']
   ;[...$('all').children].forEach((li, i) => {

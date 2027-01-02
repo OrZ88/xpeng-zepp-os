@@ -2,7 +2,7 @@
 // the language is chosen here (stored as 'idioma'); every string comes from
 // lib/i18n.js.
 import { validateSettings, readSettings } from '../lib/ha.js'
-import { PHONE_LANGUAGE } from '../lib/defaults.js'
+import { DEFAULT_SETTINGS, PHONE_LANGUAGE } from '../lib/defaults.js'
 import { MODEL_CHOICES, targetTempText } from '../lib/format.js'
 import { readButtons, buttonErrors, BUTTON_ICONS, MAX_BUTTONS } from '../lib/buttons.js'
 import { phonePrefs, savePhonePrefs, seasonTemp, withTemp } from '../lib/prefs.js'
@@ -104,7 +104,8 @@ AppSettingsPage({
     ])
 
     // ---- My buttons: a folded list; tapping one opens its fields ----
-    const buttons = readButtons(s.getItem('botones'))
+    const kept = s.getItem('botones')
+    const buttons = readButtons(kept === null || kept === undefined ? DEFAULT_SETTINGS.botones : kept)
     const editing = s.getItem('boton_abierto')
     const save = (list) => s.setItem('botones', JSON.stringify(list))
     const change = (n, fields) => save(buttons.map((b, k) => (k === n ? Object.assign({}, b, fields) : b)))
