@@ -3,98 +3,412 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My XPENG for Amazfit: every screen</title>
-<meta name="description" content="Interactive gallery of an unofficial Zepp OS app that controls an XPENG car through your own Home Assistant.">
-<meta property="og:image" content="images/hero.png">
+<title>My XPENG for Amazfit — your XPENG on your watch</title>
+<meta name="description" content="Unofficial, free, open-source app for round Amazfit watches (Zepp OS). See your XPENG car on the watch and control it through your own Home Assistant.">
+<meta property="og:title" content="My XPENG for Amazfit — your XPENG on your watch">
+<meta property="og:description" content="Unofficial, free, open-source app for round Amazfit watches (Zepp OS). See your XPENG car on the watch and control it through your own Home Assistant.">
+<meta property="og:image" content="https://orz88.github.io/xpeng-zepp-os/images/hero.png">
 <link rel="icon" href="images/icon.png">
 <style>
   :root { color-scheme: dark; --bg: #14161a; --panel: #1f2228; --text: #f3f4f6; --soft: #c3c8d0; --line: #3a3f48; --go: #4ade80 }
   * { box-sizing: border-box }
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, Roboto, sans-serif }
   .page { max-width: 1080px; margin: auto; padding: 20px 18px 56px }
-  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between }
-  h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 }
-  header p, footer p { margin: 2px 0 0; color: var(--soft); font-size: .95rem }
-  .switches { display: flex; flex-wrap: wrap; gap: 10px }
-  .switch { display: flex; background: var(--panel); border-radius: 999px; padding: 4px }
+  img { max-width: 100%; height: auto }
+  code { background: var(--panel); border-radius: 6px; padding: 1px 6px; font-size: .9em; overflow-wrap: anywhere }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 8px; text-wrap: balance }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 6px }
+  h3 { font-size: 1.05rem; line-height: 1.3; margin: 0 }
+  .tag { margin: 6px 0 0; color: var(--soft); max-width: 44ch }
+  .badges { margin: 8px 0 0; color: var(--soft); font-size: .9rem; letter-spacing: .02em }
+  .sub { margin: 0 0 18px; color: var(--soft) }
+  nav.top { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 6px }
+  nav.top a { color: var(--soft); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px }
+  nav.top a:hover { color: var(--text) }
+  .switch { display: flex; background: var(--panel); border-radius: 999px; padding: 4px; width: fit-content }
   button, .link { font: inherit; color: inherit; cursor: pointer }
-  .switch button { border: 0; background: none; min-height: 40px; padding: 0 16px; border-radius: 999px; color: var(--soft) }
+  .switch button { border: 0; background: none; min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--soft) }
   .switch button[aria-pressed=true] { background: var(--text); color: #111; font-weight: 600 }
   :focus-visible { outline: 3px solid var(--go); outline-offset: 3px }
-  main { display: grid; gap: 22px 48px; margin-top: 26px; align-items: center }
+  header.site { display: grid; gap: 20px; align-items: center; margin-top: 8px }
+  .hero img { display: block; width: min(100%, 340px); margin: 0 auto }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px }
+  .link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none }
+  .link.main { background: var(--go); border-color: var(--go); color: #08210f; font-weight: 600 }
+  section { margin-top: 56px }
+  .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 18px }
+  .card { background: var(--panel); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px }
+  .card img { display: block; width: 100%; max-width: 230px; margin: 0 auto }
+  .card p { margin: 0; color: var(--soft) }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+  .gal { display: grid; gap: 22px 48px; margin-top: 18px; align-items: center }
   .watch { position: relative; width: min(100%, 400px); margin: auto; touch-action: pan-y; user-select: none }
   .watch > div { aspect-ratio: 1; display: grid; place-items: center }
   .watch img { width: 100%; display: block; -webkit-user-drag: none }
   .turn { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 12px }
   .turn button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 1.35rem; line-height: 1 }
   #count { min-width: 64px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums }
-  #name { font-size: 1.7rem; line-height: 1.2; margin: 0 0 8px; text-wrap: balance }
+  #name { font-size: 1.5rem; line-height: 1.25; margin: 0 0 8px; text-wrap: balance }
   #text { margin: 0; color: var(--soft); font-size: 1.1rem; max-width: 42ch; min-height: 6em }
-  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px }
-  .link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none }
-  .link.main { background: var(--go); border-color: var(--go); color: #08210f; font-weight: 600 }
-  #all { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px }
+  #all { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px }
   #all button { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; border: 2px solid transparent; border-radius: 14px; background: var(--panel); padding: 10px 8px; font-size: .88rem; line-height: 1.25 }
   #all button[aria-current=true] { border-color: var(--go) }
   #all img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block }
   #all span { width: 100%; text-align: center }
-  footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 18px }
-  @media (min-width: 820px) { main { grid-template-columns: 1fr 1fr } }
+  .flow { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 18px }
+  .node { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px }
+  .node b { display: block }
+  .node span { display: block; color: var(--soft); font-size: .92rem }
+  .fl { justify-content: center; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--soft); font-size: .85rem; text-align: center }
+  .fl .g { font-size: 1.25rem; line-height: 1 }
+  @media (max-width: 759px) { .fl .g { transform: rotate(90deg) } }
+  @media (min-width: 760px) {
+    .flow { flex-direction: row; align-items: stretch; gap: 8px }
+    .node { flex: 1 }
+    .fl { flex: 0 0 120px }
+  }
+  ol.steps { margin: 18px 0 0; padding: 0 0 0 22px; display: grid; gap: 18px }
+  ol.steps li::marker { color: var(--soft) }
+  ol.steps strong { display: block; margin-bottom: 4px }
+  ol.steps p { margin: 0; color: var(--soft) }
+  ol.steps ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--soft) }
+  .qrs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 220px)); justify-content: start; gap: 16px; margin-top: 14px }
+  .qrs figure { margin: 0; text-align: center }
+  .qrs img { width: 100%; max-width: 180px; display: block; margin: 0 auto; background: #fff; border-radius: 10px; padding: 8px }
+  .qrs strong { display: block }
+  .qrs span { display: block; color: var(--soft); font-size: .9rem }
+  .note { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px }
+  .note strong { display: block; margin-bottom: 4px }
+  .note p { margin: 0; color: var(--soft) }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; margin-top: 10px }
+  summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600 }
+  details p { color: var(--soft); margin: 4px 0 12px }
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 18px }
+  footer p { margin: 0; color: var(--soft); font-size: .95rem }
+  @media (min-width: 820px) { header.site { grid-template-columns: 1fr auto } .gal { grid-template-columns: 1fr 1fr } }
   @media (prefers-reduced-motion: no-preference) { .watch img { animation: in .18s ease-out } @keyframes in { from { opacity: .25 } } }
 </style>
 </head>
 <body>
 <div class="page">
-  <header>
+  <header class="site">
     <div>
-      <h1 id="title"></h1>
-      <p id="lead"></p>
+      <h1 id="title" data-i18n="title">My XPENG for Amazfit</h1>
+      <p class="tag" data-i18n="tag">See your XPENG car and control it from your Amazfit watch, through your own Home Assistant.</p>
+      <p class="badges" data-i18n="badges">Unofficial · Free · Open source (MIT)</p>
+      <nav class="top" aria-label="Sections" data-i18n-aria="navLabel">
+        <a href="#what" data-i18n="navWhat">What it does</a>
+        <a href="#screens" data-i18n="navScreens">Screens</a>
+        <a href="#how" data-i18n="navHow">How it works</a>
+        <a href="#need" data-i18n="navNeed">What you need</a>
+        <a href="#install" data-i18n="navInstall">Install</a>
+        <a href="#faq" data-i18n="navFaq">Questions</a>
+      </nav>
+      <div class="links">
+        <a class="link main" href="#install" data-i18n="install">Install</a>
+        <a class="link" href="https://github.com/OrZ88/xpeng-zepp-os" data-i18n="code">Code</a>
+      </div>
+      <div class="switch" role="group" aria-label="Language" data-i18n-aria="langLabel" style="margin-top: 16px">
+        <button data-lang="en" lang="en">English</button><button data-lang="es" lang="es">Español</button>
+      </div>
     </div>
-    <div class="switches">
-      <div class="switch" role="group" id="seasons"><button data-season="winter"></button><button data-season="summer"></button></div>
-      <div class="switch" role="group" aria-label="Language"><button data-lang="en" lang="en">English</button><button data-lang="es" lang="es">Español</button></div>
+    <div class="hero">
+      <img id="hero" src="images/en/main-winter.png" width="520" height="520" alt="Main screen, charging and heating" data-i18n-alt="what1altW">
     </div>
   </header>
 
   <main>
-    <div>
-      <div class="watch" id="watch"><div><img id="screen" alt=""></div></div>
-      <div class="turn">
-        <button id="prev">←</button>
-        <span id="count"></span>
-        <button id="next">→</button>
+    <section id="what">
+      <h2 data-i18n="whatH">What it does</h2>
+      <div class="cards">
+        <div class="card">
+          <img src="images/en/main-winter.png" width="520" height="520" loading="lazy" alt="Main screen, charging and heating" id="what-main" data-i18n-alt="what1altW">
+          <h3 data-i18n="what1t">The car at a glance</h3>
+          <p data-i18n="what1p">Battery, range, lock, X-Guard, what is open and the cabin temperature, all on one picture of your car. The line below says the same in words.</p>
+        </div>
+        <div class="card">
+          <img src="images/en/climate-heating.png" width="520" height="520" loading="lazy" alt="Climate screen, heating with a ring that fills up" data-i18n-alt="what2alt">
+          <h3 data-i18n="what2t">Heat or cool with a tap</h3>
+          <p data-i18n="what2p">One tap prepares the whole car. Heat and Cool repeat the seats as you last left them; Stop turns everything off.</p>
+        </div>
+        <div class="card">
+          <img src="images/en/hour.png" width="520" height="520" loading="lazy" alt="Ready at a time screen with an hour chosen" data-i18n-alt="what3alt">
+          <h3 data-i18n="what3t">Ready at a time</h3>
+          <p data-i18n="what3p">The car prepares itself once for the hour you choose, starting as early as the degrees to go need.</p>
+        </div>
+        <div class="card">
+          <img src="images/en/charging.png" width="520" height="520" loading="lazy" alt="Charging screen with the battery filling up" data-i18n-alt="what4alt">
+          <h3 data-i18n="what4t">Charging</h3>
+          <p data-i18n="what4p">The battery up to the limit, when it will end, with the power and the current. Start or stop charging and set the limit to 80, 90 or 100 %.</p>
+        </div>
+        <div class="card">
+          <div class="duo">
+            <img src="images/en/controls.png" width="520" height="520" loading="lazy" alt="Controls screen with windows, trunk and charge port" data-i18n-alt="what5altA">
+            <img src="images/en/warnings.png" width="520" height="520" loading="lazy" alt="Warnings screen with tire pressures" data-i18n-alt="what5altB">
+          </div>
+          <h3 data-i18n="what5t">Controls and warnings</h3>
+          <p data-i18n="what5p">Windows, trunk and charge port: opening asks for a second tap. Low tires, maintenance and car updates live under Warnings.</p>
+        </div>
+        <div class="card">
+          <img src="images/en/card.png" width="420" height="292" loading="lazy" alt="Quick card with the last known car data" data-i18n-alt="what6alt">
+          <h3 data-i18n="what6t">The quick card</h3>
+          <p data-i18n="what6p">The last known battery, range and lock state on your watch, without opening the app. Its buttons take you to the right screen; it never sends orders.</p>
+        </div>
       </div>
-    </div>
-    <div>
-      <div aria-live="polite">
-        <h2 id="name"></h2>
-        <p id="text"></p>
+    </section>
+
+    <section id="screens">
+      <h2 data-i18n="screensH">All the screens</h2>
+      <p class="sub" data-i18n="lead">Unofficial app. Swipe the watch to see every screen.</p>
+      <div class="switch" role="group" id="seasons" aria-label="Season" data-i18n-aria="season">
+        <button data-season="winter">Winter</button><button data-season="summer">Summer</button>
       </div>
-      <div class="links">
-        <a class="link main" id="install" href="https://github.com/OrZ88/xpeng-zepp-os#installation"></a>
-        <a class="link" id="code" href="https://github.com/OrZ88/xpeng-zepp-os"></a>
+      <div class="gal">
+        <div>
+          <div class="watch" id="watch"><div><img id="screen" alt=""></div></div>
+          <div class="turn">
+            <button id="prev" aria-label="Previous screen">←</button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next screen">→</button>
+          </div>
+        </div>
+        <div>
+          <div aria-live="polite">
+            <h3 id="name"></h3>
+            <p id="text"></p>
+          </div>
+        </div>
       </div>
-    </div>
+      <ul id="all"></ul>
+    </section>
+
+    <section id="how">
+      <h2 data-i18n="howH">How it works</h2>
+      <p class="sub" data-i18n="how1">The watch never talks to the car or to XPENG’s servers. It talks to your own Home Assistant, which talks to the car through the xpeng integration. Nothing is sent anywhere else, and nothing is shared with this project.</p>
+      <div class="flow">
+        <div class="node"><b data-i18n="nodeW">The watch</b><span data-i18n="nodeWs">6 screens and the quick card</span></div>
+        <div class="fl"><span class="g" aria-hidden="true">→</span><span data-i18n="arr1">Bluetooth, through the Zepp app</span></div>
+        <div class="node"><b data-i18n="nodeP">Your phone</b><span data-i18n="nodePs">the Zepp app runs the side service</span></div>
+        <div class="fl"><span class="g" aria-hidden="true">→</span><span data-i18n="arr2">HTTPS, with the watch user</span></div>
+        <div class="node"><b data-i18n="nodeH">Your Home Assistant</b><span data-i18n="nodeHs">with the xpeng integration</span></div>
+        <div class="fl"><span class="g" aria-hidden="true">→</span><span data-i18n="arr3">Through XPENG’s cloud</span></div>
+        <div class="node"><b data-i18n="nodeC">Your car</b></div>
+      </div>
+      <p class="sub" style="margin-top: 18px" data-i18n="how2">The Home Assistant address, the car ID, the user and the password are set once on the settings page of the Zepp app. The phone side service logs in with that user, reads the car entities and runs the actions you tap. There are no servers of this project in between.</p>
+    </section>
+
+    <section id="need">
+      <h2 data-i18n="needH">What you need</h2>
+      <ul class="sub" style="display: grid; gap: 8px; padding-left: 20px">
+        <li data-i18n="need1">An Amazfit watch with Zepp OS and a round 480 × 480 or 466 × 466 screen.</li>
+        <li data-i18n="need2">The Zepp app on your phone, with developer mode enabled.</li>
+        <li><span data-i18n="need3a">Home Assistant reachable from your phone over HTTPS (a valid certificate, for example through </span><a href="https://www.nabucasa.com">Nabu Casa</a><span data-i18n="need3b"> or your own reverse proxy), with the </span><a href="https://github.com/xpengtoolkit/xpengtoolkit"><span data-i18n="need3c">xpeng integration</span></a><span data-i18n="need3d"> installed and working.</span></li>
+        <li data-i18n="need4">A Home Assistant user for the watch that is not an administrator.</li>
+        <li data-i18n="need5">Only to build it yourself: a computer with Node.js 20 or newer.</li>
+      </ul>
+      <div class="note">
+        <strong data-i18n="needWarnT">Tested on one watch so far</strong>
+        <p data-i18n="needWarnP">It has been opened on one real watch, a T-Rex 3 Pro, showing the data of a real G6; not every order has been tried on a car. The screens are designed for round watches with a 480 × 480 or 466 × 466 display and Zepp OS API level 4.0; other combinations are untested and likely to look wrong. If you try it on a real device, the Tested device report issue template lets you share what worked.</p>
+      </div>
+      <div class="note">
+        <strong data-i18n="needSecT">A user just for the watch</strong>
+        <p data-i18n="needSecP">In Home Assistant, a standard (non-admin) user can still read and control all the entities of your instance, not only the car ones. Create a user only for the watch and protect your phone and its password accordingly.</p>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 data-i18n="installH">Install</h2>
+      <p class="sub" data-i18n="installLead">About 15 minutes, no programming knowledge. The order matters: Home Assistant first, then the watch.</p>
+      <ol class="steps">
+        <li>
+          <strong data-i18n="s1t">Home Assistant: find your car entities</strong>
+          <p><span data-i18n="s1p1">With the xpeng integration installed and your car in Home Assistant, open Settings → Developer Tools → States and search for </span><code>xpeng</code><span data-i18n="s1p2">. Names look like </span><code>sensor.xpeng_1234abcd_battery</code><span data-i18n="s1p3">, and the middle part (1234abcd) is your car ID. Write it down: you will paste it in the app settings.</span></p>
+        </li>
+        <li>
+          <strong data-i18n="s2t">Home Assistant: create a user for the watch</strong>
+          <p data-i18n="s2p">Settings → People → Users → Add user. A name (for example watch) and a password you can type on a phone. Leave the user not administrator and without multi-factor authentication: the app cannot enter a second code.</p>
+        </li>
+        <li>
+          <strong data-i18n="s3t">Zepp: developer mode</strong>
+          <p data-i18n="s3p">On your phone, open the Zepp app → Profile → Settings → About and tap the icon at the top seven times.</p>
+        </li>
+        <li>
+          <strong data-i18n="s4t">Put the app on the watch</strong>
+          <p data-i18n="s4p">In the Zepp app, open the developer-mode scanner and scan the code of your watch’s screen. The codes download the ready-made app from this repository; they always point to the latest version, and scanning again updates it. Reading this on that same phone? Open this page on another screen so you can scan it.</p>
+          <div class="qrs">
+            <figure>
+              <img src="images/qr-480.png" width="410" height="410" loading="lazy" alt="QR code for 480 × 480 screens" data-i18n-alt="qrAlt480">
+              <figcaption><strong data-i18n="qr480t">480 × 480</strong><span data-i18n="qr480p">for example T-Rex 3, T-Rex 3 Pro 48 mm, Balance</span></figcaption>
+            </figure>
+            <figure>
+              <img src="images/qr-466.png" width="410" height="410" loading="lazy" alt="QR code for 466 × 466 screens" data-i18n-alt="qrAlt466">
+              <figcaption><strong data-i18n="qr466t">466 × 466</strong><span data-i18n="qr466p">for example T-Rex 3 Pro 44 mm, Active 2</span></figcaption>
+            </figure>
+          </div>
+        </li>
+        <li>
+          <strong data-i18n="s5t">First setup on the phone</strong>
+          <p data-i18n="s5p">In the Zepp app, open My XPENG in the list of apps on your watch and open its settings. Under Address, car and scripts, set the Home Assistant address (only the address, https:// included, no path and no trailing slash) and the car ID. Then enter the user and its password and tap Test connection.</p>
+        </li>
+      </ol>
+      <div class="note">
+        <strong data-i18n="installNoteT">What the integration may not allow</strong>
+        <p data-i18n="installNoteP">Depending on its version and options, the xpeng integration may by default not allow remote unlock, ventilate, trunk or charge port. When that happens, the watch shows “Home Assistant does not allow it” and the car does nothing. Review the integration options in Home Assistant (Settings → Devices &amp; Services → xpeng → Configure) and enable only what you accept.</p>
+      </div>
+      <p class="sub" style="margin-top: 16px"><span data-i18n="installMore">Every step in detail, including building the app yourself:</span> <a href="https://github.com/OrZ88/xpeng-zepp-os#installation" data-i18n="readmeLink">the README</a>.</p>
+    </section>
+
+    <section id="faq">
+      <h2 data-i18n="faqH">Questions and answers</h2>
+      <details>
+        <summary data-i18n="q1">Is it official?</summary>
+        <p data-i18n="a1">No. This project is not made by, endorsed by or connected to XPENG, Amazfit or Zepp. It is a personal tool, not a product: there is no app store listing and no support team behind it.</p>
+      </details>
+      <details>
+        <summary data-i18n="q2">Is it free?</summary>
+        <p data-i18n="a2">Yes. It is open source under the MIT license, and the QR codes install the ready-made app from this repository. Building it yourself needs only a free Zepp developer account.</p>
+      </details>
+      <details>
+        <summary data-i18n="q3">Where does my password go?</summary>
+        <p data-i18n="a3">It is used once to log in and then wiped. The phone keeps only a revocable access grant tied to the Home Assistant address; the short-lived access token stays in memory for about 30 minutes. Disconnect on the same settings page revokes the grant in Home Assistant. The app contacts one server only — the Home Assistant address you type, over HTTPS — with no analytics, no accounts and no third-party servers.</p>
+      </details>
+      <details>
+        <summary data-i18n="q4">Does it work with other XPENG models or other watches?</summary>
+        <p data-i18n="a4">The car models it knows are the G6, G9 and P7, recognised by itself or chosen on the phone. As for watches, it is designed for round-screen Zepp OS devices at API level 4.0 with a 480 × 480 or 466 × 466 display. It has been opened on one real watch, a T-Rex 3 Pro, with the data of a real G6; anything smaller, rectangular or older is untested and likely to look wrong.</p>
+      </details>
+      <details>
+        <summary data-i18n="q5">What if I don’t use Home Assistant?</summary>
+        <p data-i18n="a5">Then the app cannot work. The watch never talks to the car or to XPENG’s servers: it talks to your own Home Assistant, which talks to the car through the xpeng integration.</p>
+      </details>
+      <details>
+        <summary data-i18n="q6">Can it move the car?</summary>
+        <p data-i18n="a6">No. It cannot drive or move the car. It does send real commands to a real car — unlock, windows, trunk and charge port make the car react in the physical world — so anything that opens the car asks for a second tap within 4 seconds, and every order is sent exactly once, never repeated automatically.</p>
+      </details>
+    </section>
   </main>
 
-  <ul id="all"></ul>
-
-  <footer><p id="legal"></p></footer>
+  <footer>
+    <p data-i18n="legal">Unofficial project, not connected to XPENG, Amazfit or Zepp; their names belong to them. Car photo: Alexander Migl, CC BY-SA 4.0, retouched. Images drawn from the real app with made-up data.</p>
+  </footer>
 </div>
 
 <script>
 // No libraries, no analytics, no requests other than the images next to this file.
 const UI = {
   en: {
-    title: 'My XPENG for Amazfit', lead: 'Unofficial app. Swipe the watch to see every screen.',
+    docTitle: 'My XPENG for Amazfit — your XPENG on your watch',
+    title: 'My XPENG for Amazfit', tag: 'See your XPENG car and control it from your Amazfit watch, through your own Home Assistant.',
+    badges: 'Unofficial · Free · Open source (MIT)',
+    navLabel: 'Sections', navWhat: 'What it does', navScreens: 'Screens', navHow: 'How it works', navNeed: 'What you need', navInstall: 'Install', navFaq: 'Questions',
+    install: 'Install', code: 'Code', langLabel: 'Language',
+    whatH: 'What it does',
+    what1t: 'The car at a glance', what1p: 'Battery, range, lock, X-Guard, what is open and the cabin temperature, all on one picture of your car. The line below says the same in words.',
+    what1altW: 'Main screen, charging and heating', what1altS: 'Main screen, two things open',
+    what2t: 'Heat or cool with a tap', what2p: 'One tap prepares the whole car. Heat and Cool repeat the seats as you last left them; Stop turns everything off.', what2alt: 'Climate screen, heating with a ring that fills up',
+    what3t: 'Ready at a time', what3p: 'The car prepares itself once for the hour you choose, starting as early as the degrees to go need.', what3alt: 'Ready at a time screen with an hour chosen',
+    what4t: 'Charging', what4p: 'The battery up to the limit, when it will end, with the power and the current. Start or stop charging and set the limit to 80, 90 or 100 %.', what4alt: 'Charging screen with the battery filling up',
+    what5t: 'Controls and warnings', what5p: 'Windows, trunk and charge port: opening asks for a second tap. Low tires, maintenance and car updates live under Warnings.', what5altA: 'Controls screen with windows, trunk and charge port', what5altB: 'Warnings screen with tire pressures',
+    what6t: 'The quick card', what6p: 'The last known battery, range and lock state on your watch, without opening the app. Its buttons take you to the right screen; it never sends orders.', what6alt: 'Quick card with the last known car data',
+    screensH: 'All the screens', lead: 'Unofficial app. Swipe the watch to see every screen.',
     winter: 'Winter', summer: 'Summer', season: 'Season', prev: 'Previous screen', next: 'Next screen',
-    install: 'How to install it', code: 'Source code',
+    howH: 'How it works',
+    how1: 'The watch never talks to the car or to XPENG’s servers. It talks to your own Home Assistant, which talks to the car through the xpeng integration. Nothing is sent anywhere else, and nothing is shared with this project.',
+    nodeW: 'The watch', nodeWs: '6 screens and the quick card', arr1: 'Bluetooth, through the Zepp app',
+    nodeP: 'Your phone', nodePs: 'the Zepp app runs the side service', arr2: 'HTTPS, with the watch user',
+    nodeH: 'Your Home Assistant', nodeHs: 'with the xpeng integration', arr3: 'Through XPENG’s cloud',
+    nodeC: 'Your car',
+    how2: 'The Home Assistant address, the car ID, the user and the password are set once on the settings page of the Zepp app. The phone side service logs in with that user, reads the car entities and runs the actions you tap. There are no servers of this project in between.',
+    needH: 'What you need',
+    need1: 'An Amazfit watch with Zepp OS and a round 480 × 480 or 466 × 466 screen.',
+    need2: 'The Zepp app on your phone, with developer mode enabled.',
+    need3a: 'Home Assistant reachable from your phone over HTTPS (a valid certificate, for example through ', need3b: ' or your own reverse proxy), with the ', need3c: 'xpeng integration', need3d: ' installed and working.',
+    need4: 'A Home Assistant user for the watch that is not an administrator.',
+    need5: 'Only to build it yourself: a computer with Node.js 20 or newer.',
+    needWarnT: 'Tested on one watch so far',
+    needWarnP: 'It has been opened on one real watch, a T-Rex 3 Pro, showing the data of a real G6; not every order has been tried on a car. The screens are designed for round watches with a 480 × 480 or 466 × 466 display and Zepp OS API level 4.0; other combinations are untested and likely to look wrong. If you try it on a real device, the Tested device report issue template lets you share what worked.',
+    needSecT: 'A user just for the watch',
+    needSecP: 'In Home Assistant, a standard (non-admin) user can still read and control all the entities of your instance, not only the car ones. Create a user only for the watch and protect your phone and its password accordingly.',
+    installH: 'Install', installLead: 'About 15 minutes, no programming knowledge. The order matters: Home Assistant first, then the watch.',
+    s1t: 'Home Assistant: find your car entities',
+    s1p1: 'With the xpeng integration installed and your car in Home Assistant, open Settings → Developer Tools → States and search for ', s1p2: '. Names look like ', s1p3: ', and the middle part (1234abcd) is your car ID. Write it down: you will paste it in the app settings.',
+    s2t: 'Home Assistant: create a user for the watch',
+    s2p: 'Settings → People → Users → Add user. A name (for example watch) and a password you can type on a phone. Leave the user not administrator and without multi-factor authentication: the app cannot enter a second code.',
+    s3t: 'Zepp: developer mode',
+    s3p: 'On your phone, open the Zepp app → Profile → Settings → About and tap the icon at the top seven times.',
+    s4t: 'Put the app on the watch',
+    s4p: 'In the Zepp app, open the developer-mode scanner and scan the code of your watch’s screen. The codes download the ready-made app from this repository; they always point to the latest version, and scanning again updates it. Reading this on that same phone? Open this page on another screen so you can scan it.',
+    qr480t: '480 × 480', qr480p: 'for example T-Rex 3, T-Rex 3 Pro 48 mm, Balance', qrAlt480: 'QR code for 480 × 480 screens',
+    qr466t: '466 × 466', qr466p: 'for example T-Rex 3 Pro 44 mm, Active 2', qrAlt466: 'QR code for 466 × 466 screens',
+    s5t: 'First setup on the phone',
+    s5p: 'In the Zepp app, open My XPENG in the list of apps on your watch and open its settings. Under Address, car and scripts, set the Home Assistant address (only the address, https:// included, no path and no trailing slash) and the car ID. Then enter the user and its password and tap Test connection.',
+    installNoteT: 'What the integration may not allow',
+    installNoteP: 'Depending on its version and options, the xpeng integration may by default not allow remote unlock, ventilate, trunk or charge port. When that happens, the watch shows “Home Assistant does not allow it” and the car does nothing. Review the integration options in Home Assistant (Settings → Devices & Services → xpeng → Configure) and enable only what you accept.',
+    installMore: 'Every step in detail, including building the app yourself:', readmeLink: 'the README',
+    faqH: 'Questions and answers',
+    q1: 'Is it official?', a1: 'No. This project is not made by, endorsed by or connected to XPENG, Amazfit or Zepp. It is a personal tool, not a product: there is no app store listing and no support team behind it.',
+    q2: 'Is it free?', a2: 'Yes. It is open source under the MIT license, and the QR codes install the ready-made app from this repository. Building it yourself needs only a free Zepp developer account.',
+    q3: 'Where does my password go?', a3: 'It is used once to log in and then wiped. The phone keeps only a revocable access grant tied to the Home Assistant address; the short-lived access token stays in memory for about 30 minutes. Disconnect on the same settings page revokes the grant in Home Assistant. The app contacts one server only — the Home Assistant address you type, over HTTPS — with no analytics, no accounts and no third-party servers.',
+    q4: 'Does it work with other XPENG models or other watches?', a4: 'The car models it knows are the G6, G9 and P7, recognised by itself or chosen on the phone. As for watches, it is designed for round-screen Zepp OS devices at API level 4.0 with a 480 × 480 or 466 × 466 display. It has been opened on one real watch, a T-Rex 3 Pro, with the data of a real G6; anything smaller, rectangular or older is untested and likely to look wrong.',
+    q5: 'What if I don’t use Home Assistant?', a5: 'Then the app cannot work. The watch never talks to the car or to XPENG’s servers: it talks to your own Home Assistant, which talks to the car through the xpeng integration.',
+    q6: 'Can it move the car?', a6: 'No. It cannot drive or move the car. It does send real commands to a real car — unlock, windows, trunk and charge port make the car react in the physical world — so anything that opens the car asks for a second tap within 4 seconds, and every order is sent exactly once, never repeated automatically.',
     legal: 'Unofficial project, not connected to XPENG, Amazfit or Zepp; their names belong to them. Car photo: Alexander Migl, CC BY-SA 4.0, retouched. Images drawn from the real app with made-up data.'
   },
   es: {
-    title: 'Mi XPENG para Amazfit', lead: 'App no oficial. Desliza el reloj para ver todas las pantallas.',
+    docTitle: 'Mi XPENG para Amazfit — tu XPENG en tu reloj',
+    title: 'Mi XPENG para Amazfit', tag: 'Mira tu coche XPENG y contrólalo desde tu reloj Amazfit, a través de tu propio Home Assistant.',
+    badges: 'No oficial · Gratis · Código abierto (MIT)',
+    navLabel: 'Secciones', navWhat: 'Qué hace', navScreens: 'Pantallas', navHow: 'Cómo funciona', navNeed: 'Qué necesitas', navInstall: 'Instalar', navFaq: 'Preguntas',
+    install: 'Instalar', code: 'Código', langLabel: 'Idioma',
+    whatH: 'Qué hace',
+    what1t: 'El coche de un vistazo', what1p: 'Batería, autonomía, cierre, X-Guard, lo que está abierto y la temperatura del habitáculo, todo sobre la foto de tu coche. La línea de debajo lo dice con palabras.',
+    what1altW: 'Pantalla Principal, cargando y calentando', what1altS: 'Pantalla Principal, con dos cosas abiertas',
+    what2t: 'Calentar o enfriar con un toque', what2p: 'Un toque prepara el coche entero. Calentar y Enfriar repiten los asientos como los dejaste la última vez; Parar lo apaga todo.', what2alt: 'Pantalla Clima, calentando con un anillo que se llena',
+    what3t: 'Listo a una hora', what3p: 'El coche se prepara solo, una vez, para la hora que elijas, empezando con la antelación que hace falta según los grados que falten.', what3alt: 'Pantalla A una hora, con una hora elegida',
+    what4t: 'Carga', what4p: 'La batería hasta el límite, a qué hora acabará, con la potencia y la corriente. Empieza o para la carga y fija el límite en 80, 90 o 100 %.', what4alt: 'Pantalla Carga con la batería llenándose',
+    what5t: 'Controles y avisos', what5p: 'Ventanas, maletero y puerto de carga: abrir pide un segundo toque. Las ruedas bajas, la revisión y las actualizaciones del coche están en Avisos.', what5altA: 'Pantalla Controles con ventanas, maletero y puerto de carga', what5altB: 'Pantalla Avisos con las presiones de las ruedas',
+    what6t: 'La tarjeta rápida', what6p: 'La última batería, autonomía y estado del cierre conocidos, en tu reloj y sin abrir la app. Sus botones te llevan a la pantalla que toca; nunca manda órdenes.', what6alt: 'Tarjeta rápida con los últimos datos del coche',
+    screensH: 'Todas las pantallas', lead: 'App no oficial. Desliza el reloj para ver todas las pantallas.',
     winter: 'Invierno', summer: 'Verano', season: 'Estación', prev: 'Pantalla anterior', next: 'Pantalla siguiente',
-    install: 'Cómo instalarla', code: 'Código fuente',
+    howH: 'Cómo funciona',
+    how1: 'El reloj no habla con el coche ni con los servidores de XPENG: habla con tu propio Home Assistant, que habla con el coche a través de la integración xpeng. Nada se envía a ningún otro sitio y nada se comparte con este proyecto.',
+    nodeW: 'El reloj', nodeWs: '6 pantallas y la tarjeta rápida', arr1: 'Por Bluetooth, a través de la app Zepp',
+    nodeP: 'Tu móvil', nodePs: 'la app Zepp ejecuta el servicio', arr2: 'Por HTTPS, con el usuario del reloj',
+    nodeH: 'Tu Home Assistant', nodeHs: 'con la integración xpeng', arr3: 'Por la nube de XPENG',
+    nodeC: 'Tu coche',
+    how2: 'La dirección de Home Assistant, el identificador del coche, el usuario y la contraseña se ponen una vez en la página de ajustes de la app Zepp. El servicio del móvil entra con ese usuario, lee las entidades del coche y ejecuta las órdenes que tocas. No hay ningún servidor de este proyecto en medio.',
+    needH: 'Qué necesitas',
+    need1: 'Un reloj Amazfit con Zepp OS y pantalla redonda de 480 × 480 o 466 × 466.',
+    need2: 'La app Zepp en tu móvil, con el modo desarrollador activado.',
+    need3a: 'Home Assistant accesible desde tu móvil por HTTPS (un certificado válido, por ejemplo con ', need3b: ' o con tu propio proxy inverso), con la ', need3c: 'integración xpeng', need3d: ' instalada y funcionando.',
+    need4: 'Un usuario de Home Assistant para el reloj que no sea administrador.',
+    need5: 'Solo para compilarla tú: un ordenador con Node.js 20 o superior.',
+    needWarnT: 'Probado de verdad en un solo reloj',
+    needWarnP: 'Se ha abierto en un reloj real, un T-Rex 3 Pro, con los datos de un G6 real; no se han probado todas las órdenes con un coche. Las pantallas están diseñadas para relojes redondos de 480 × 480 o 466 × 466 con Zepp OS API 4.0; cualquier otra combinación no está probada y probablemente se vea mal. Si lo pruebas en un aparato real, la plantilla de issue Tested device report sirve para contar qué funcionó.',
+    needSecT: 'Un usuario solo para el reloj',
+    needSecP: 'En Home Assistant, un usuario normal (no administrador) puede leer y controlar todas las entidades de tu instancia, no solo las del coche. Crea un usuario solo para el reloj y protege tu móvil y su contraseña en consecuencia.',
+    installH: 'Instalar', installLead: 'Unos 15 minutos y ningún conocimiento de programación. El orden importa: primero Home Assistant, luego el reloj.',
+    s1t: 'Home Assistant: localiza las entidades de tu coche',
+    s1p1: 'Con la integración xpeng instalada y tu coche en Home Assistant, abre Ajustes → Herramientas para desarrolladores → Estados y busca ', s1p2: '. Los nombres son así: ', s1p3: ', y la parte del medio (1234abcd) es el identificador de tu coche. Apúntalo: lo pegarás en los ajustes de la app.',
+    s2t: 'Home Assistant: crea un usuario para el reloj',
+    s2p: 'Ajustes → Personas → Usuarios → Añadir usuario. Un nombre (por ejemplo reloj) y una contraseña que puedas teclear en un móvil. Déjalo sin administrador y sin autenticación en dos pasos: la app no puede introducir un segundo código.',
+    s3t: 'Zepp: modo desarrollador',
+    s3p: 'En tu móvil, abre la app Zepp → Perfil → Ajustes → Acerca de y toca el icono de arriba siete veces.',
+    s4t: 'Pon la app en el reloj',
+    s4p: 'En la app Zepp, abre el escáner del modo desarrollador y escanea el código de la pantalla de tu reloj. Los códigos descargan la app ya compilada de este repositorio; siempre apuntan a la última versión, y escanearlos otra vez la actualiza. ¿Lees esto en el mismo móvil? Abre esta página en otra pantalla para poder escanearlo.',
+    qr480t: '480 × 480', qr480p: 'por ejemplo T-Rex 3, T-Rex 3 Pro 48 mm, Balance', qrAlt480: 'Código QR para pantallas de 480 × 480',
+    qr466t: '466 × 466', qr466p: 'por ejemplo T-Rex 3 Pro 44 mm, Active 2', qrAlt466: 'Código QR para pantallas de 466 × 466',
+    s5t: 'Primera configuración en el móvil',
+    s5p: 'En la app Zepp, abre Mi XPENG en la lista de apps de tu reloj y entra en sus ajustes. En Dirección, coche y scripts, pon la dirección de Home Assistant (solo la dirección, con https://, sin ruta ni barra final) y el identificador del coche. Después escribe el usuario y su contraseña y toca Probar conexión.',
+    installNoteT: 'Lo que la integración puede no permitir',
+    installNoteP: 'Según su versión y sus opciones, la integración xpeng puede no permitir por defecto abrir el coche de forma remota, ventilar, abrir el maletero o el puerto de carga. Cuando ocurre, el reloj muestra «Home Assistant no lo permite» y el coche no hace nada. Revisa las opciones de la integración en Home Assistant (Ajustes → Dispositivos y servicios → xpeng → Configurar) y activa solo lo que aceptes.',
+    installMore: 'Todos los pasos en detalle, incluido compilar la app tú mismo:', readmeLink: 'el README',
+    faqH: 'Preguntas y respuestas',
+    q1: '¿Es oficial?', a1: 'No. Ni XPENG, ni Amazfit, ni Zepp lo hacen ni lo respaldan. Es una herramienta personal, no un producto: no está en ninguna tienda de apps y no hay un equipo de soporte detrás.',
+    q2: '¿Es gratis?', a2: 'Sí. Es código abierto con licencia MIT y los códigos QR instalan la app ya compilada de este repositorio. Compilarla tú solo necesita una cuenta gratuita de desarrollador de Zepp.',
+    q3: '¿Dónde va mi contraseña?', a3: 'Se usa una sola vez para entrar y luego se borra. En el móvil queda solo un permiso revocable ligado a la dirección de Home Assistant; el token de acceso de corta duración vive en memoria unos 30 minutos. El botón Desconectar de esa misma página de ajustes revoca el permiso en Home Assistant. La app contacta con un solo servidor — la dirección de Home Assistant que escribas, por HTTPS — sin analíticas, sin cuentas y sin servicios de terceros.',
+    q4: '¿Sirve con otros modelos de XPENG o con otros relojes?', a4: 'Los modelos de coche que conoce son el G6, el G9 y el P7, reconocidos solos o elegidos en el móvil. En relojes: está diseñada para dispositivos Zepp OS de pantalla redonda con API 4.0 y pantalla de 480 × 480 o 466 × 466. Se ha abierto en un reloj real, un T-Rex 3 Pro, con los datos de un G6 real; cualquier pantalla más pequeña, rectangular o más antigua no está probada y probablemente se vea mal.',
+    q5: '¿Y si no uso Home Assistant?', a5: 'Entonces la app no puede funcionar. El reloj no habla con el coche ni con los servidores de XPENG: habla con tu propio Home Assistant, que habla con el coche a través de la integración xpeng.',
+    q6: '¿Puede mover el coche?', a6: 'No. No puede conducir ni mover el coche. Eso sí: envía órdenes reales a un coche real — abrir, ventanas, maletero y puerto de carga hacen que el coche reaccione en el mundo físico — así que todo lo que abre el coche pide un segundo toque en 4 segundos, y cada orden se envía exactamente una vez, nunca se repite sola.',
     legal: 'Proyecto no oficial, sin relación con XPENG, Amazfit ni Zepp; sus nombres son suyos. Foto del coche: Alexander Migl, CC BY-SA 4.0, retocada. Imágenes dibujadas con la app real y datos inventados.'
   }
 }
@@ -121,10 +435,26 @@ const state = { i: 0, season: 'winter', lang: (navigator.language || '').toLower
 const src = (s) => `images/${state.lang}/${s.file}${s.seasonal ? '-' + state.season : ''}.png`
 const textOf = (s) => { const d = s[state.lang][1]; return typeof d === 'string' ? d : d[state.season] }
 
+function applyStatic(ui) {
+  document.documentElement.lang = state.lang
+  document.title = ui.docTitle
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = ui[el.dataset.i18n]
+  for (const el of document.querySelectorAll('[data-i18n-alt]')) el.alt = ui[el.dataset.i18nAlt]
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', ui[el.dataset.i18nAria])
+  for (const b of document.querySelectorAll('[data-season]')) {
+    b.textContent = ui[b.dataset.season]
+    b.setAttribute('aria-pressed', b.dataset.season === state.season)
+  }
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === state.lang)
+}
+
 SCREENS.forEach((s, i) => {
   const li = document.createElement('li')
   const b = document.createElement('button')
-  b.append(new Image(), document.createElement('span'))
+  const img = new Image()
+  img.loading = 'lazy'
+  img.alt = ''
+  b.append(img, document.createElement('span'))
   b.onclick = () => {
     show({ i })
     $('watch').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -138,17 +468,7 @@ function show(change) {
   state.i = (state.i + SCREENS.length) % SCREENS.length
   const ui = UI[state.lang]
   const s = SCREENS[state.i]
-  document.documentElement.lang = state.lang
-  document.title = ui.title
-  for (const id of ['title', 'lead', 'install', 'code', 'legal']) $(id).textContent = ui[id]
-  $('seasons').setAttribute('aria-label', ui.season)
-  $('prev').setAttribute('aria-label', ui.prev)
-  $('next').setAttribute('aria-label', ui.next)
-  for (const b of document.querySelectorAll('[data-season]')) {
-    b.textContent = ui[b.dataset.season]
-    b.setAttribute('aria-pressed', b.dataset.season === state.season)
-  }
-  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === state.lang)
+  applyStatic(ui)
   // A new element restarts the short fade
   const img = new Image()
   img.id = 'screen'
@@ -159,6 +479,11 @@ function show(change) {
   $('count').textContent = `${state.i + 1} / ${SCREENS.length}`
   $('name').textContent = s[state.lang][0]
   $('text').textContent = textOf(s)
+  $('hero').src = `images/${state.lang}/main-${state.season}.png`
+  $('hero').alt = ui[state.season === 'winter' ? 'what1altW' : 'what1altS']
+  document.querySelectorAll('#what img').forEach((img) => { img.src = img.getAttribute('src').replace(/images\/(en|es)\//, `images/${state.lang}/`) })
+  $('what-main').src = `images/${state.lang}/main-${state.season}.png`
+  $('what-main').alt = ui[state.season === 'winter' ? 'what1altW' : 'what1altS']
   ;[...$('all').children].forEach((li, i) => {
     const b = li.firstChild
     b.setAttribute('aria-current', i === state.i)

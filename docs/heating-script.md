@@ -144,7 +144,7 @@ sequence:
 ## Setting it up in the app
 
 1. In the Zepp app, open the settings of My XPENG.
-2. Under **Advanced**, write the script entity IDs, for example
+2. Under **Address, car and scripts**, write the script entity IDs, for example
    `script.car_heat`, `script.car_heat_stop`, `script.car_cool` and
    `script.car_cool_stop`. All are optional and must look like `script.name`.
 

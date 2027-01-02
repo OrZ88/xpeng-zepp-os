@@ -12,7 +12,7 @@ climate, charging, what is open — and lets you act on it: lock and unlock,
 heat or cool the cabin, open the trunk, set the charge limit, walk back to
 where you parked.
 
-**[Try the interactive gallery](https://orz88.github.io/xpeng-zepp-os/)**: every screen,
+**[Visit the website](https://orz88.github.io/xpeng-zepp-os/)**: what it does, how to install it and every screen,
 in winter and summer, in your browser.
 
 The watch never talks to the car or to XPENG's servers. It talks to **your
@@ -235,10 +235,10 @@ npx @zeppos/zeus-cli@1.10.3 preview
 In the Zepp app, open **My XPENG** in the list of apps on your watch and
 open its settings:
 
-1. Under **Advanced**, set the **Home Assistant address**, for example
+1. Under **Address, car and scripts**, set the **Home Assistant address**, for example
    `https://ha.example.com`: only the address, `https://` included, no path
    and no trailing slash.
-2. Under **Advanced**, set the **Car ID** you wrote down in step 1.
+2. Under **Address, car and scripts**, set the **Car ID** you wrote down in step 1.
 3. Back at the top, enter the **Home Assistant user** (`watch`) and its
    **password**, then tap **Test connection**. It should answer
    *Connected. You can now use the watch.*
@@ -249,7 +249,7 @@ address; the short-lived access token stays in memory. **Disconnect** in the
 same page revokes that grant in Home Assistant.
 
 If you use your own heating or cooling scripts (optional), fill them under
-**Advanced** too — see [docs/heating-script.md](docs/heating-script.md). A
+**Address, car and scripts** too — see [docs/heating-script.md](docs/heating-script.md). A
 charging script goes there as well: see
 [docs/charging-script.md](docs/charging-script.md). Under **Your car**, choose
 the model whose picture you want, or leave it on **Automatic**. **My buttons**

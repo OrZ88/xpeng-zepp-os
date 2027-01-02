@@ -12,7 +12,7 @@ clima, carga, lo que esté abierto — y te deja actuar sobre él: cerrar y abri
 calentarlo o enfriarlo, abrir el maletero, fijar el límite de carga y volver
 andando a donde aparcaste.
 
-**[Prueba la galería interactiva](https://orz88.github.io/xpeng-zepp-os/)**: todas las
+**[Visita la web](https://orz88.github.io/xpeng-zepp-os/)**: qué hace, cómo se instala y todas las
 pantallas, en invierno y en verano, desde el navegador.
 
 El reloj no habla con el coche ni con los servidores de XPENG: habla con **tu
@@ -238,23 +238,23 @@ npx @zeppos/zeus-cli@1.10.3 preview
 En la app Zepp, abre **Mi XPENG** en la lista de apps del reloj y entra en
 sus ajustes:
 
-1. En **Advanced** (avanzado), pon la **dirección de Home Assistant**, por
+1. En **Dirección, coche y scripts**, pon la **dirección de Home Assistant**, por
    ejemplo `https://ha.ejemplo.com`: solo la dirección, con `https://`, sin
    ruta ni barra final.
-2. En **Advanced**, pon el **identificador del coche** que apuntaste en el
+2. En **Dirección, coche y scripts**, pon el **identificador del coche** que apuntaste en el
    paso 1.
 3. Arriba, escribe el **usuario** (`reloj`) y su **contraseña**, y toca
-   **Test connection** (probar conexión). Debe responder
+   **Probar conexión**. Debe responder
    *Connected. You can now use the watch.*
 
 Qué pasa con tu contraseña: se usa una sola vez para entrar y luego se
 borra. El móvil guarda solo un permiso revocable ligado a la dirección de
 Home Assistant; el token de acceso de corta duración vive en memoria. El
-botón **Disconnect** (desconectar) de esa misma página revoca ese permiso
+botón **Desconectar** de esa misma página revoca ese permiso
 en Home Assistant.
 
 Si usas tus propios scripts de calentar o enfriar (opcional), rellénalos
-también en **Advanced**: ver
+también en **Dirección, coche y scripts**: ver
 [docs/heating-script.md](docs/heating-script.md) (en inglés). El de carga va en
 el mismo sitio: ver [docs/charging-script.md](docs/charging-script.md). En
 **Tu coche** eliges el modelo de la foto, o lo dejas en **Automático**. En **Mis
@@ -485,7 +485,7 @@ cargar) te llevan a esa pantalla, donde tocas para hacerlo: la tarjeta nunca env
   las del coche. No hay permisos por entidad para usuarios locales en las
   versiones actuales de Home Assistant. Protege en consecuencia tu móvil
   y la contraseña de ese usuario.
-- Cómo revocar: **Disconnect** en los ajustes de la app revoca en el acto el
+- Cómo revocar: **Desconectar** en los ajustes de la app revoca en el acto el
   permiso en Home Assistant. Borrar el usuario en Home Assistant
   (**Ajustes → Personas → Usuarios**) también invalida la sesión guardada en
   el móvil. Usa ambas cosas cuando dejes de usar la app.
