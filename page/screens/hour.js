@@ -3,7 +3,8 @@
 import { prop } from '@zos/ui'
 import { put, createText, createPill, createRoundButton, showAll, createClock, widgetsOf } from './common.js'
 import { notice } from './layers.js'
-import { COLORS, AHEAD_MIN, addMinutes, hourText, readyHour } from '../../lib/format.js'
+import { COLORS, addMinutes, hourText, minutesBefore, readyHour } from '../../lib/format.js'
+import { seasonTemp } from '../../lib/prefs.js'
 
 const STEP = 15
 
@@ -20,8 +21,12 @@ export function create(ctx, i) {
   // What the car had the last time, in quarters; 8:00 the first time
   const shown = () => {
     if (chosen) return chosen
-    const last = programa() && programa().hora
-    return last ? addMinutes(last, AHEAD_MIN) : '08:00'
+    return readyHour(programa() && Object.assign({}, programa(), { activa: !!programa().hora })) || '08:00'
+  }
+  // The colder inside, the sooner it starts
+  const start = () => {
+    const c = (ctx.data.clima || {}).clima || {}
+    return addMinutes(shown(), -minutesBefore(shown(), seasonTemp(ctx.prefs), c.actual, ctx.prefs.season, Date.now()))
   }
   const move = (min) => () => {
     const [h, m] = shown().split(':').map(Number)
@@ -39,14 +44,14 @@ export function create(ctx, i) {
     ctx.send(action, value && value(), { label: pill()[1] })
   }
   const PILL = { x: 145, y: 296, w: 190, h: 60, size: 23 }
-  const set = createPill(ctx, i, Object.assign({ bg: color, color: COLORS.DARK, text: t('program'), onTap: send(() => set, 'programar', () => ({ start: addMinutes(shown(), -AHEAD_MIN) })) }, PILL))
+  const set = createPill(ctx, i, Object.assign({ bg: color, color: COLORS.DARK, text: t('program'), onTap: send(() => set, 'programar', () => ({ start: start(), ready: shown() })) }, PILL))
   const remove = createPill(ctx, i, Object.assign({ text: t('program_off'), onTap: send(() => remove, 'programar_no') }, PILL))
 
   function paint() {
     const hour = shown()
-    put(time, prop.TEXT, hourText(hour))
-    put(starts, prop.TEXT, t('starts_at', { time: hourText(addMinutes(hour, -AHEAD_MIN)) }))
     const same = readyHour(programa()) === hour
+    put(time, prop.TEXT, hourText(hour))
+    put(starts, prop.TEXT, t('starts_at', { time: hourText(same ? programa().hora : start()) }))
     showAll(set, !same)
     showAll(remove, same)
     put(set[1], prop.TEXT, t('program'))

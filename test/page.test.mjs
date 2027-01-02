@@ -7,6 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { addMinutes, hourText, minutesBefore } from '../lib/format.js'
 
 // The resolution hook must be registered BEFORE importing the page
 register('./mocks/hooks.mjs', import.meta.url)
@@ -313,7 +314,7 @@ test('heating ON sends preparar_parar; X-Guard ON asks before switching off', as
   tap(env, 350, 366)
   const acts = actions(env)
   assert.equal(acts.length, 1)
-  assert.deepEqual(acts[0].params, { action: 'preparar_parar', value: { season: 'winter' } })
+  assert.deepEqual(acts[0].params, { action: 'preparar_parar', value: { season: 'winter', temp: 23 } })
   await respond(env, 1, { ok: true })
 
   // X-Guard on: tap asks for confirmation (nothing is sent)
@@ -893,7 +894,7 @@ test('climate: heat now with one tap; running, the degrees, when it will be ther
   actions(env)[0].resolve({ ok: true })
   await settle()
   env.ctx.paintGroup('clima', heat(6).data)
-  assert.ok(findLabel(env, '6°') && findLabel(env, 'Heating to 23°'))
+  assert.ok(findLabel(env, '6°') && globalThis.__FALSOS.widgets.some((w) => w.props.VISIBLE !== false && /^23° at \d\d:\d\d$/.test(textOf(w) || '')))
   assert.equal(findLabel(env, 'Customize'), null)
   assert.ok(shown(/^g6-heat/).length)
   advance(240000)
@@ -908,23 +909,47 @@ test('climate: heat now with one tap; running, the degrees, when it will be ther
   assert.equal(actions(env)[1].params.action, 'preparar_parar')
 })
 
-test('at a time: a quarter more or less, 20 minutes before, and the same hour takes it away', async () => {
+const startFor = (ready) => addMinutes(ready, -minutesBefore(ready, 23, CLIMATE.clima.actual, 'winter', Date.now()))
+
+test('Heat repeats the seats as they were last left', async () => {
+  const env = await createEnv(480)
+  const off = { asiento_conductor: 'Off', asiento_pasajero: 'Off', asiento_tras_izq: 'Off', asiento_tras_der: 'Off', volante: 'Off' }
+  env.ctx.paintGroup('asientos', off)
+  env.ctx.paintGroup('clima', CLIMATE)
+  go(3)
+  assert.ok(findLabel(env, 'with the seats'))
+  openSeats(env)
+  tap(env, 340, 140, 3)
+  const seats = Object.assign({}, off, { asiento_pasajero: 'Heat 1' })
+  assert.deepEqual(JSON.parse(globalThis.__FALSOS.map['xpeng.seats']), { winter: seats })
+  assert.deepEqual(env.ctx.prepareValue(), { season: 'winter', temp: 23, seats })
+  // the next time the app is opened
+  const again = await createEnv(480, 'en', { cache: { 'xpeng.seats': JSON.stringify({ winter: seats }) } })
+  go(3)
+  again.ctx.paintGroup('clima', CLIMATE)
+  assert.ok(findLabel(again, 'Passenger'))
+  tap(again, 240, 180, 3)
+  assert.deepEqual(actions(again)[0].params, { action: 'preparar', value: { season: 'winter', temp: 23, seats } })
+})
+
+test('at a time: a quarter more or less, starts by the degrees to go, and the same hour takes it away', async () => {
   for (const width of [480, 466]) {
     const env = await createEnv(width)
     env.ctx.paintGroup('clima', CLIMATE)
     openCustomize(env)
     tap(env, 162, 170, 3)
     advance(450)
-    assert.ok(findLabel(env, '8:00') && findLabel(env, 'The car starts at 7:40'))
+    assert.ok(findLabel(env, '8:00') && findLabel(env, `The car starts at ${hourText(startFor('08:00'))}`))
     for (let n = 0; n < 8; n++) tap(env, 78, 192, 3) // as fast as the finger goes
     tap(env, 402, 192, 3)
     assert.ok(findLabel(env, '6:15'))
     tap(env, 240, 326, 3)
-    assert.deepEqual(actions(env).map((a) => a.params), [{ action: 'programar', value: { start: '05:55' } }])
+    assert.deepEqual(actions(env).map((a) => a.params), [{ action: 'programar', value: { start: startFor('06:15'), ready: '06:15' } }])
     actions(env)[0].resolve({ ok: true })
     await settle()
     advance(900)
-    env.ctx.paintGroup('clima', Object.assign({}, CLIMATE, { programa: { hora: '05:55', activa: true } }))
+    env.ctx.paintGroup('clima', Object.assign({}, CLIMATE, { programa: { hora: '05:55', activa: true, lista: '06:15' } }))
+    assert.ok(findLabel(env, 'The car starts at 5:55'))
     assert.ok(findLabel(env, 'Remove') && !findLabel(env, 'Schedule'))
     tap(env, 240, 326, 3)
     assert.deepEqual(actions(env)[1].params, { action: 'programar_no', value: undefined })
@@ -1243,7 +1268,7 @@ if (process.env.DUMP) {
     const winter = {
       principal: Object.assign({}, base, { calentando: 'on', clima: { estado: 'heat_cool', actual: 14, objetivo: 23 }, cargando: 'on', enchufado: 'on', restante: 95, limite: 80 }),
       controles: { ventanas: 'closed', maletero: 'closed', puerto: 'closed' },
-      clima: { clima: { estado: 'off', actual: 6, objetivo: 23 }, desempanar_del: 'on', desempanar_tra: 'off', calentando: 'off', programa: { hora: '05:40', activa: true } },
+      clima: { clima: { estado: 'off', actual: 6, objetivo: 23 }, desempanar_del: 'on', desempanar_tra: 'off', calentando: 'off', programa: { hora: '05:35', activa: true, lista: '06:00' } },
       asientos: { asiento_conductor: 'Heat 3', asiento_pasajero: 'Heat 1', asiento_tras_izq: 'Off', asiento_tras_der: 'Off', volante: 'Medium' },
       carga: { bateria: 62, cargando: 'on', enchufado: 'on', potencia: 7.2, corriente: 32, restante: 95, limite: 80, puerto: 'open' },
       avisos: { ruedas: [2.4, 2.4, 2.8, 2.8], revision: 21, mensajes: [], actualizacion: null }

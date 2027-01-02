@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0 — 2027-01-02
+
+- **Heat and Cool remember the seats**: they repeat what you last left in Seats (and the
+  wheel), instead of always the driver's. Your scripts receive it as `seats`.
+- **At a time** starts as early as the degrees to go need, between 5 and 25 minutes,
+  instead of always 20. The hour it will be ready is shown from the first moment.
+- **Quick card** redrawn: bigger car, one line with what matters and three round buttons.
+
+## 1.8.1 — 2027-01-02
+
+- Fixed: the quick card was drawn too far to the left on the watch.
+
 ## 1.8.0 — 2027-01-02
 
 - **One picture for everything.** The car shows at once what is open, whether it is

@@ -142,13 +142,14 @@ function screenFile(name, { widgets, width }, screenIndex) {
 `
 }
 
+// The card where the watch draws it: 408 in the middle of a screen of 480
 function cardFile(widgets) {
   const pad = 6
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${440 + 2 * pad} ${288 + 2 * pad}" width="${440 + 2 * pad}" height="${288 + 2 * pad}">
-  <rect width="${440 + 2 * pad}" height="${288 + 2 * pad}" rx="42" fill="#34343c"/>
-  <svg x="${pad}" y="${pad}" width="440" height="288" viewBox="0 0 440 288">
-    <rect width="440" height="288" rx="36" fill="#000000"/>
-    ${widgets.map((w) => widgetSvg(w, 0)).filter(Boolean).join('\n    ')}
+  const [w, h] = [408, 280]
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w + 2 * pad} ${h + 2 * pad}" width="${w + 2 * pad}" height="${h + 2 * pad}">
+  <rect width="${w + 2 * pad}" height="${h + 2 * pad}" rx="42" fill="#34343c"/>
+  <svg x="${pad}" y="${pad}" width="${w}" height="${h}" viewBox="36 0 ${w} ${h}">
+    ${widgets.map((x) => widgetSvg(x, 0)).filter(Boolean).join('\n    ')}
   </svg>
 </svg>
 `

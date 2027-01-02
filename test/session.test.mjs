@@ -413,9 +413,7 @@ test('quick card: cached data in English, one button, everything else disabled',
   assert.ok(all.includes('92%'))
   assert.ok(all.includes('349 km'))
   assert.ok(all.includes('Locked'))
-  const data = findText(r, /^\d{2}:\d{2}$/)
-  assert.ok(data, 'the data time is shown')
-  assert.equal(data.props.COLOR, COLORS.GRAY)
+  assert.ok(!all.some((text) => /ago/.test(text)), 'recent data: no notice')
 
   // The card and its three shortcuts only open the app, each on its screen
   const enabled = r.widgets.filter((w) => !w.deleted && w.enabled)
@@ -427,8 +425,10 @@ test('quick card: cached data in English, one button, everything else disabled',
   })
 
   // Card height requested and everything fits inside it
-  assert.equal(r.cardHeight, 288)
-  const size = { w: 440, h: 288 }
+  assert.equal(r.cardHeight, 280)
+  // x counts from the edge of the screen: the card is centered in it
+  const size = { x: 36, w: 444, h: 280 }
+  for (const w of r.widgets) assert.ok(w.opts.x >= size.x, `out of the card on the left: ${w.opts.x}`)
   for (const w of r.widgets) {
     if (w.deleted) continue
     assert.ok(w.opts.x + w.opts.w <= size.w + 1, `x out of the card: ${w.opts.x}+${w.opts.w}`)
@@ -440,9 +440,8 @@ test('quick card without data: placeholders, never a made-up value', async () =>
   const r = await widgetEnv({})
   const all = texts(r)
   assert.ok(all.includes('--%'))
-  assert.ok(all.includes('-- km'))
+  assert.ok(!all.some((text) => /\d/.test(text)))
   assert.ok(all.includes('Tap to open the app'))
-  assert.ok(all.includes('No data'))
 })
 
 test('quick card in Spanish with old data: "Dato de hace N h" in orange', async () => {
@@ -457,10 +456,10 @@ test('quick card in Spanish with old data: "Dato de hace N h" in orange', async 
   })
   const all = texts(r)
   assert.ok(all.includes('Cerrado'))
-  assert.ok(all.includes('80 km'))
+  assert.equal(findText(r, /km$/), undefined, 'its place is taken by the age of the data')
   const data = findText(r, /^hace \d+ h$/)
   assert.ok(data)
-  assert.equal(data.props.COLOR, COLORS.ORANGE, 'old data is orange')
+  assert.equal(data.opts.color, COLORS.ORANGE, 'old data is orange')
 })
 
 // With VOLCAR_TARJETA=path it saves the card widgets to draw it (see tools/)

@@ -24,6 +24,7 @@ AppSideService(
 
         // The climate schedule this app made, if any (see ownSchedule in lib/ha.js)
         s.settings.programa_id = store().getItem('programa_id') || ''
+        s.settings.programa_lista = store().getItem('programa_lista') || ''
 
         // An action is NEVER retried: a retry could send the order to the car twice
         const r =
@@ -32,6 +33,8 @@ AppSideService(
             : req.method === 'RESPUESTA'
               ? await waitAnswer({ fetchImpl: fetch, settings: s.settings, since: req.params.since })
               : await sendOrder({ fetchImpl: fetch, settings: s.settings, action: req.params.action, value: req.params.value })
+        // The car only knows when it starts; the hour it was asked for is kept here
+        if (r.ok && req.params.action === 'programar') store().setItem('programa_lista', `${req.params.value.start} ${req.params.value.ready}`)
         if (r.programa_id) {
           store().setItem('programa_id', r.programa_id)
           delete r.programa_id

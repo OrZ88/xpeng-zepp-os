@@ -7,13 +7,20 @@
 import { createWidget, widget, prop, align, getAppWidgetSize, setAppWidgetSize } from '@zos/ui'
 import { localStorage } from '@zos/storage'
 import { push } from '@zos/router'
+import { getDeviceInfo } from '@zos/device'
 import { px } from '@zos/utils'
 import { ART } from '../lib/car-art.js'
 import { COLORS, MODELS, carImage, carState, batteryColor, dataTime, hourText, openText, readyHour, stateBits } from '../lib/format.js'
 import { readPrefs, seasonTemp } from '../lib/prefs.js'
 import { createT } from '../lib/i18n.js'
 
-const HEIGHT = 288 // the most a card may take: 60 % of the screen
+// A card is 408 wide in the middle of a screen of 480, but x = 0 is the edge of
+// the SCREEN, not that of the card as the manual says: everything goes through at().
+const WIDTH = 408
+const LEFT = Math.round((getDeviceInfo().width - px(WIDTH)) / 2)
+const at = (x) => LEFT + px(x)
+const HEIGHT = 280 // a card may take 288 at most: 60 % of the screen
+const GROUND = 0x2c2c2e // the gray of the cards of the watch
 const none = (v) => v === null || v === undefined
 const read = (key) => {
   try {
@@ -33,11 +40,10 @@ const readData = (key) => {
 const lang = read('xpeng.lang') === 'es' ? 'es' : 'en'
 const t = createT(lang)
 
-// The picture, reduced so that the cable starts at the edge of the card
-const CAR = { x: 51, y: 27, scale: 0.6 }
-const BAR = { x: 24, y: 136, w: 392, h: 9 }
-// [text, screen, icon, its size]
-const SHORTCUTS = [['card_open', 0, 'lock_v_48.png', 34], ['heating', 3, 'car-seat-heater_n_48.png', 36], ['charge', 2, 'bolt_v_28.png', 28]]
+const CAR = { x: 92, y: 12, scale: 0.72 }
+const BAR = { x: 40, y: 172, w: 328, h: 8 }
+// [screen, icon]: open the app, heat (or cool), charge
+const SHORTCUTS = [[0, 'lock_v_48.png'], [3, 'car-seat-heater_n_48.png'], [2, 'bolt_v_28.png']]
 
 const refs = {}
 
@@ -49,7 +55,7 @@ const decorative = (type, options) => {
 const layer = (name) => {
   const [x, y, w, h] = ART[name]
   return {
-    x: px(Math.max(0, Math.round(CAR.x + x * CAR.scale))), y: px(Math.round(CAR.y + y * CAR.scale)),
+    x: at(Math.max(0, Math.round(CAR.x + x * CAR.scale))), y: px(Math.round(CAR.y + y * CAR.scale)),
     w: px(Math.round(w * CAR.scale)), h: px(Math.round(h * CAR.scale))
   }
 }
@@ -77,16 +83,35 @@ function paintCar(d, season) {
   show('plug', s.plug === 'on' ? 'plug' : s.plug && `plug-${s.plug}`, s.plug === 'on' ? 'plug-3' : undefined)
 }
 
-// One line with the most important thing
+// Percentage, range and the most important thing, in one centred line. A card cannot
+// measure a text: this is the width of each character, in parts of its size.
+const LINE = { y: 120, h: 48, w: 384, gap: 12 }
+const wide = (text, size) => Math.ceil(String(text).split('').reduce((sum, c) => sum + (/[\s.,:·°ilItjfr]/.test(c) ? 0.34 : /[%mwMWXG]/.test(c) ? 0.86 : 0.58), 0) * size) + 4
+function paintLine(pieces) {
+  const total = (list) => list.reduce((sum, p) => sum + wide(p.text, p.size), LINE.gap * (list.length - 1))
+  // Too long: first without the range, and then the last one is shortened
+  let list = pieces
+  if (total(list) > LINE.w) list = pieces.filter((p) => !p.extra)
+  let x = Math.max(0, (LINE.w - total(list)) / 2)
+  for (const p of pieces) {
+    const there = list.indexOf(p) >= 0
+    p.w.setProperty(prop.VISIBLE, there)
+    if (!there) continue
+    const w = Math.min(wide(p.text, p.size), LINE.w - x)
+    p.w.setProperty(prop.MORE, { x: at(Math.round(12 + x)), y: px(LINE.y), w: px(Math.round(w)), h: px(LINE.h), text: p.text, text_size: px(p.size), color: p.color, align_h: align.CENTER_H, align_v: align.CENTER_V })
+    x += w + LINE.gap
+  }
+}
+
+// The most important thing
 function phrase(d, season, target, programa) {
   if (openText(d, lang)) return [openText(d, lang), COLORS.ALERT]
-  const charging = d.cargando === 'on'
   const bits = stateBits(d, season, target, Date.parse(d.ultimo_dato) || undefined, lang)
-  if (charging) return d.restante > 0 ? [t('ready_plain', { time: bits[bits.length - 1].text.slice(-5) }), COLORS.GREEN] : [t('charging'), COLORS.GREEN]
+  if (d.cargando === 'on') return [d.restante > 0 ? bits[bits.length - 1].text.slice(-5) : t('charging'), COLORS.GREEN]
   if (bits.length) return [bits[0].text, bits[0].color]
   const hour = readyHour(programa)
   if (hour) return [t(season === 'summer' ? 'cool_at' : 'warm_at', { time: hourText(hour) }), season === 'summer' ? COLORS.BLUE : COLORS.ORANGE]
-  if (d.cierre === 'locked') return [t('locked') + (d.xguard === 'on' ? ` · ${t('xguard')}` : ''), COLORS.GREEN]
+  if (d.cierre === 'locked') return [t('locked'), COLORS.GREEN] // X-Guard shows on the car
   if (d.cierre === 'unlocked') return [t('unlocked'), COLORS.ORANGE]
   return [t('tap_to_open'), COLORS.GRAY]
 }
@@ -96,24 +121,23 @@ function paint() {
   const prefs = readPrefs(read('xpeng.prefs'))
   // Hours later the car is no longer being prepared
   if (dataTime(d.ultimo_dato, undefined, lang).stale) Object.assign(d, { calentando: 'off', clima: null })
-  const set = (w, text, color) => {
-    w.setProperty(prop.TEXT, text)
-    w.setProperty(prop.COLOR, color)
-  }
   paintCar(d, prefs.season)
-  set(refs.pct, none(d.bateria) ? '--%' : `${Math.round(d.bateria)}%`, batteryColor(d.bateria))
-  refs.bolt.setProperty(prop.VISIBLE, d.cargando === 'on')
-  set(refs.km, none(d.autonomia) ? t('no_value_km') : t('km', { n: Math.round(d.autonomia) }), COLORS.TEXT)
+  const time = dataTime(d.ultimo_dato, undefined, lang)
+  const [text, color] = phrase(d, prefs.season, seasonTemp(prefs), readData('xpeng.clima').programa)
+  // Old data is always said, in the place of the range
+  const range = time.hours ? { text: t('ago_short', { n: time.hours }), color: COLORS.ORANGE }
+    : { text: none(d.autonomia) ? t('no_value_km') : t('km', { n: Math.round(d.autonomia) }), color: COLORS.TEXT, extra: true }
+  paintLine([
+    { w: refs.pct, text: none(d.bateria) ? '--%' : `${Math.round(d.bateria)}%`, size: 34, color: batteryColor(d.bateria) },
+    Object.assign({ w: refs.km, size: 24 }, range),
+    { w: refs.state, text, size: 24, color }
+  ])
   const level = Math.max(3, Math.min(100, d.bateria || 0))
-  refs.bar.setProperty(prop.MORE, { x: px(BAR.x), y: px(BAR.y), w: px(Math.round((BAR.w * level) / 100)), h: px(BAR.h), color: batteryColor(d.bateria) })
+  refs.bar.setProperty(prop.MORE, { x: at(BAR.x), y: px(BAR.y), w: px(Math.round((BAR.w * level) / 100)), h: px(BAR.h), color: batteryColor(d.bateria) })
   refs.bar.setProperty(prop.VISIBLE, !none(d.bateria))
   refs.limit.setProperty(prop.VISIBLE, !none(d.limite) && d.limite < 100)
-  if (!none(d.limite)) refs.limit.setProperty(prop.MORE, { x: px(Math.round(BAR.x + (BAR.w * d.limite) / 100)), y: px(BAR.y - 4), w: px(3), h: px(BAR.h + 8) })
-  set(refs.state, ...phrase(d, prefs.season, seasonTemp(prefs), readData('xpeng.clima').programa))
-  const time = dataTime(d.ultimo_dato, undefined, lang)
-  set(refs.data, time.hours ? t('ago_short', { n: time.hours }) : time.clock || t('no_data'), time.stale ? COLORS.ORANGE : COLORS.GRAY)
+  if (!none(d.limite)) refs.limit.setProperty(prop.MORE, { x: at(Math.round(BAR.x + (BAR.w * d.limite) / 100)), y: px(BAR.y - 4), w: px(3), h: px(BAR.h + 8) })
   const summer = prefs.season === 'summer'
-  refs.prepare.setProperty(prop.TEXT, t(summer ? 'cooling' : 'heating'))
   refs.prepareIcon.setProperty(prop.SRC, summer ? 'car-seat-cooler_a_48.png' : 'car-seat-heater_n_48.png')
 }
 
@@ -131,38 +155,31 @@ AppWidget({
   build() {
     setAppWidgetSize({ h: px(HEIGHT) })
     const { w, radius } = getAppWidgetSize()
+    const width = w || px(WIDTH)
     createWidget(widget.BUTTON, {
-      x: 0, y: 0, w, h: px(HEIGHT), radius: radius || px(36),
-      normal_color: COLORS.BACKGROUND, press_color: COLORS.CIRCLE, text: '',
+      x: Math.round((getDeviceInfo().width - width) / 2), y: 0, w: width, h: px(HEIGHT), radius: radius || px(36),
+      normal_color: GROUND, press_color: 0x3a3a3c, text: '',
       click_func: () => open(0)
     })
     for (const [slot, name] of SLOTS) {
       refs[slot] = name
         ? decorative(widget.IMG, Object.assign({ src: `${ART[name] ? name : `g6-${name}${name === 'heat' ? '-0' : ''}`}.png`, auto_scale: true }, layer(ART[name] ? name : `g6-${name}`)))
-        : decorative(widget.IMG, { x: px(CAR.x), y: px(CAR.y), w: px(187), h: px(86), src: carImage(), auto_scale: true })
+        : decorative(widget.IMG, { x: at(CAR.x), y: px(CAR.y), w: px(Math.round(312 * CAR.scale)), h: px(Math.round(144 * CAR.scale)), src: carImage(), auto_scale: true })
       if (name) refs[slot].setProperty(prop.VISIBLE, false)
     }
-    const text = (x, y, width, size, color, side) => decorative(widget.TEXT, {
-      x: px(x), y: px(y), w: px(width), h: px(size + 12), text_size: px(size), color, text: '',
-      align_h: side === undefined ? align.CENTER_H : side, align_v: align.CENTER_V
-    })
-    refs.pct = text(266, 22, 130, 50, COLORS.GRAY)
-    refs.bolt = decorative(widget.IMG, { x: px(394), y: px(40), w: px(28), h: px(28), src: 'bolt_v_28.png' })
-    refs.km = text(266, 82, 150, 27, COLORS.TEXT)
-    decorative(widget.FILL_RECT, { x: px(BAR.x), y: px(BAR.y), w: px(BAR.w), h: px(BAR.h), radius: px(4), color: 0x2a2d31 })
-    refs.bar = decorative(widget.FILL_RECT, { x: px(BAR.x), y: px(BAR.y), w: px(12), h: px(BAR.h), radius: px(4), color: COLORS.GREEN })
-    refs.limit = decorative(widget.FILL_RECT, { x: px(BAR.x), y: px(BAR.y - 4), w: px(3), h: px(BAR.h + 8), color: COLORS.TEXT })
-    refs.state = text(24, 152, 300, 23, COLORS.GRAY, align.LEFT)
-    refs.data = text(300, 153, 116, 20, COLORS.GRAY, align.RIGHT)
-    SHORTCUTS.forEach(([name, screen, icon, size], n) => {
-      const x = 20 + n * 136
+    for (const name of ['pct', 'km', 'state']) {
+      refs[name] = decorative(widget.TEXT, { x: at(12), y: px(LINE.y), w: px(LINE.w), h: px(LINE.h), text_size: px(24), color: COLORS.GRAY, text: '', align_h: align.CENTER_H, align_v: align.CENTER_V })
+    }
+    decorative(widget.FILL_RECT, { x: at(BAR.x), y: px(BAR.y), w: px(BAR.w), h: px(BAR.h), radius: px(4), color: 0x48484c })
+    refs.bar = decorative(widget.FILL_RECT, { x: at(BAR.x), y: px(BAR.y), w: px(12), h: px(BAR.h), radius: px(4), color: COLORS.GREEN })
+    refs.limit = decorative(widget.FILL_RECT, { x: at(BAR.x), y: px(BAR.y - 4), w: px(3), h: px(BAR.h + 8), color: COLORS.TEXT })
+    SHORTCUTS.forEach(([screen, icon], n) => {
+      const x = 66 + n * 104
       createWidget(widget.BUTTON, {
-        x: px(x), y: px(194), w: px(128), h: px(78), radius: px(26), normal_color: COLORS.CIRCLE, press_color: 0x3a3a3c, text: '', click_func: () => open(screen)
+        x: at(x), y: px(198), w: px(68), h: px(68), radius: px(34), normal_color: 0x48484c, press_color: 0x636366, text: '', click_func: () => open(screen)
       })
-      const image = decorative(widget.IMG, { x: px(x + (128 - size) / 2), y: px(219 - size / 2), w: px(size), h: px(size), src: icon, auto_scale: true })
-      const label = text(x, 237, 128, 18, COLORS.TEXT)
-      label.setProperty(prop.TEXT, t(name))
-      if (screen === 3) Object.assign(refs, { prepare: label, prepareIcon: image })
+      const image = decorative(widget.IMG, { x: at(x + 17), y: px(215), w: px(34), h: px(34), src: icon, auto_scale: true })
+      if (screen === 3) refs.prepareIcon = image
     })
     paint()
   },

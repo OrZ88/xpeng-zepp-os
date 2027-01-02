@@ -31,5 +31,5 @@ export function deleteWidget(w) {
   w.deleted = true
 }
 
-export const getAppWidgetSize = () => ({ w: R().width - 40, h: 190, margin: 20, radius: 36 })
+export const getAppWidgetSize = () => ({ w: Math.round(R().width * 0.85), h: 190, margin: Math.round(R().width * 0.075), radius: 36 })
 export const setAppWidgetSize = ({ h }) => { R().cardHeight = h }

@@ -134,8 +134,11 @@ animation is the charging cable, 12 frames swapped while that screen is visible.
 `programar` writes the climate schedules of the car through the integration
 (`xpeng.create_hvac_schedule`, `xpeng.update_hvac_schedule`). The app makes
 **one** one-time schedule (no days of the week), keeps its number on the phone and
-reuses it; any other schedule is never touched. Removing it only disables it. The start is the chosen hour minus 20 minutes, because those
-schedules know when to start, not when to finish, and carry no temperature.
+reuses it; any other schedule is never touched. Removing it only disables it. Those schedules know when to start, not when to finish, and carry no temperature, so
+the watch works out the start (`minutesBefore` in `lib/format.js`): 4 minutes plus 1.5 for
+each degree to go, between 5 and 25. The rule comes from a month of a real G6 in winter,
+mostly driving. The temperature inside at that hour is an estimate: the car cools down
+towards some 13 °C while it waits. The phone keeps the hour that was asked for.
 
 ## Warnings
 
@@ -160,8 +163,8 @@ season with every read, and an answer asked for the other season is dropped.
 
 | | Without a script (default) | With the script of that season |
 | --- | --- | --- |
-| Heat / Cool | `climate.turn_on`, `climate.set_temperature`, driver seat at its maximum | `script.turn_on` with `variables: { temperature }` |
-| Stop | `climate.turn_off`, driver seat `Off` | stop script if set, else `script.turn_off` |
+| Heat / Cool | `climate.turn_on`, `climate.set_temperature`, the seats as last left (the driver's at its maximum the first time) | `script.turn_on` with `variables: { temperature, seats }` |
+| Stop | `climate.turn_off`, those seats `Off` | stop script if set, else `script.turn_off` |
 | "Running" state | climate state is not `off` | state of the script entity |
 
 `docs/heating-script.md` shows complete example scripts.

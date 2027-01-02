@@ -12,6 +12,16 @@ import { seasonTemp } from '../../lib/prefs.js'
 
 const none = (v) => v === null || v === undefined
 
+// What goes with the climate: the seats as they were last left
+const NAMES = { asiento_conductor: 'seat_driver', ventila_conductor: 'seat_driver', asiento_pasajero: 'seat_passenger', ventila_pasajero: 'seat_passenger', asiento_tras_izq: 'seat_rear', asiento_tras_der: 'seat_rear', volante: 'wheel' }
+function seatsText(ctx) {
+  const last = ctx.seatsNow()
+  if (!last) return ctx.t('with_seats')
+  const on = Object.keys(last).filter((key) => last[key] !== 'Off').map((key) => ctx.t(NAMES[key]))
+  const names = on.filter((name, n) => on.indexOf(name) === n)
+  return names.length ? names.join(' + ') : ctx.t('no_seats')
+}
+
 export function create(ctx, i) {
   const t = ctx.t
 
@@ -21,7 +31,7 @@ export function create(ctx, i) {
   const car = createCar(ctx, i, { x: 84, y: 200, only: 'climate' })
   const degrees = createText(ctx, i, { x: 0, y: 72, w: 480, h: 88, size: 76, color: COLORS.ORANGE, text: '--°' })
   const phrase = createText(ctx, i, { x: 40, y: 158, w: 400, h: 34, size: 23, text: '' })
-  const stop = createPill(ctx, i, { x: 175, y: 362, w: 130, h: 56, size: 23, text: t('stop'), onTap: () => ctx.send('preparar_parar', { season: ctx.prefs.season }, { label: stop[1] }) })
+  const stop = createPill(ctx, i, { x: 175, y: 362, w: 130, h: 56, size: 23, text: t('stop'), onTap: () => ctx.send('preparar_parar', ctx.prepareValue(), { label: stop[1] }) })
 
   // ---- Quiet ----
   const clock = createClock(ctx, i, 28)
@@ -33,7 +43,7 @@ export function create(ctx, i) {
       onTap: () => {
         if (season !== ctx.prefs.season) return
         if (ctx.prepareState(ctx.data.clima) !== 'off') return ctx.notice(t('no_data_yet'))
-        ctx.send('preparar', { season, temp: seasonTemp(ctx.prefs) }, refs)
+        ctx.send('preparar', ctx.prepareValue(), refs)
       }
     })
     refs.name = t(text)
@@ -78,7 +88,7 @@ export function create(ctx, i) {
     put(interior, prop.TEXT, `${t('inside')} · ${insideTempText(c.actual, ctx.lang)}`)
     put(goal, prop.TEXT, t('to_temp', { temp: targetTempText(wanted, ctx.lang) }))
     const hour = readyHour(d.programa)
-    put(note, prop.TEXT, hour ? t('programmed', { time: hourText(hour) }) : t('with_seats'))
+    put(note, prop.TEXT, hour ? t('programmed', { time: hourText(hour) }) : seatsText(ctx))
     put(note, prop.COLOR, hour ? color : COLORS.GRAY)
   }
 

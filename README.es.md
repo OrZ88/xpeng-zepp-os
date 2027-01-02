@@ -315,9 +315,11 @@ En **Personalizar** está el resto:
 
 - **A una hora**: el coche se prepara solo para esa hora, una vez. Usa las
   programaciones de clima del propio coche a través de la integración (una suya, de un
-  solo uso; las tuyas no se tocan) y empieza 20 minutos antes, que es
-  una estimación. Esas programaciones no llevan temperatura: usa la del coche.
-- **Asientos**, uno a uno: cada toque pasa al nivel siguiente. En invierno, los
+  solo uso; las tuyas no se tocan) y empieza con la antelación que hace
+  falta según los grados que falten: unos 7 minutos para 2 grados, 25 como mucho. Es una
+  estimación, sacada de un G6 real en invierno. Esas programaciones no llevan temperatura: usa la del coche.
+- **Asientos**, uno a uno: cada toque pasa al nivel siguiente, y **Calentar** y
+  **Enfriar** repiten lo último que elegiste. En invierno, los
   cuatro asientos calefactados y el volante; en verano, los dos delanteros.
 - Desempañar **Delante** y **Detrás** en invierno; **Máx. frío** en verano.
 
@@ -439,8 +441,8 @@ no se envía nada.
 ## Calentar y enfriar: con o sin tus propios scripts
 
 Sin scripts (lo normal), **Calentar** y **Enfriar** encienden el clima, ponen la
-temperatura elegida en el móvil y el asiento del conductor al máximo de
-calefacción o ventilación; **Parar** apaga las dos cosas. **En este modo nada se
+temperatura elegida en el móvil y los asientos como los dejaste la última
+vez (la primera, el del conductor al máximo); **Parar** lo apaga todo. **En este modo nada se
 apaga solo**: acuérdate de tocar **Parar**.
 
 Con tus propios scripts de Home Assistant decides qué pasa y cuánto dura, por
@@ -449,12 +451,11 @@ ejemplo 15 minutos y apagar. Hay ejemplos completos en
 
 ## La tarjeta rápida
 
-La tarjeta muestra, sobre la misma foto del coche, la última batería, autonomía, estado del cierre y hora
-del dato que la app guardó en el reloj. No puede hablar con el móvil (así
-funcionan las tarjetas de Zepp OS), por eso siempre enseña la hora del dato:
-si es vieja, abre la app para refrescar. **Abrir**, **Calentar** y
-**Cargar** te llevan a esa pantalla de la app, donde tocas para hacerlo: la tarjeta
-nunca envía órdenes.
+La tarjeta muestra, sobre la misma foto del coche, la última batería, autonomía y estado del cierre
+que la app guardó en el reloj. No puede hablar con el móvil (así
+funcionan las tarjetas de Zepp OS), por eso avisa en naranja cuando el dato es viejo:
+abre la app para refrescar. Los tres botones redondos (abrir la app, calentar o enfriar,
+cargar) te llevan a esa pantalla, donde tocas para hacerlo: la tarjeta nunca envía órdenes.
 
 ## Privacidad
 

@@ -8,9 +8,9 @@ independent.
 
 | | What the app sends, in this order |
 | --- | --- |
-| **Heat** | `climate.turn_on`, `climate.set_temperature` with the temperature chosen on the watch, and the driver seat heating at `Heat 3` |
-| **Cool** | The same, with the driver seat ventilation at `Ventilation 3` |
-| **Stop** | `climate.turn_off` and that seat to `Off` |
+| **Heat** | `climate.turn_on`, `climate.set_temperature` with the temperature chosen on the watch, and the seats and the wheel as you last left them in **Seats** (until you touch them, the driver seat at `Heat 3`) |
+| **Cool** | The same, with the ventilation of the front seats (until you touch them, the driver's at `Ventilation 3`) |
+| **Stop** | `climate.turn_off` and those seats to `Off` |
 | The button shows | **Stop** while the climate is anything other than `off` |
 
 **Nothing turns off by itself in this mode.** The climate stays on until you
@@ -20,9 +20,15 @@ press **Stop** or the car decides to end it. Use a script if you want a timer.
 
 | | What the app sends |
 | --- | --- |
-| **Heat** / **Cool** | `script.turn_on` on the script of the season, with the variable `temperature` |
+| **Heat** / **Cool** | `script.turn_on` on the script of the season, with the variables `temperature` and, once you have used **Seats**, `seats` |
 | **Stop** | `script.turn_on` on its stop script, or `script.turn_off` on the main one if the stop script is empty |
 | The button shows | **Stop** while the script entity is `on` |
+
+`seats` has the level of each one: `{ driver, passenger, rear_left, rear_right, wheel }`
+in winter (`Off`, `Heat 1` to `Heat 3`; the wheel `Off`, `Low`, `Medium`, `High`) and
+`{ driver, passenger }` in summer (`Off`, `Ventilation 1` to `Ventilation 3`). A script that
+ignores it keeps working as before. To use it, for example for the driver:
+`option: "{{ (seats | default({'driver': 'Heat 3'})).get('driver', 'Off') }}"`.
 
 Two consequences:
 

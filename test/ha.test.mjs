@@ -256,6 +256,21 @@ test('prepare without a script: climate, temperature and driver seat, in that or
   ])
 })
 
+test('prepare repeats the seats of the last time, and only those', () => {
+  const seats = { asiento_conductor: 'Off', asiento_pasajero: 'Heat 2', asiento_tras_izq: 'Off', asiento_tras_der: 'Off', volante: 'Low' }
+  const value = { season: 'winter', temp: 23, seats }
+  assert.deepEqual(translateAction('preparar', value, WITH_COOL)[0].body.variables, {
+    temperature: 23, seats: { driver: 'Off', passenger: 'Heat 2', rear_left: 'Off', rear_right: 'Off', wheel: 'Low' }
+  })
+  const orders = (action, v) => translateAction(action, v, NO_SCRIPT).filter((c) => c.domain === 'select').map((c) => [c.body.entity_id, c.body.option])
+  assert.deepEqual(orders('preparar', value), [['select.xpeng_123456_passenger_seat_heating', 'Heat 2'], ['select.xpeng_123456_steering_wheel_heating', 'Low']])
+  assert.deepEqual(orders('preparar_parar', value), [['select.xpeng_123456_passenger_seat_heating', 'Off'], ['select.xpeng_123456_steering_wheel_heating', 'Off']])
+  assert.deepEqual(orders('preparar', { season: 'summer', temp: 20, seats: { ventila_conductor: 'Off', ventila_pasajero: 'Off' } }), [], 'all off: only the climate')
+  for (const bad of [{ claxon: 'Heat 1' }, { asiento_conductor: 'Heat 9' }, { ventila_conductor: 'Ventilation 1' }, { constructor: 'Off' }]) {
+    assert.throws(() => translateAction('preparar', { season: 'winter', temp: 23, seats: bad }, WITH_COOL), /nivel/)
+  }
+})
+
 test('prepare rejects odd seasons and temperatures', () => {
   for (const v of [null, {}, { season: 'spring', temp: 20 }]) assert.throws(() => translateAction('preparar', v, SETTINGS), /estacion/)
   for (const temp of [undefined, null, '20', NaN]) assert.throws(() => translateAction('preparar', { season: 'winter', temp }, SETTINGS), /valor/)
@@ -338,6 +353,9 @@ test('schedule: the watch gets the hour and if it is on, only of its own', async
   assert.deepEqual(await read([WEEKLY], ''), { hora: null, activa: false })
   assert.deepEqual(await read([WEEKLY, ONCE], ''), { hora: null, activa: false })
   assert.deepEqual(await read([WEEKLY, ONCE], '41'), { hora: '06:10', activa: false })
+  const kept = async (programa_lista) => (await readGroup({ fetchImpl: fakeFetch(schedules([ONCE])), settings: Object.assign({ programa_id: '41', programa_lista }, SETTINGS), group: 'clima' })).data.programa.lista
+  assert.equal(await kept('06:10 06:30'), '06:30')
+  assert.equal(await kept('05:00 05:20'), undefined, 'the start was changed somewhere else')
 })
 
 test('without a heating script the climate is asked once, not twice', async () => {

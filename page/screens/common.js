@@ -6,7 +6,6 @@
 import { createWidget, widget, prop, align, text_style } from '@zos/ui'
 import { px } from '@zos/utils'
 import { COLORS } from '../../lib/format.js'
-import { seasonTemp } from '../../lib/prefs.js'
 
 const DESIGN = 480
 
@@ -185,8 +184,8 @@ export function createPrepare(ctx, i, cfg) {
       onTap: () => {
         if (season !== ctx.prefs.season) return // in case a hidden button got the tap
         const state = ctx.prepareState(ctx.data.principal)
-        if (state === 'on') ctx.send('preparar_parar', { season }, refs)
-        else if (state === 'off') ctx.send('preparar', { season, temp: seasonTemp(ctx.prefs) }, refs)
+        if (state === 'on') ctx.send('preparar_parar', ctx.prepareValue(), refs)
+        else if (state === 'off') ctx.send('preparar', ctx.prepareValue(), refs)
         else ctx.notice(ctx.t('no_data_yet'))
       }
     }))

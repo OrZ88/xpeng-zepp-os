@@ -1,6 +1,6 @@
 {
   "name": "xpeng-zepp-os",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Unofficial Zepp OS app to view and control an XPENG car through Home Assistant",
   "main": "app.js",
   "type": "module",

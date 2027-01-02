@@ -17,7 +17,7 @@ import {
   SEAT_OPTIONS,
   WHEEL_OPTIONS,
   COLORS,
-  carState, openText, stateBits, plugState, preparing, followRise, riseLevel, riseEnd, addMinutes, hourText, readyHour
+  carState, openText, stateBits, plugState, preparing, followRise, riseLevel, riseEnd, addMinutes, hourText, readyHour, minutesTo, minutesBefore
 } from '../lib/format.js'
 
 test('odometer with thousands grouping per language', () => {
@@ -131,15 +131,15 @@ test('the line says up to two things', () => {
   assert.deepEqual(stateBits({ calentando: 'off', cargando: 'off' }, 'winter', 20, now, 'es'), [])
 })
 
-test('the temperature is followed: no time until there is something to go by, one notice', () => {
+test('the temperature is followed: the usual time first, then the real one, one notice', () => {
   const at = (actual) => ({ calentando: 'on', clima: { estado: 'heat_cool', actual, objetivo: 23 } })
   const M = 60000
   const T0 = new Date(2027, 0, 2, 10, 24).getTime()
   let r = followRise(null, at(6), 'winter', 20, T0)
-  assert.equal(riseEnd(r, 6, 23, T0 + M, 'es'), null)
+  assert.equal(riseEnd(r, 6, 23, T0 + M, 'es'), '23° a las 10:49') // the usual time for 17 degrees
   r = followRise(r, at(11), 'winter', 20, T0 + 4 * M)
   assert.equal(r.from, 6)
-  assert.equal(riseEnd(r, 11, 23, T0 + 4 * M, 'es'), '23° a las 10:37') // 5 degrees in 4 min, 12 to go
+  assert.equal(riseEnd(r, 11, 23, T0 + 4 * M, 'es'), '23° a las 10:46') // 5 degrees in 4 min; the 12 to go are slower
   assert.equal(Math.round(riseLevel(r, 11, 23)), 29)
   assert.ok(!r.tell)
   r = followRise(r, at(22.6), 'winter', 20, T0 + 14 * M)
@@ -152,6 +152,21 @@ test('the temperature is followed: no time until there is something to go by, on
   assert.equal(riseLevel(c, 27, 20), 50)
   assert.ok(riseEnd(c, 27, 20, T0 + 5 * M, 'es'))
   assert.equal(riseEnd(c, 36, 20, T0 + 5 * M, 'es'), null, 'going the wrong way')
+})
+
+test('how long it takes: by the degrees to go, never a fixed time', () => {
+  assert.deepEqual([[22, 20], [22, 14], [22, 8], [22, 22], [20, 34], [22, null]].map(([goal, inside]) => minutesTo(goal, inside)), [7, 16, 25, 5, 25, 20])
+  const now = new Date(2027, 0, 2, 23, 0).getTime()
+  const before = (hour, inside, season = 'winter') => minutesBefore(hour, 22, inside, season, now)
+  assert.equal(before('23:10', 20), 7, 'in a while: as it is now')
+  assert.equal(before('07:00', 20), 14, 'tomorrow: it will have cooled down')
+  assert.equal(before('07:00', 8), 25, 'already colder than the garage: as it is')
+  assert.equal(before('23:10', 23), 5, 'warmer than wanted')
+  assert.equal(before('07:00', 30, 'summer'), 16)
+  assert.equal(before('07:00', null), 20)
+  assert.equal(readyHour({ hora: '07:46', activa: true, lista: '08:00' }), '08:00')
+  assert.equal(readyHour({ hora: '07:40', activa: true }), '08:00')
+  assert.equal(readyHour({ hora: '07:46', activa: false, lista: '08:00' }), null)
 })
 
 test('hours around midnight', () => {

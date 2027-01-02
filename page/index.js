@@ -156,6 +156,19 @@ Page(
       // Is the car being prepared? The same answer on every screen
       ctx.prepareState = preparing
 
+      // The seats as they were last left, one set per season: Heat and Cool repeat them
+      const seats = ctx.loadCache('seats') || {}
+      ctx.keepSeats = (levels) => {
+        if (ctx.demo) return
+        seats[ctx.prefs.season] = levels
+        ctx.saveCache('seats', seats)
+      }
+      ctx.seatsNow = () => seats[ctx.prefs.season]
+      ctx.prepareValue = () => {
+        const last = ctx.seatsNow()
+        return Object.assign({ season: ctx.prefs.season, temp: seasonTemp(ctx.prefs) }, last ? { seats: last } : {})
+      }
+
       // How the temperature inside is going, kept to guess when it will be there.
       // A vibration when it arrives, only with the app open.
       try {

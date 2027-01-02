@@ -310,9 +310,11 @@ to appear.
 
 - **At a time**: the car prepares itself for that time, once. It uses the climate
   schedules of the car through the integration (one of its own, for one time; yours
-  are never touched) and starts 20 minutes before, an estimate. The
+  are never touched) and starts as early as needed for the degrees to go: some 7 minutes for 2 degrees,
+  25 at most. It is an estimate, from a real G6 in winter. The
   schedules of the car have no temperature: it uses its own.
-- **Seats**, one by one: every tap moves to the next level. In winter, the four
+- **Seats**, one by one: every tap moves to the next level, and **Heat** and **Cool**
+  repeat the last choice. In winter, the four
   seat heaters and the steering wheel; in summer, the two front seats.
 - **Front** and **Rear** defrost in winter, **Max cold** in summer.
 
@@ -435,8 +437,8 @@ on your car: if an entity is missing, its place on the watch shows `--` or
 ## Heating and cooling: with or without your own scripts
 
 Without scripts (the default), **Heat** and **Cool** turn on the climate,
-set the temperature you chose on the phone and put the driver seat at full
-heating or ventilation; **Stop** turns both off. **Nothing turns off by
+set the temperature you chose on the phone and put the seats as you
+last left them (the first time, the driver's at full); **Stop** turns everything off. **Nothing turns off by
 itself in this mode**: remember to press **Stop**.
 
 With your own Home Assistant scripts you decide what happens and for how
@@ -445,11 +447,11 @@ long, for example 15 minutes and off. Complete examples are in
 
 ## The quick card
 
-The card shows the last battery, range, lock state and data time that the
+The card shows the last battery, range, and lock state that the
 app saved on the watch, on the same picture of the car. Cards cannot talk to the phone (that is how Zepp OS
-cards work), which is why it always shows the data time: if it is old, open
-the app to refresh. **Open**, **Heat** and **Charge** take you to that screen of the
-app, where you tap to do it: the card never sends orders.
+cards work): when the data is old it says so in orange, and opening the app refreshes it.
+The three round buttons (open the app, heat or cool, charge) take you to that screen,
+where you tap to do it: the card never sends orders.
 
 ## Privacy
 

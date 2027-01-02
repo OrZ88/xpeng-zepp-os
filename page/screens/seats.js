@@ -26,7 +26,11 @@ function seatButton(ctx, i, cfg) {
   refs.onTap = () => {
     const current = (ctx.data.asientos || {})[cfg.key]
     if (current === null || current === undefined) return notice(ctx, ctx.t('no_data_yet'))
-    ctx.send(cfg.action, cfg.value(current), refs)
+    if (ctx.state.busy) return ctx.send(cfg.action, null, refs) // it only tells why not
+    const value = cfg.value(current)
+    // Heat (or Cool) does this again the next time: what is on the screen after the tap
+    ctx.keepSeats(Object.assign(cfg.all(), { [cfg.key]: value.nivel }))
+    ctx.send(cfg.action, value, refs)
   }
   refs.paint = (d) => {
     const known = d !== null && d !== undefined
@@ -40,13 +44,14 @@ function seatButton(ctx, i, cfg) {
 export function create(ctx, i) {
   const t = ctx.t
   const clock = createClock(ctx, i, 14)
+  const all = () => Object.keys(seats).reduce((out, key) => Object.assign(out, { [key]: (ctx.data.asientos || {})[key] || 'Off' }), {})
   const heated = (key, plaza, name, cx, cy, labelY) => seatButton(ctx, i, {
-    key, name: t(name), cx, cy, labelY, color: COLORS.ORANGE, options: SEAT_OPTIONS, size: 48, dy: 22,
+    all, key, name: t(name), cx, cy, labelY, color: COLORS.ORANGE, options: SEAT_OPTIONS, size: 48, dy: 22,
     iconOff: 'car-seat-heater_b_48.png', iconOn: 'car-seat-heater_n_48.png',
     action: 'asiento', value: (current) => ({ plaza, nivel: nextSeat(current) })
   })
   const cooled = (key, plaza, name, cx) => seatButton(ctx, i, {
-    key, name: t(name), cx, cy: 222, labelY: 132, color: COLORS.BLUE, options: VENT_OPTIONS, size: 48, dy: 22,
+    all, key, name: t(name), cx, cy: 222, labelY: 132, color: COLORS.BLUE, options: VENT_OPTIONS, size: 48, dy: 22,
     iconOff: 'car-seat-cooler_b_48.png', iconOn: 'car-seat-cooler_a_48.png',
     action: 'ventilar', value: (current) => ({ plaza, nivel: nextVent(current) })
   })
@@ -60,7 +65,7 @@ export function create(ctx, i) {
         asiento_tras_der: heated('asiento_tras_der', 'trasero_der', 'seat_rear', 340, 306, 364),
         // Wheel: Off -> Low -> Medium -> High
         volante: seatButton(ctx, i, {
-          key: 'volante', name: '', cx: 240, cy: 222, labelY: 280, color: COLORS.ORANGE, options: WHEEL_OPTIONS, size: 48, dy: 22,
+          all, key: 'volante', name: '', cx: 240, cy: 222, labelY: 280, color: COLORS.ORANGE, options: WHEEL_OPTIONS, size: 48, dy: 22,
           iconOff: 'steering_b_48.png', iconOn: 'steering_n_48.png',
           action: 'volante', value: (current) => ({ nivel: nextWheel(current) })
         })
@@ -69,9 +74,9 @@ export function create(ctx, i) {
   function paint(d) {
     for (const key of Object.keys(seats)) seats[key].paint((d || {})[key])
   }
-  const all = Object.values(seats)
+  const list = Object.values(seats)
   return {
     clock, paint, back: { x: 186, y: 398, w: 108, h: 50 },
-    widgets: () => [clock, ...widgetsOf(all), ...all.reduce((out, b) => out.concat(b.bars), [])]
+    widgets: () => [clock, ...widgetsOf(list), ...list.reduce((out, b) => out.concat(b.bars), [])]
   }
 }
