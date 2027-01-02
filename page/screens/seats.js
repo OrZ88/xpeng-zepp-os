@@ -1,88 +1,77 @@
-// Customize: seat by seat (and wheel in winter), opened from Climate.
-// Every tap moves to the next level
-// Unknown state: "--" and a tap sends nothing
-import { createRoundButton, paintRoundButton, showButton, createClock, bySeason } from './common.js'
+// Seat by seat (and the wheel in winter), opened from Customize. The three bars
+// are the level; every tap moves to the next one.
+// Unknown state: a dash and a tap sends nothing
+import { createWidget, widget, prop } from '@zos/ui'
+import { px } from '@zos/utils'
+import { put, createRoundButton, paintRoundButton, createText, createClock, widgetsOf } from './common.js'
 import { notice } from './layers.js'
-import { COLORS, seatLevelText, wheelLevelText, ventLevelText, nextSeat, nextWheel, nextVent } from '../../lib/format.js'
+import { COLORS, SEAT_OPTIONS, VENT_OPTIONS, WHEEL_OPTIONS, levelOf, nextSeat, nextWheel, nextVent } from '../../lib/format.js'
+
+const D = 112
+const DARK_BAR = 0x4b5159
 
 function seatButton(ctx, i, cfg) {
-  const refs = createRoundButton(
-    ctx,
-    i,
-    Object.assign({ iconSize: 48, iconDy: 18, textDy: 70, textSize: 17, icon: cfg.iconOff }, cfg, {
-      onTap: () => refs.onTap()
-    })
-  )
-
+  const x = cfg.cx - D / 2
+  const y = cfg.cy - D / 2
+  const refs = createRoundButton(ctx, i, { x, y, d: D, iconSize: cfg.size || 56, iconDy: cfg.dy || 18, icon: cfg.iconOff, onTap: () => refs.onTap() })
+  const barAt = (n, color) => ({ x: i * ctx.W + px(cfg.cx - 27 + n * 19), y: px(cfg.cy + 28), w: px(15), h: px(6), radius: px(3), color })
+  const bars = [0, 1, 2].map((n) => {
+    const w = createWidget(widget.FILL_RECT, barAt(n, DARK_BAR))
+    w.setEnable(false)
+    return w
+  })
+  // The "…" of an order shows in the name
+  refs.label = createText(ctx, i, { x: cfg.cx - 70, y: cfg.labelY, w: 140, h: 26, size: 18, color: COLORS.GRAY, text: '' })
+  refs.bars = bars
   refs.onTap = () => {
     const current = (ctx.data.asientos || {})[cfg.key]
     if (current === null || current === undefined) return notice(ctx, ctx.t('no_data_yet'))
     ctx.send(cfg.action, cfg.value(current), refs)
   }
-
   refs.paint = (d) => {
-    if (d === null || d === undefined) {
-      paintRoundButton(refs, { icon: cfg.iconOff, text: '--', textColor: COLORS.TEXT })
-    } else {
-      const on = d !== 'Off'
-      paintRoundButton(refs, { icon: on ? cfg.iconOn : cfg.iconOff, text: cfg.textOf(d, ctx.lang), textColor: on ? cfg.colorText : COLORS.TEXT })
-    }
+    const known = d !== null && d !== undefined
+    const level = known ? levelOf(cfg.options, d) : 0
+    paintRoundButton(refs, { icon: level ? cfg.iconOn : cfg.iconOff, text: known ? cfg.name : `${cfg.name} --`.trim() })
+    bars.forEach((w, n) => put(w, prop.MORE, barAt(n, n < level ? cfg.color : DARK_BAR)))
   }
   return refs
 }
 
 export function create(ctx, i) {
-  const clock = createClock(ctx, i)
-
-  const heated = (key, plaza, x, y) =>
-    seatButton(ctx, i, {
-      key, x, y, d: 108, text: '--', colorText: COLORS.ORANGE,
-      iconOff: 'car-seat-heater_b_48.png', iconOn: 'car-seat-heater_n_48.png',
-      action: 'asiento', value: (current) => ({ plaza, nivel: nextSeat(current) }), textOf: seatLevelText
-    })
-  const cooled = (key, plaza, x) =>
-    seatButton(ctx, i, {
-      key, x, y: 186, d: 108, text: '--', colorText: COLORS.BLUE,
-      iconOff: 'car-seat-cooler_b_48.png', iconOn: 'car-seat-cooler_a_48.png',
-      action: 'ventilar', value: (current) => ({ plaza, nivel: nextVent(current) }), textOf: ventLevelText
-    })
-
-  const winter = () => ({
-    asiento_conductor: heated('asiento_conductor', 'conductor', 74, 86),
-    asiento_pasajero: heated('asiento_pasajero', 'pasajero', 298, 86),
-    asiento_tras_izq: heated('asiento_tras_izq', 'trasero_izq', 74, 286),
-    asiento_tras_der: heated('asiento_tras_der', 'trasero_der', 298, 286),
-    // Wheel: Off -> Low -> Medium -> High
-    volante: seatButton(ctx, i, {
-      key: 'volante', x: 186, y: 186, d: 108, text: '--', colorText: COLORS.ORANGE,
-      iconOff: 'steering_b_48.png', iconOn: 'steering_n_48.png',
-      action: 'volante', value: (current) => ({ nivel: nextWheel(current) }), textOf: wheelLevelText
-    })
+  const t = ctx.t
+  const clock = createClock(ctx, i, 14)
+  const heated = (key, plaza, name, cx, cy, labelY) => seatButton(ctx, i, {
+    key, name: t(name), cx, cy, labelY, color: COLORS.ORANGE, options: SEAT_OPTIONS, size: 48, dy: 22,
+    iconOff: 'car-seat-heater_b_48.png', iconOn: 'car-seat-heater_n_48.png',
+    action: 'asiento', value: (current) => ({ plaza, nivel: nextSeat(current) })
+  })
+  const cooled = (key, plaza, name, cx) => seatButton(ctx, i, {
+    key, name: t(name), cx, cy: 222, labelY: 132, color: COLORS.BLUE, options: VENT_OPTIONS, size: 48, dy: 22,
+    iconOff: 'car-seat-cooler_b_48.png', iconOn: 'car-seat-cooler_a_48.png',
+    action: 'ventilar', value: (current) => ({ plaza, nivel: nextVent(current) })
   })
   // Only the two front seats are ventilated
-  const summer = () => ({
-    ventila_conductor: cooled('ventila_conductor', 'conductor', 98),
-    ventila_pasajero: cooled('ventila_pasajero', 'pasajero', 274)
-  })
-  const sets = bySeason(ctx, { winter, summer })
-  sets.now()
+  const seats = ctx.prefs.season === 'summer'
+    ? { ventila_conductor: cooled('ventila_conductor', 'conductor', 'seat_driver', 140), ventila_pasajero: cooled('ventila_pasajero', 'pasajero', 'seat_passenger', 340) }
+    : {
+        asiento_conductor: heated('asiento_conductor', 'conductor', 'seat_driver', 140, 140, 56),
+        asiento_pasajero: heated('asiento_pasajero', 'pasajero', 'seat_passenger', 340, 140, 56),
+        asiento_tras_izq: heated('asiento_tras_izq', 'trasero_izq', 'seat_rear', 140, 306, 364),
+        asiento_tras_der: heated('asiento_tras_der', 'trasero_der', 'seat_rear', 340, 306, 364),
+        // Wheel: Off -> Low -> Medium -> High
+        volante: seatButton(ctx, i, {
+          key: 'volante', name: '', cx: 240, cy: 222, labelY: 280, color: COLORS.ORANGE, options: WHEEL_OPTIONS, size: 48, dy: 22,
+          iconOff: 'steering_b_48.png', iconOn: 'steering_n_48.png',
+          action: 'volante', value: (current) => ({ nivel: nextWheel(current) })
+        })
+      }
 
   function paint(d) {
-    d = d || {}
-    const now = sets.now()
-    for (const season of Object.keys(sets.made)) {
-      const set = sets.made[season]
-      for (const key of Object.keys(set)) showButton(set[key], set === now)
-    }
-    for (const key of Object.keys(now)) now[key].paint(d[key])
+    for (const key of Object.keys(seats)) seats[key].paint((d || {})[key])
   }
-
-  const widgets = () => {
-    const out = [clock]
-    for (const season of Object.keys(sets.made)) {
-      for (const b of Object.values(sets.made[season])) out.push(b.button, b.icon, b.label)
-    }
-    return out.filter(Boolean)
+  const all = Object.values(seats)
+  return {
+    clock, paint, back: { x: 186, y: 398, w: 108, h: 50 },
+    widgets: () => [clock, ...widgetsOf(all), ...all.reduce((out, b) => out.concat(b.bars), [])]
   }
-  return { clock, paint, widgets }
 }

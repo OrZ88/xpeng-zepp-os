@@ -11,13 +11,13 @@ import {
   clampTemp,
   targetTempText,
   insideTempText,
-  seatLevelText,
-  wheelLevelText,
+  levelOf,
   nextSeat,
   nextWheel,
   SEAT_OPTIONS,
   WHEEL_OPTIONS,
-  COLORS
+  COLORS,
+  carState, openText, stateBits, plugState, preparing, followRise, riseLevel, riseEnd, addMinutes, hourText, readyHour
 } from '../lib/format.js'
 
 test('odometer with thousands grouping per language', () => {
@@ -93,22 +93,75 @@ test('interior temperature per language', () => {
   assert.equal(insideTempText(null, 'es'), '-- °C')
 })
 
-test('seat and wheel levels in both languages', () => {
-  assert.equal(seatLevelText('Off', 'en'), 'Off')
-  assert.equal(seatLevelText('Off', 'es'), 'Apagado')
-  assert.equal(seatLevelText('Heat 1', 'en'), 'Level 1')
-  assert.equal(seatLevelText('Heat 2', 'es'), 'Nivel 2')
-  assert.equal(seatLevelText('Heat 3', 'es'), 'Nivel 3')
-  assert.equal(seatLevelText('anything', 'en'), 'Off')
-  assert.equal(wheelLevelText('Low', 'es'), 'Bajo')
-  assert.equal(wheelLevelText('Low', 'en'), 'Low')
-  assert.equal(wheelLevelText('Medium', 'es'), 'Medio')
-  assert.equal(wheelLevelText('Medium', 'en'), 'Med')
-  assert.equal(wheelLevelText('High', 'es'), 'Alto')
-  assert.equal(wheelLevelText('High', 'en'), 'High')
-  assert.equal(wheelLevelText('Off', 'es'), 'Apagado')
-  assert.deepEqual(SEAT_OPTIONS, ['Off', 'Heat 1', 'Heat 2', 'Heat 3'])
-  assert.deepEqual(WHEEL_OPTIONS, ['Off', 'Low', 'Medium', 'High'])
+test('levels as bars', () => {
+  assert.deepEqual(SEAT_OPTIONS.map((o) => levelOf(SEAT_OPTIONS, o)), [0, 1, 2, 3])
+  assert.equal(levelOf(WHEEL_OPTIONS, 'High'), 3)
+  assert.equal(levelOf(WHEEL_OPTIONS, 'anything'), 0)
+})
+
+test('the car shows everything at once; only heat and cool exclude each other', () => {
+  const d = { calentando: 'on', xguard: 'on', cargando: 'on', enchufado: 'on', puertas: 'on', abiertas: ['conductor', 'tras_izq'], maletero_abierto: 'on' }
+  const s = carState(d, 'winter')
+  assert.ok(s.heat && !s.cool && s.guard && s.open.lf && s.open.trunk && !s.open.rf && !s.open.rr && !s.open.hood)
+  assert.equal(s.plug, 'on')
+  assert.ok(carState(d, 'summer').cool)
+  assert.deepEqual(carState({}, 'winter'), { heat: false, cool: false, guard: false, open: { hood: false, lf: false, rf: false, rr: false, trunk: false, windows: false }, plug: null })
+  assert.equal(openText(d, 'es'), '3 abiertos')
+})
+
+test('plugged in is not charging; not known is not unplugged nor plugged', () => {
+  assert.equal(plugState({ cargando: 'off', enchufado: 'on', bateria: 60, limite: 80 }), 'in')
+  assert.equal(plugState({ cargando: 'off', enchufado: 'on', bateria: 80, limite: 80 }), 'end')
+  assert.equal(plugState({ cargando: 'off', enchufado: null }), null)
+})
+
+test('the climate of the car counts as preparing, whoever started it', () => {
+  assert.equal(preparing({ calentando: 'off', clima: { estado: 'heat_cool' } }), 'on')
+  assert.equal(preparing({ calentando: 'off', clima: { estado: 'off' } }), 'off')
+  assert.equal(preparing({ calentando: null, clima: null }), null)
+  assert.equal(preparing({}), null)
+})
+
+test('the line says up to two things', () => {
+  const now = new Date(2027, 0, 2, 11, 0).getTime()
+  const d = { calentando: 'on', clima: { estado: 'heat_cool', actual: 14.2, objetivo: 23 }, cargando: 'on', restante: 59 }
+  assert.deepEqual(stateBits(d, 'winter', 20, now, 'es').map((b) => b.text), ['14° → 23°', 'lista 11:59'])
+  assert.deepEqual(stateBits(Object.assign({ capo: 'on', maletero_abierto: 'on' }, d), 'winter', 20, now, 'es').map((b) => b.text), ['2 abiertos', '14° → 23°'])
+  assert.deepEqual(stateBits(Object.assign({ capo: 'on' }, d), 'winter', 20, now, 'es').map((b) => b.text), ['Capó abierto'])
+  assert.deepEqual(stateBits({ calentando: 'off', cargando: 'off' }, 'winter', 20, now, 'es'), [])
+})
+
+test('the temperature is followed: no time until there is something to go by, one notice', () => {
+  const at = (actual) => ({ calentando: 'on', clima: { estado: 'heat_cool', actual, objetivo: 23 } })
+  const M = 60000
+  const T0 = new Date(2027, 0, 2, 10, 24).getTime()
+  let r = followRise(null, at(6), 'winter', 20, T0)
+  assert.equal(riseEnd(r, 6, 23, T0 + M, 'es'), null)
+  r = followRise(r, at(11), 'winter', 20, T0 + 4 * M)
+  assert.equal(r.from, 6)
+  assert.equal(riseEnd(r, 11, 23, T0 + 4 * M, 'es'), '23° a las 10:37') // 5 degrees in 4 min, 12 to go
+  assert.equal(Math.round(riseLevel(r, 11, 23)), 29)
+  assert.ok(!r.tell)
+  r = followRise(r, at(22.6), 'winter', 20, T0 + 14 * M)
+  assert.ok(r.tell && r.done)
+  assert.ok(!followRise(r, at(23), 'winter', 20, T0 + 15 * M).tell, 'only once')
+  assert.equal(followRise(r, { calentando: 'off', clima: { estado: 'off', actual: 23 } }, 'winter', 20, T0 + 16 * M), null)
+  assert.ok(!followRise(null, at(23), 'winter', 20, T0).tell, 'already warm when first seen: nothing to tell')
+  // cooling goes down
+  const c = followRise(null, { calentando: 'on', clima: { estado: 'heat_cool', actual: 34, objetivo: 20 } }, 'summer', 20, T0)
+  assert.equal(riseLevel(c, 27, 20), 50)
+  assert.ok(riseEnd(c, 27, 20, T0 + 5 * M, 'es'))
+  assert.equal(riseEnd(c, 36, 20, T0 + 5 * M, 'es'), null, 'going the wrong way')
+})
+
+test('hours around midnight', () => {
+  assert.equal(addMinutes('00:10', -20), '23:50')
+  assert.equal(addMinutes('23:50', 20), '00:10')
+  assert.equal(addMinutes('nonsense', 5), null)
+  assert.equal(hourText('06:00'), '6:00')
+  assert.equal(hourText('00:10'), '0:10')
+  assert.equal(readyHour({ hora: '05:40', activa: true }), '06:00')
+  assert.equal(readyHour({ hora: '05:40', activa: false }), null)
 })
 
 test('level cycles with one tap', () => {

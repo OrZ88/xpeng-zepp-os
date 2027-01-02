@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.0 — 2027-01-02
+
+- **One picture for everything.** The car shows at once what is open, whether it is
+  plugged in or charging (the light runs through the cable to the port), whether
+  it is heating or cooling, and X-Guard. Same picture on Main, Charging, Climate and
+  the quick card.
+- **Climate** is one big button. While it works, a ring fills up with the temperature
+  inside and the hour it should be ready.
+- **Customize**: have the car ready **at a time** (new), the seats, defrost and
+  maximum cold. The target temperature is the one chosen on the phone.
+- **Charging** fills the car with its battery up to the limit, and its button is
+  always the one you need: charge, stop, open or close the port.
+- **Quick card**: picture of the car, limit, when the charge ends and three
+  shortcuts to the app. It still never sends orders.
+- The odometer is now on Warnings.
+- **Install with a QR code**, without building anything.
+
 ## 1.7.0 — 2027-01-02
 
 - Winter or summer, the temperature and **X-Guard on lock** are now chosen on the

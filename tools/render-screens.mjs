@@ -68,9 +68,8 @@ function widgetSvg({ type, o, p }, x0) {
     // TEXT: centered exactly like on the watch
     const text = p.TEXT !== undefined ? p.TEXT : o.text
     const color = hex(p.COLOR !== undefined ? p.COLOR : o.color)
-    const anchor = o.align_h === 0 ? 'start' : 'middle'
-    const tx = o.align_h === 0 ? x : x + o.w / 2
-    return `<text x="${tx}" y="${o.y + o.h / 2}" font-family="${FONT}" font-size="${o.text_size}" fill="${color}" text-anchor="${anchor}" dominant-baseline="central">${esc(text)}</text>`
+    const [anchor, tx] = o.align_h === 0 ? ['start', x] : o.align_h === 4 ? ['end', x + o.w] : ['middle', x + o.w / 2]
+    return `<text x="${tx}" y="${o.y + o.h / 2}" font-family="${FONT}" font-size="${o.text_size}" fill="${color}" text-anchor="${anchor}" dominant-baseline="central" xml:space="preserve">${esc(text)}</text>`
   }
   if (type === 2) {
     // IMG: the real PNG, embedded base64 so the SVG stands alone
@@ -79,7 +78,7 @@ function widgetSvg({ type, o, p }, x0) {
       const size = 130
       return `<image x="${x + o.pos_x}" y="${o.y + o.pos_y}" width="${size}" height="${size}" transform="rotate(${o.angle} ${x + o.center_x} ${o.y + o.center_y})" href="${png(o.src)}"/>`
     }
-    return `<image x="${x}" y="${o.y}" width="${o.w}" height="${o.h}" href="${png(p.SRC !== undefined ? p.SRC : o.src)}"/>`
+    return `<image x="${x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="none" href="${png(p.SRC !== undefined ? p.SRC : o.src)}"/>`
   }
   if (type === 4) {
     // BUTTON (its color never changes: the lit look is a CIRCLE on top)
@@ -87,7 +86,7 @@ function widgetSvg({ type, o, p }, x0) {
   }
   if (type === 5) {
     // FILL_RECT
-    return `<rect x="${x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="${o.radius || 0}" fill="${hex(o.color)}"/>`
+    return `<rect x="${x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="${o.radius || 0}" fill="${hex(o.color)}"${o.alpha === undefined ? '' : ` fill-opacity="${(o.alpha / 255).toFixed(2)}"`}/>`
   }
   if (type === 7) {
     // ARC: 0 degrees at 3 o'clock, clockwise, drawn inside the box
@@ -145,10 +144,10 @@ function screenFile(name, { widgets, width }, screenIndex) {
 
 function cardFile(widgets) {
   const pad = 6
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${440 + 2 * pad} ${190 + 2 * pad}" width="${440 + 2 * pad}" height="${190 + 2 * pad}">
-  <rect width="${440 + 2 * pad}" height="${190 + 2 * pad}" rx="42" fill="#34343c"/>
-  <svg x="${pad}" y="${pad}" width="440" height="190" viewBox="0 0 440 190">
-    <rect width="440" height="190" rx="36" fill="#000000"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${440 + 2 * pad} ${288 + 2 * pad}" width="${440 + 2 * pad}" height="${288 + 2 * pad}">
+  <rect width="${440 + 2 * pad}" height="${288 + 2 * pad}" rx="42" fill="#34343c"/>
+  <svg x="${pad}" y="${pad}" width="440" height="288" viewBox="0 0 440 288">
+    <rect width="440" height="288" rx="36" fill="#000000"/>
     ${widgets.map((w) => widgetSvg(w, 0)).filter(Boolean).join('\n    ')}
   </svg>
 </svg>
@@ -169,8 +168,8 @@ function heroFile() {
   <text x="640" y="127" font-family="${FONT}" font-size="25" fill="#c3c8d0" text-anchor="middle" dominant-baseline="central">See and control your car from your wrist, through your own Home Assistant</text>
   <text x="640" y="171" font-family="${FONT}" font-size="19" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Unofficial, open source</text>
   ${watch(0, get('en', 'winter'), 0)}
-  ${watch(1, get('en', 'find'), 0)}
-  ${watch(2, get('en', 'summer'), 5)}
+  ${watch(1, get('en', 'winter'), 2)}
+  ${watch(2, get('en', 'heating'), 3)}
 </svg>
 `
 }
@@ -189,18 +188,24 @@ for (const lang of ['en', 'es']) {
   add('seats-winter', 'seats-winter', 3)
   add('seats-summer', 'seats-summer', 3)
   add('charging', 'winter', 2)
+  add('climate-heating', 'heating', 3)
+  add('customize', 'customize', 3)
+  add('hour', 'hour', 3)
+  add('charge-plugged', 'charge-plugged', 2)
+  add('charge-end', 'charge-end', 2)
+  add('charge-out', 'charge-out', 2)
   add('how-much', 'how-much', 2)
   add('warnings', 'winter', 5)
   add('my-buttons', 'buttons', 4)
   add('confirm', 'confirm', 0)
   add('find', 'find', 0)
-  files[`art/screens/${lang}/card.svg`] = cardFile(cards.find((c) => c.lang === lang && c.name === 'normal').widgets)
+  for (const c of cards.filter((c) => c.lang === lang)) files[`art/screens/${lang}/card${c.name === 'normal' ? '' : `-${c.name}`}.svg`] = cardFile(c.widgets)
 }
 
 // The clip must be the screen circle itself: center (240,240), radius 240
 for (const [path, svg] of Object.entries(files)) {
   const clips = [...svg.matchAll(/<clipPath[^>]*><circle cx="(\d+)" cy="(\d+)" r="(\d+)"/g)]
-  if (!path.endsWith('card.svg') && (!clips.length || clips.some((c) => c.slice(1).join() !== '240,240,240'))) {
+  if (!path.includes('/card') && (!clips.length || clips.some((c) => c.slice(1).join() !== '240,240,240'))) {
     console.error(`BAD CLIP: ${path}`)
     process.exit(1)
   }

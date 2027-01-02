@@ -23,8 +23,10 @@ Icons used by the app (rendered at the sizes the app needs):
 - `car-seat-heater`
 - `cctv`
 - `check`
+- `clock-outline`
 - `ev-plug-type2`
 - `fan`
+- `flash`
 - `lock`
 - `lock-open-variant`
 - `minus`
@@ -224,9 +226,10 @@ available at the URL above; a copy is included below for convenience.
 
 ## Car photos
 
-Cut out, resized and retouched (background and number plate removed) from
-photos on Wikimedia Commons. The three resulting PNG files, and the pictures
-in `docs/images/` and `art/` that show them, are **not** under the MIT license
+Cut out, mirrored, resized and retouched (background and number plate removed) from
+photos on Wikimedia Commons. The three resulting PNG files, the layers drawn on top
+of them (`g6-*.png`, `g9-*.png` and `p7-*.png`: open parts, warm or cold cabin,
+cable) and the pictures in `docs/images/` and `art/` that show them, are **not** under the MIT license
 of this project but under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), like the
 originals:

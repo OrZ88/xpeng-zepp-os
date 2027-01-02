@@ -1,132 +1,85 @@
-// Screen 4 · Climate: interior, target with −/+, heat/cool (everything at once),
-// the season extras and Customize, which opens the seats one by one.
-// On/off: lower central zone (x180 y241 w120 h80), NOT the interior temperature
-import { prop } from '@zos/ui'
-import { put, createText, createZone, createRoundButton, paintRoundButton, showButton, createClock, createPrepare, createPill, bySeason } from './common.js'
-import { notice } from './layers.js'
+// Screen 4 · Climate. Quiet: one big button that heats (or cools) right now,
+// and Customize below. Running: a ring that fills with the temperature inside,
+// when it will be there, and Stop.
+import { createWidget, widget, prop } from '@zos/ui'
+import { px } from '@zos/utils'
+import { put, createText, createRoundButton, createPill, showAll, showButton, createClock, createArc, arcEndAngle, bySeason, isSummer } from './common.js'
+import { createCar } from './car.js'
 import { openPanel } from './panel.js'
-import { create as createSeats } from './seats.js'
-import { COLORS, clampTemp, insideTempText, targetTempText, ventLevelText, nextVent } from '../../lib/format.js'
+import { create as createCustomize } from './customize.js'
+import { COLORS, hourText, insideTempText, readyHour, reached, riseEnd, riseLevel, targetTempText } from '../../lib/format.js'
+import { seasonTemp } from '../../lib/prefs.js'
 
 const none = (v) => v === null || v === undefined
 
 export function create(ctx, i) {
   const t = ctx.t
-  const clock = createClock(ctx, i)
 
-  const interior = createText(ctx, i, { x: 0, y: 56, w: 480, h: 36, size: 23, color: COLORS.GRAY, text: t('inside') })
+  // ---- Running ----
+  const ring = createArc(ctx, i, { x: 12, y: 12, w: 456, width: 12, color: 0x2a2d31, level: 100 })
+  const value = createArc(ctx, i, { x: 12, y: 12, w: 456, width: 12, color: COLORS.ORANGE, level: 0 })
+  const car = createCar(ctx, i, { x: 84, y: 200, only: 'climate' })
+  const degrees = createText(ctx, i, { x: 0, y: 72, w: 480, h: 88, size: 76, color: COLORS.ORANGE, text: '--°' })
+  const phrase = createText(ctx, i, { x: 40, y: 158, w: 400, h: 34, size: 23, text: '' })
+  const stop = createPill(ctx, i, { x: 175, y: 362, w: 130, h: 56, size: 23, text: t('stop'), onTap: () => ctx.send('preparar_parar', { season: ctx.prefs.season }, { label: stop[1] }) })
 
-  // Side buttons: defrost in winter; max cold and seat ventilation in summer
-  const SIDE = { y: 104, d: 104, iconSize: 44, iconDy: 19, textDy: 69, textSize: 18, textColor: COLORS.TEXT }
-  function toggle(x, key, icon, text, color) {
-    const refs = createRoundButton(ctx, i, Object.assign({}, SIDE, {
-      x, icon: `${icon}_b_44.png`, text: t(text), colorOn: color,
+  // ---- Quiet ----
+  const clock = createClock(ctx, i, 28)
+  const interior = createText(ctx, i, { x: 0, y: 66, w: 480, h: 32, size: 21, color: COLORS.GRAY, text: t('inside') })
+  // A BUTTON cannot change its color: one per season
+  const big = (season, icon, text, color) => () => {
+    const refs = createRoundButton(ctx, i, {
+      x: 164, y: 106, d: 152, color, icon: `${icon}_o_76.png`, iconSize: 76, iconDy: 22, textDy: 100, textSize: 20, text: t(text), textColor: COLORS.DARK,
       onTap: () => {
-        const state = (ctx.data.clima || {})[key]
-        if (state !== 'on' && state !== 'off') return notice(ctx, t('no_data_yet'))
-        ctx.send(`${key}_${state === 'on' ? 'no' : 'si'}`, null, refs)
+        if (season !== ctx.prefs.season) return
+        if (ctx.prepareState(ctx.data.clima) !== 'off') return ctx.notice(t('no_data_yet'))
+        ctx.send('preparar', { season, temp: seasonTemp(ctx.prefs) }, refs)
       }
-    }))
-    refs.paint = (d) => {
-      const on = d[key] === 'on'
-      paintRoundButton(refs, { on, icon: `${icon}_${on ? 'o' : 'b'}_44.png`, text: on || d[key] === 'off' ? t(text) : '--', textColor: on ? COLORS.DARK : COLORS.TEXT })
-    }
+    })
+    refs.name = t(text)
     return refs
   }
-  const winter = () => [
-    toggle(68, 'desempanar_del', 'car-defrost-front', 'front', COLORS.ORANGE),
-    toggle(308, 'desempanar_tra', 'car-defrost-rear', 'rear', COLORS.ORANGE)
-  ]
-  const ventButton = () => {
-    const vent = createRoundButton(ctx, i, Object.assign({}, SIDE, {
-      x: 308, icon: 'fan_b_44.png', text: t('vent'),
-      onTap: () => {
-        const level = (ctx.data.clima || {}).ventila_conductor
-        if (none(level)) return notice(ctx, t('no_data_yet'))
-        ctx.send('ventilar', { plaza: 'conductor', nivel: nextVent(level) }, vent)
-      }
-    }))
-    vent.paint = (d) => {
-      const level = d.ventila_conductor
-      const on = !none(level) && level !== 'Off'
-      paintRoundButton(vent, {
-        icon: on ? 'fan_a_44.png' : 'fan_b_44.png',
-        text: none(level) ? '--' : on ? ventLevelText(level, ctx.lang) : t('vent'),
-        textColor: on ? COLORS.BLUE : COLORS.TEXT
-      })
-    }
-    return vent
-  }
-  const summer = () => [toggle(68, 'max_frio', 'snowflake', 'max_cold', COLORS.BLUE), ventButton()]
-  const sides = bySeason(ctx, { winter, summer })
-  sides.now()
-
-  const prepare = createPrepare(ctx, i, { x: 182, y: 98, d: 116, iconDy: 20, textDy: 74, textSize: 18 }, 'clima')
-
-  // − and +: change the on-screen target; it is sent ONCE, 1 s after the last tap
-  createRoundButton(ctx, i, {
-    x: 89, y: 236, d: 82, icon: 'minus_b_36.png', iconSize: 36, iconDy: 23, fast: true,
-    onTap: () => changeTemp(-0.5)
+  const go = bySeason(ctx, {
+    winter: big('winter', 'car-seat-heater', 'heating', COLORS.ORANGE),
+    summer: big('summer', 'car-seat-cooler', 'cooling', COLORS.BLUE)
   })
-  createRoundButton(ctx, i, {
-    x: 309, y: 236, d: 82, icon: 'plus_b_36.png', iconSize: 36, iconDy: 23, fast: true,
-    onTap: () => changeTemp(0.5)
-  })
-
-  // Lower central zone: turns the climate on/off (the target sits on top)
-  createZone(ctx, i, {
-    x: 180, y: 241, w: 120, h: 80,
-    onTap: () => {
-      const c = (ctx.data.clima || {}).clima
-      if (!c || c.estado === null || c.estado === undefined) return notice(ctx, t('no_data_yet'))
-      ctx.send(c.estado === 'off' ? 'clima_encender' : 'clima_apagar', null, { label: climateState })
-    }
-  })
-  const target = createText(ctx, i, { x: 160, y: 245, w: 160, h: 52, size: 38, text: t('no_value_deg') })
-  const climateState = createText(ctx, i, { x: 0, y: 293, w: 480, h: 30, size: 20, color: COLORS.GRAY, text: t('no_data') })
-
-  createPill(ctx, i, { x: 125, y: 342, w: 230, h: 62, size: 24, text: t('customize'), onTap: () => openPanel(ctx, createSeats, 'asientos') })
-
-  let localTemp = null // target on screen (not sent yet)
-  let pending = null // timer of the deferred send
-
-  function changeTemp(delta) {
-    const c = (ctx.data.clima || {}).clima
-    const base = localTemp === null ? (c && c.objetivo) || 20 : localTemp
-    localTemp = clampTemp(base + delta)
-    put(target, prop.TEXT, targetTempText(localTemp, ctx.lang))
-    if (pending) clearTimeout(pending)
-    // A single send, 1 s after the last tap
-    ctx.cancelTemp = () => { clearTimeout(pending); pending = null; localTemp = null }
-    pending = setTimeout(() => {
-      pending = null
-      ctx.send('temperatura', localTemp, { label: target })
-    }, 1000)
-  }
+  go.now()
+  const goal = createText(ctx, i, { x: 0, y: 268, w: 480, h: 34, size: 24, text: '' })
+  const note = createText(ctx, i, { x: 0, y: 302, w: 480, h: 30, size: 19, color: COLORS.GRAY, text: t('with_seats') })
+  const customize = createPill(ctx, i, { x: 145, y: 346, w: 190, h: 58, size: 22, text: t('customize'), onTap: () => openPanel(ctx, createCustomize, 'clima') })
 
   function paint(d) {
     d = d || {}
-    const c = d.clima
-    put(interior, prop.TEXT, `${t('inside')} · ${insideTempText(c && c.actual, ctx.lang)}`)
-    put(climateState, prop.TEXT, c && c.estado && c.estado !== 'off' ? t('climate_on') : c && c.estado ? t('climate_off') : t('no_data'))
+    const summer = isSummer(ctx)
+    const c = d.clima || {}
+    const on = ctx.prepareState(d) === 'on'
+    const color = summer ? COLORS.BLUE : COLORS.ORANGE
+    const wanted = on && !none(c.objetivo) ? c.objetivo : seasonTemp(ctx.prefs)
 
-    // The HA target wins while no local change is pending
-    if (pending === null) {
-      if (c && c.objetivo !== null && c.objetivo !== undefined) {
-        localTemp = null
-        put(target, prop.TEXT, targetTempText(c.objetivo, ctx.lang))
-      } else if (!c) {
-        localTemp = null
-        put(target, prop.TEXT, t('no_value_deg'))
-      }
-    }
+    showAll([ring, value, degrees, phrase, ...stop], on)
+    showAll([interior, goal, note, ...customize], !on)
+    const now = go.now()
+    for (const season of Object.keys(go.made)) showButton(go.made[season], !on && go.made[season] === now)
+    put(stop[1], prop.TEXT, t('stop'))
+    put(now.label, prop.TEXT, now.name)
 
-    const now = sides.now()
-    for (const season of Object.keys(sides.made)) {
-      for (const b of sides.made[season]) showButton(b, sides.made[season] === now)
+    if (on) {
+      const there = reached(c.actual, wanted, ctx.prefs.season)
+      const tone = there ? COLORS.GREEN : color
+      put(value, prop.MORE, { end_angle: arcEndAngle(there ? 100 : riseLevel(ctx.rise, c.actual, wanted)), color: tone })
+      put(degrees, prop.TEXT, none(c.actual) ? t('no_value_deg') : `${Math.round(c.actual)}°`)
+      put(degrees, prop.COLOR, tone)
+      put(phrase, prop.TEXT, there ? t('ready_go')
+        : riseEnd(ctx.rise, c.actual, wanted, Date.now(), ctx.lang) || t(summer ? 'cooling_to' : 'heating_to', { temp: targetTempText(wanted, ctx.lang) }))
+      car.paint({ heat: !summer && !there, cool: summer && !there, plug: null }, (ctx.data.principal || {}).modelo)
+      return
     }
-    for (const b of now) b.paint(d)
-    prepare.paint(d.calentando)
+    car.paint(null)
+    put(interior, prop.TEXT, `${t('inside')} · ${insideTempText(c.actual, ctx.lang)}`)
+    put(goal, prop.TEXT, t('to_temp', { temp: targetTempText(wanted, ctx.lang) }))
+    const hour = readyHour(d.programa)
+    put(note, prop.TEXT, hour ? t('programmed', { time: hourText(hour) }) : t('with_seats'))
+    put(note, prop.COLOR, hour ? color : COLORS.GRAY)
   }
 
   return { clock, paint }

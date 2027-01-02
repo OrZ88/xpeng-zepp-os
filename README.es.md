@@ -43,23 +43,29 @@ plantilla de issue *Tested device report* sirve para contar qué funcionó.
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/es/main-winter.png" width="230" alt="Principal, invierno"><br><b>Principal, invierno</b></td>
-<td align="center" width="33%"><img src="docs/images/es/main-summer.png" width="230" alt="Principal, verano"><br><b>Principal, verano</b></td>
-<td align="center" width="33%"><img src="docs/images/es/find.png" width="230" alt="Dónde está el coche"><br><b>Dónde está el coche</b></td>
+<td align="center" width="33%"><img src="docs/images/es/main-winter.png" width="230" alt="Principal, cargando y calentando"><br><b>Principal, cargando y calentando</b></td>
+<td align="center" width="33%"><img src="docs/images/es/main-summer.png" width="230" alt="Principal, con dos cosas abiertas"><br><b>Principal, con dos cosas abiertas</b></td>
+<td align="center" width="33%"><img src="docs/images/es/card.png" width="230" alt="Tarjeta rápida"><br><b>Tarjeta rápida</b></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/es/charging.png" width="230" alt="Carga"><br><b>Carga</b></td>
-<td align="center" width="33%"><img src="docs/images/es/climate-winter.png" width="230" alt="Clima, invierno"><br><b>Clima, invierno</b></td>
-<td align="center" width="33%"><img src="docs/images/es/climate-summer.png" width="230" alt="Clima, verano"><br><b>Clima, verano</b></td>
+<td align="center" width="33%"><img src="docs/images/es/charge-plugged.png" width="230" alt="Enchufado, sin cargar"><br><b>Enchufado, sin cargar</b></td>
+<td align="center" width="33%"><img src="docs/images/es/charge-end.png" width="230" alt="Carga terminada"><br><b>Carga terminada</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/es/seats-winter.png" width="230" alt="Personalizar, invierno"><br><b>Personalizar, invierno</b></td>
-<td align="center" width="33%"><img src="docs/images/es/seats-summer.png" width="230" alt="Personalizar, verano"><br><b>Personalizar, verano</b></td>
+<td align="center" width="33%"><img src="docs/images/es/climate-winter.png" width="230" alt="Clima, un toque"><br><b>Clima, un toque</b></td>
+<td align="center" width="33%"><img src="docs/images/es/climate-heating.png" width="230" alt="Calentando"><br><b>Calentando</b></td>
+<td align="center" width="33%"><img src="docs/images/es/climate-summer.png" width="230" alt="Enfriando"><br><b>Enfriando</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/es/customize.png" width="230" alt="Personalizar"><br><b>Personalizar</b></td>
+<td align="center" width="33%"><img src="docs/images/es/hour.png" width="230" alt="Listo a una hora"><br><b>Listo a una hora</b></td>
+<td align="center" width="33%"><img src="docs/images/es/seats-winter.png" width="230" alt="Asientos"><br><b>Asientos</b></td>
+</tr>
+<tr>
 <td align="center" width="33%"><img src="docs/images/es/controls.png" width="230" alt="Controles"><br><b>Controles</b></td>
-</tr>
-<tr>
+<td align="center" width="33%"><img src="docs/images/es/find.png" width="230" alt="Dónde está el coche"><br><b>Dónde está el coche</b></td>
 <td align="center" width="33%"><img src="docs/images/es/confirm.png" width="230" alt="Confirmación"><br><b>Confirmación</b></td>
-<td align="center" width="33%"><img src="docs/images/es/card.png" width="230" alt="Tarjeta rápida"><br><b>Tarjeta rápida</b></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/es/how-much.png" width="230" alt="¿Cuánto quieres cargar?"><br><b>¿Cuánto quieres cargar?</b></td>
@@ -77,10 +83,12 @@ datos inventados.
   X-Guard, qué está abierto, temperatura interior y objetivo, niveles de
   asientos y volante, estado de carga, potencia, a qué hora acaba, límite y última
   carga.
+- **La foto del coche lo cuenta todo a la vez**: lo abierto en rojo, el cable y la luz que
+  lo recorre al cargar, el habitáculo caliente o frío y el anillo azul de X-Guard.
 - **Avisos**: ruedas bajas, revisión, actualizaciones del coche y mensajes de la app de XPENG.
 - **La respuesta del coche**: cada orden acaba con lo que contestó el propio coche.
 - **Actuar**: cerrar (activando X-Guard si quieres) y abrir, calentar o
-  enfriar el coche, desempañar delante y detrás, máximo frío, asientos
+  enfriar el coche, tenerlo listo a una hora, desempañar delante y detrás, máximo frío, asientos
   calefactados y ventilados, volante, ventanas, maletero, puerto de carga,
   límite de carga (80, 90 o 100 %), empezar y parar la carga, luces y claxon.
 - **¿Cuánto quieres cargar?**: con tu propio script de carga, el reloj te lo
@@ -106,7 +114,7 @@ datos inventados.
 - Un reloj Amazfit con Zepp OS y pantalla redonda de 480 × 480 o 466 × 466
   (ver [Compatibilidad](#compatibilidad)).
 - La app Zepp en el móvil, con el modo desarrollador activado.
-- Un ordenador con Node.js 20 o superior.
+- Solo para compilarla tú: un ordenador con Node.js 20 o superior.
 - Home Assistant accesible desde el móvil por **HTTPS** (certificado válido,
   por ejemplo con [Nabu Casa](https://www.nabucasa.com) o con tu propio
   proxy inverso), con la
@@ -120,8 +128,8 @@ Diseñada para dispositivos Zepp OS de pantalla redonda con API 4.0 y
 resolución 480 × 480 o 466 × 466. La app solo pide la plataforma `r`
 (redonda) y la API 4.0 en `app.json`; cualquier pantalla más pequeña,
 rectangular o más antigua no está probada y probablemente se verá mal.
-Todavía no se ha validado en ningún aparato real: ver
-[Estado](#estado-con-pruebas-automáticas-todavía-no-en-dispositivos-reales).
+Se ha abierto en un reloj real: ver
+[Estado](#estado-proyecto-joven-probado-en-un-reloj).
 
 ## Cómo funciona
 
@@ -151,7 +159,7 @@ inglés).
 
 ## Instalación
 
-Necesitas unos 30 minutos y ningún conocimiento de programación. El orden
+Necesitas unos 15 minutos y ningún conocimiento de programación. El orden
 importa: primero Home Assistant, luego el reloj.
 
 ### 1. Home Assistant: localiza las entidades de tu coche
@@ -182,16 +190,32 @@ minúsculas y números.
 Lee [Seguridad](#seguridad) antes de seguir: un usuario normal de Home
 Assistant puede controlar más cosas que las del coche.
 
-### 3. Zepp: cuenta de desarrollador y modo desarrollador
+### 3. Zepp: modo desarrollador
 
-1. Crea una cuenta gratuita en <https://developer.zepp.com>.
-2. En el móvil, abre la app Zepp → **Perfil → Ajustes → Acerca de** y toca el
-   icono de arriba **siete veces**. La app confirma que el modo
-   desarrollador queda activado.
+En el móvil, abre la app Zepp → **Perfil → Ajustes → Acerca de** y toca el icono
+de arriba **siete veces**. La app confirma que el modo desarrollador queda
+activado.
 
-### 4. Compila la app e instálala en el reloj
+### 4. Instala la app en el reloj
 
-En tu ordenador:
+En la app Zepp, abre el escáner del modo desarrollador y escanea el código de la
+pantalla de tu reloj:
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/qr-480.png" width="230" alt="QR, 480 × 480"><br><b>480 × 480</b><br>por ejemplo T-Rex 3, T-Rex 3 Pro 48 mm, Balance</td>
+<td align="center"><img src="docs/images/qr-466.png" width="230" alt="QR, 466 × 466"><br><b>466 × 466</b><br>por ejemplo T-Rex 3 Pro 44 mm, Active 2</td>
+</tr>
+</table>
+
+Los códigos descargan la app ya compilada de este repositorio
+([`docs/install`](docs/install)); siempre apuntan a la última versión, y
+escanearlos otra vez la actualiza. ¿No se instala? Compílala tú:
+
+<details>
+<summary><b>Compilarla en tu ordenador</b></summary>
+
+Necesitas además una cuenta gratuita en <https://developer.zepp.com>.
 
 ```sh
 git clone https://github.com/OrZ88/xpeng-zepp-os.git
@@ -201,11 +225,13 @@ npx @zeppos/zeus-cli@1.10.3 login
 npx @zeppos/zeus-cli@1.10.3 preview
 ```
 
-- `login` abre un navegador donde inicias sesión con la cuenta del paso 3.
+- `login` abre un navegador donde inicias sesión con esa cuenta.
 - `preview` muestra un código QR. Escanéalo con la app Zepp (el móvil debe
   estar en la misma red que el ordenador) y la app se abre en el reloj.
 - Para empaquetar la app en lugar de previsualizarla, ejecuta
   `npx --yes @zeppos/zeus-cli@1.10.3 build`.
+
+</details>
 
 ### 5. Primera configuración en el móvil
 
@@ -252,12 +278,13 @@ Configurar**) y activa solo lo que aceptes.
 
 ### Principal
 
-Barra de batería (verde por encima del 20 %, naranja hasta el 20 %, roja al 10 % o
-menos), autonomía y kilómetros. La línea de debajo muestra en rojo lo que esté
-abierto (*Maletero abierto +1* significa que hay algo más) o, si no, la hora
-del último dato. El capó, el maletero, las ventanas y las dos puertas del lado del
-conductor (izquierda) se iluminan además en rojo sobre la foto. Al tocar el coche o esa línea se piden datos frescos. Tres
-botones: el cierre, **X-Guard** y **Calentar** / **Enfriar**.
+La foto es el estado del coche, todo a la vez: en rojo lo que esté abierto (capó,
+maletero, ventanas y las dos puertas del lado izquierdo), el cable y una luz verde
+que lo recorre mientras carga, el habitáculo caliente o frío y el anillo azul de
+X-Guard. Encima, batería y autonomía. La línea de debajo lo dice con palabras,
+primero lo más importante, o si no, la hora del último dato. Al tocar el coche se
+piden datos frescos. Tres botones: el cierre, **X-Guard** y **Calentar** /
+**Enfriar**.
 
 ### Controles
 
@@ -266,27 +293,33 @@ y cerrar va directo. **Buscar** abre *Dónde está el coche*.
 
 ### Carga
 
-A qué hora acabará y cuánto falta, con la potencia y la corriente. Si no está
-cargando, si está enchufado y la última carga. **Límite del coche** fija el
-límite en 80, 90 o 100 %; si se puso otro desde fuera, se escribe junto al
-título. **Empezar** aparece con el coche enchufado y sin cargar; **Parar**,
-mientras carga.
+El coche se llena con su batería. Mientras carga, la línea de puntos es el límite y
+debajo está la hora a la que acaba, con la potencia y la corriente. Si está
+enchufado sin cargar, o ha terminado, lo dice. **Límite** lo fija en 80, 90 o
+100 %. El otro botón es el que haga falta en ese momento: **Cargar**, **Parar**,
+**Abrir puerto** o **Cerrar puerto**.
 
-Con un [script de carga](docs/charging-script.md), **Cargar** sustituye a
-**Empezar**: pregunta cuánto y le pasa tu elección al script. Mientras el
-script espera, la pantalla dice *Enchufa el coche*.
+Con un [script de carga](docs/charging-script.md), **Cargar** pregunta cuánto y le
+pasa tu elección al script. Mientras el script espera, la pantalla dice *Enchufa
+el coche*.
 
 ### Clima
 
-**Calentar** (o **Enfriar**) lo prepara todo de una vez. Debajo, la temperatura
-objetivo con **−** y **+** (de 15,5 a 32,5 °C; se envía una sola vez, un segundo
-después del último toque); tócala para encender o apagar el clima. En invierno,
-desempañar **Delante** y **Detrás**; en verano, **Máx. frío** y **Ventilar**
-(asiento del conductor).
+Un botón grande, **Calentar** (o **Enfriar**), lo prepara todo de una vez a la
+temperatura que elegiste en el móvil. Mientras trabaja, un anillo se llena según se
+acerca, con la temperatura de dentro y la hora a la que debería estar: esa hora se
+calcula por lo rápido que cambia la temperatura, así que tarda unos minutos en
+salir.
 
-**Personalizar** abre los asientos uno a uno: cada toque pasa al nivel
-siguiente. En invierno, los cuatro asientos calefactados y el volante; en
-verano, la ventilación de los dos delanteros.
+En **Personalizar** está el resto:
+
+- **A una hora**: el coche se prepara solo para esa hora, una vez. Usa las
+  programaciones de clima del propio coche a través de la integración (una suya, de un
+  solo uso; las tuyas no se tocan) y empieza 20 minutos antes, que es
+  una estimación. Esas programaciones no llevan temperatura: usa la del coche.
+- **Asientos**, uno a uno: cada toque pasa al nivel siguiente. En invierno, los
+  cuatro asientos calefactados y el volante; en verano, los dos delanteros.
+- Desempañar **Delante** y **Detrás** en invierno; **Máx. frío** en verano.
 
 ### Mis botones
 
@@ -303,8 +336,8 @@ de enviar, salvo que lo desactives.
   modo centinela notó un golpe). La integración los recibe en alemán: los
   conocidos salen traducidos; los demás dicen de qué tratan, con el original.
 
-Debajo están siempre las cuatro presiones y los días que faltan para la
-revisión. La integración no publica los testigos del cuadro (calibración de
+Debajo están siempre las cuatro presiones, los días que faltan para la revisión y
+los kilómetros. La integración no publica los testigos del cuadro (calibración de
 cámaras, averías...), así que el reloj no puede saberlos.
 
 ### En el móvil
@@ -352,14 +385,13 @@ tiene, el reloj solo dice *Enviado*.
 | Controles | Los mismos, si están abiertos | Cerrar | No |
 | Controles | Buscar | Abrir *Dónde está el coche* | No |
 | Dónde está el coche | Luces, Claxon | Encender las luces, tocar el claxon | No |
-| Clima | Delante, Detrás, Máx. frío | Sí / no | No |
-| Clima | Ventilar | Nivel siguiente del asiento del conductor | No |
-| Clima | − / + | Bajar / subir la temperatura objetivo | No |
-| Clima | Temperatura (centro inferior) | Clima encendido / apagado | No |
-| Clima | Personalizar | Abrir los asientos y el volante, uno a uno | No |
-| Personalizar | Cada asiento y el volante | Nivel siguiente | No |
-| Carga | 80%, 90%, 100% | Fijar el límite de carga | No |
-| Carga | Empezar | Empezar a cargar | No |
+| Clima | Personalizar | Abrir la hora, los asientos y los cristales | No |
+| Personalizar | Delante, Detrás, Máx. frío | Sí / no | No |
+| Personalizar | A una hora → Programar / Quitar | Tener el coche listo a esa hora, una vez | No |
+| Personalizar | Asientos → cada asiento y el volante | Nivel siguiente | No |
+| Carga | Límite | Elegir 80, 90 o 100 % | Tu elección es la confirmación |
+| Carga | Cargar | Empezar a cargar | No |
+| Carga | Abrir puerto / Cerrar puerto | El puerto de carga | Solo para abrir |
 | Carga | Cargar (con script) | Preguntar cuánto y lanzar tu script | Tu respuesta es la confirmación |
 | Carga | Parar | Parar la carga | Sí — *¿Parar la carga?* |
 
@@ -379,21 +411,22 @@ no se envía nada.
 | --- | --- | --- |
 | `sensor.xpeng_<ID>_battery` | Batería (%) | Principal, Carga |
 | `sensor.xpeng_<ID>_range` | Autonomía estimada | Principal |
-| `sensor.xpeng_<ID>_odometer` | Kilómetros totales | Principal |
+| `sensor.xpeng_<ID>_odometer` | Kilómetros totales | Avisos |
 | `sensor.xpeng_<ID>_last_data_update` | Hora del último dato | Principal |
 | `lock.xpeng_<ID>_door_lock` | Cierre | Principal |
 | `switch.xpeng_<ID>_x_guard` | X-Guard | Principal |
 | `binary_sensor.xpeng_<ID>_bonnet`, `_trunk`, `_doors`, `_windows` | Qué está abierto | Principal |
-| `cover.xpeng_<ID>_windows`, `_trunk`, `_charge_port` | Ventanas, maletero, puerto de carga | Controles |
+| `cover.xpeng_<ID>_windows`, `_trunk`, `_charge_port` | Ventanas, maletero, puerto de carga | Controles, Carga |
 | `sensor.xpeng_<ID>_latitude`, `_longitude` | Última posición del coche | Dónde está el coche |
 | `button.xpeng_<ID>_flash_lights`, `_honk_horn` | Luces y claxon | Dónde está el coche |
 | `button.xpeng_<ID>_force_update` | Pedir datos frescos | Principal |
 | `climate.xpeng_<ID>_climate` | Clima, temperatura interior y objetivo | Clima, Principal |
-| `switch.xpeng_<ID>_front_defrost`, `_rear_window_defroster` | Desempañar | Clima (invierno) |
-| `switch.xpeng_<ID>_maximum_cooling` | Máximo frío | Clima (verano) |
+| `sensor.xpeng_<ID>_hvac_schedules` | Programaciones de clima del coche | Listo a una hora |
+| `switch.xpeng_<ID>_front_defrost`, `_rear_window_defroster` | Desempañar | Personalizar (invierno) |
+| `switch.xpeng_<ID>_maximum_cooling` | Máximo frío | Personalizar (verano) |
 | `select.xpeng_<ID>_driver_seat_heating`, `_passenger_seat_heating`, `_left_rear_seat_heating`, `_right_rear_seat_heating` | Asientos calefactados | Asientos (invierno) |
 | `select.xpeng_<ID>_steering_wheel_heating` | Volante calefactado | Asientos (invierno) |
-| `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Asientos ventilados | Asientos, Clima (verano) |
+| `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Asientos ventilados | Asientos (verano) |
 | `binary_sensor.xpeng_<ID>_charging`, `_plugged_in` | Cargando, cable conectado | Carga |
 | `sensor.xpeng_<ID>_charge_power`, `_charge_current`, `_charge_time_remaining` | Potencia, corriente, tiempo restante | Carga |
 | `sensor.xpeng_<ID>_last_charge_energy`, `_last_charge_range_added` | Última carga | Carga |
@@ -406,7 +439,7 @@ no se envía nada.
 ## Calentar y enfriar: con o sin tus propios scripts
 
 Sin scripts (lo normal), **Calentar** y **Enfriar** encienden el clima, ponen la
-temperatura elegida en el reloj y el asiento del conductor al máximo de
+temperatura elegida en el móvil y el asiento del conductor al máximo de
 calefacción o ventilación; **Parar** apaga las dos cosas. **En este modo nada se
 apaga solo**: acuérdate de tocar **Parar**.
 
@@ -416,11 +449,12 @@ ejemplo 15 minutos y apagar. Hay ejemplos completos en
 
 ## La tarjeta rápida
 
-La tarjeta muestra la última batería, autonomía, estado del cierre y hora
+La tarjeta muestra, sobre la misma foto del coche, la última batería, autonomía, estado del cierre y hora
 del dato que la app guardó en el reloj. No puede hablar con el móvil (así
 funcionan las tarjetas de Zepp OS), por eso siempre enseña la hora del dato:
-si es vieja, abre la app para refrescar. Al tocarla se abre la app; nunca
-envía órdenes.
+si es vieja, abre la app para refrescar. **Abrir**, **Calentar** y
+**Cargar** te llevan a esa pantalla de la app, donde tocas para hacerlo: la tarjeta
+nunca envía órdenes.
 
 ## Privacidad
 

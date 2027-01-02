@@ -5,14 +5,15 @@
       <clipPath id="scr-warnings"><circle cx="240" cy="240" r="240"/></clipPath>
       <circle cx="240" cy="240" r="240" fill="#000000"/>
       <g clip-path="url(#scr-warnings)">
-      <text x="240" y="33" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#dddddd" text-anchor="middle" dominant-baseline="central">10:23</text>
-      <text x="240" y="69" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Warnings</text>
+      <text x="240" y="33" font-family="Roboto, DejaVu Sans, sans-serif" font-size="26" fill="#dddddd" text-anchor="middle" dominant-baseline="central" xml:space="preserve">10:23</text>
+      <text x="240" y="69" font-family="Roboto, DejaVu Sans, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" dominant-baseline="central" xml:space="preserve">Warnings</text>
       <rect x="62" y="92" width="356" height="76" rx="22" fill="#1c1c1e"/>
-      <text x="240" y="130" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#fb923c" text-anchor="middle" dominant-baseline="central">Maintenance in 21 days</text>
-      <text x="240" y="290" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="central">Tires, in bar: front | rear</text>
-      <text x="240" y="321" font-family="Roboto, DejaVu Sans, sans-serif" font-size="23" fill="#ffffff" text-anchor="middle" dominant-baseline="central">2.4 · 2.4   |   2.8 · 2.8</text>
-      <text x="240" y="368" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central"></text>
-      <image x="175" y="458" width="130" height="12" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAAQpJREFUWIXt10FqAkEQheG/uq+QixgUFwa8xoDEkGvoVvAcIjiu5wjBhRAXHiRXsCsLNWRIT6aHtItgfcuufrVoalENxhhzJbdoWhTTnnOMAELQ/Xa7Plg2TlV7wAh4SLj+AexFJLl/quyDMJm8LEDm389C0GVZrmaWrVPVBTBvuxexFJHW/l1kHYSieO57799jNVUdbzarN8t+1ftANJtoLCKN/btyuRoBeO+fmmoi8mjZmsZsorb+nWQdBPN/ZR2EEE6NS8xvtXvMAn9d+LIujFkHoSzXO9DqZ0Wrc82yVyKyAyLZJNUln82Nvo+vQ+dOA85L0bHtUe45q6pDYNDh+3jMPQTGGFP3CaHKFCQkifxBAAAAAElFTkSuQmCC"/>
+      <text x="240" y="130" font-family="Roboto, DejaVu Sans, sans-serif" font-size="19" fill="#fb923c" text-anchor="middle" dominant-baseline="central" xml:space="preserve">Maintenance in 21 days</text>
+      <text x="240" y="290" font-family="Roboto, DejaVu Sans, sans-serif" font-size="18" fill="#9ca3af" text-anchor="middle" dominant-baseline="central" xml:space="preserve">Tires, in bar: front | rear</text>
+      <text x="240" y="321" font-family="Roboto, DejaVu Sans, sans-serif" font-size="23" fill="#ffffff" text-anchor="middle" dominant-baseline="central" xml:space="preserve">2.4 · 2.4   |   2.8 · 2.8</text>
+      <text x="240" y="368" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central" xml:space="preserve"></text>
+      <text x="240" y="404" font-family="Roboto, DejaVu Sans, sans-serif" font-size="20" fill="#9ca3af" text-anchor="middle" dominant-baseline="central" xml:space="preserve">12,480 km</text>
+      <image x="175" y="458" width="130" height="12" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAAMCAYAAACuuWVVAAAAAXNSR0IArs4c6QAAAQpJREFUWIXt10FqAkEQheG/uq+QixgUFwa8xoDEkGvoVvAcIjiu5wjBhRAXHiRXsCsLNWRIT6aHtItgfcuufrVoalENxhhzJbdoWhTTnnOMAELQ/Xa7Plg2TlV7wAh4SLj+AexFJLl/quyDMJm8LEDm389C0GVZrmaWrVPVBTBvuxexFJHW/l1kHYSieO57799jNVUdbzarN8t+1ftANJtoLCKN/btyuRoBeO+fmmoi8mjZmsZsorb+nWQdBPN/ZR2EEE6NS8xvtXvMAn9d+LIujFkHoSzXO9DqZ0Wrc82yVyKyAyLZJNUln82Nvo+vQ+dOA85L0bHtUe45q6pDYNDh+3jMPQTGGFP3CaHKFCQkifxBAAAAAElFTkSuQmCC"/>
       </g>
     </g>
 </svg>

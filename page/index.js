@@ -2,18 +2,19 @@
 import * as hmUI from '@zos/ui'
 import { prop } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
-import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL } from '@zos/page'
+import { setScrollMode, swipeToIndex, getSwiperIndex, SCROLL_ANIMATION_NONE, SCROLL_MODE_SWIPER_HORIZONTAL } from '@zos/page'
 import { replace } from '@zos/router'
 import { onGesture, offGesture, GESTURE_RIGHT } from '@zos/interaction'
 import { localStorage } from '@zos/storage'
 import { log as Logger, px } from '@zos/utils'
 import { BasePage } from '@zeppos/zml/base-page'
-import { readPrefs } from '../lib/prefs.js'
+import { readPrefs, seasonTemp } from '../lib/prefs.js'
+import { followRise, preparing } from '../lib/format.js'
 import { createT } from '../lib/i18n.js'
 import { detectLang } from '../lib/detect-lang.js'
 import { notice, settingsLayer, closeSettingsLayer, cancelLayer, hasLayer } from './screens/layers.js'
 import { closePanel } from './screens/panel.js'
-import { orderFailed } from './screens/buzz.js'
+import { arrived, orderFailed } from './screens/buzz.js'
 import { orderAnswered, waitingNotice } from './screens/reply.js'
 import { demoAnswer } from '../lib/demo.js'
 import { READ_ERRORS } from './screens/errors.js'
@@ -132,7 +133,7 @@ Page(
             ctx.saveCache(group, data)
           }
           if (ctx.data.principal) set('principal', Object.assign({}, ctx.data.principal, { calentando: null }))
-          if (ctx.data.clima) set('clima', { clima: ctx.data.clima.clima })
+          if (ctx.data.clima) set('clima', { clima: ctx.data.clima.clima, programa: ctx.data.clima.programa })
           set('asientos', {})
           ctx.lastAsk = {}
           ctx.screens.forEach((s, i) => s && s.paint(ctx.data[ctx.groups[i]]))
@@ -150,6 +151,22 @@ Page(
         const prefs = readPrefs(sent)
         if (hasLayer(ctx) || ctx.state.panel || ctx.state.busy || JSON.stringify(prefs) === JSON.stringify(ctx.prefs)) return
         ctx.setPrefs(prefs)
+      }
+
+      // Is the car being prepared? The same answer on every screen
+      ctx.prepareState = preparing
+
+      // How the temperature inside is going, kept to guess when it will be there.
+      // A vibration when it arrives, only with the app open.
+      try {
+        ctx.rise = JSON.parse(localStorage.getItem('xpeng.rise', null))
+      } catch (e) {
+        ctx.rise = null
+      }
+      const follow = (data) => {
+        ctx.rise = followRise(ctx.rise, data, ctx.prefs.season, seasonTemp(ctx.prefs), Date.now())
+        ctx.saveCache('rise', ctx.rise)
+        if (ctx.rise && ctx.rise.tell) arrived(ctx)
       }
 
       // Creates a screen the first time it is needed, already with its cached data
@@ -181,6 +198,7 @@ Page(
       ctx.paintGroup = (group, data) => {
         ctx.data[group] = data
         ctx.saveCache(group, data)
+        if (group === 'principal' || group === 'clima') follow(data)
         if (hasLayer(ctx)) {
           ctx.repaintPending = true
           return
@@ -247,12 +265,9 @@ Page(
       }
 
       // ONE action at a time in the whole app; NEVER retried.
-      // A target temperature queued while busy is sent ONCE when free.
       ctx.send = (action, value, refs) => {
         if (ctx.state.busy) {
-          if (action === 'temperatura' && value !== null && value !== undefined) {
-            ctx.pendingTemp = value
-          } else if (ctx.waitingCar) waitingNotice(ctx) // tells why nothing happens
+          if (ctx.waitingCar) waitingNotice(ctx) // tells why nothing happens
           return
         }
         ctx.state.busy = true
@@ -265,12 +280,6 @@ Page(
           // ALWAYS repaint from the data (the "…" never gets stuck) on the
           // ORIGIN screen, even if the user already swiped elsewhere
           if (!origin.closed) origin.paint(ctx.data[origin.group])
-          // Target temperature that arrived while busy: ONE single send
-          if (ctx.pendingTemp !== undefined && ctx.pendingTemp !== null) {
-            const temp = ctx.pendingTemp
-            ctx.pendingTemp = null
-            ctx.send('temperatura', temp, null)
-          }
         }
         ctx.ask('ACCION', { action, value })
           .then((r) => {
@@ -291,7 +300,7 @@ Page(
 
       // Tap the picture or the clock on Main: force a refresh and re-read at 6 s
       ctx.refreshAndRead = () => {
-        ctx.send('actualizar', null, { label: ctx.mainRefs.odometer })
+        ctx.send('actualizar', null, { label: ctx.mainRefs.data })
         ctx.timers.push(setTimeout(() => ctx.request('principal', true), 6000))
       }
 
@@ -303,7 +312,7 @@ Page(
           height: info.height,
           count: SCREENS.length,
           modeParams: {
-            on_page: (screen) => {
+            on_page: (ctx.onPage = (screen) => {
               ctx.state.screen = screen
               ctx.state.movedAt = Date.now()
               cancelLayer(ctx) // changing screens cancels the confirmation
@@ -314,7 +323,7 @@ Page(
               clearTimeout(ctx.arrival)
               ctx.arrival = setTimeout(() => ctx.request(ctx.groups[screen], false), SETTLE_MS)
               ctx.timers.push(ctx.arrival)
-            }
+            })
           }
         }
       })
@@ -342,6 +351,30 @@ Page(
         }, REPEAT_MS)
       )
 
+      // A shortcut of the quick card says which screen to open
+      ctx.goWhereAsked = () => {
+        let to = null
+        try {
+          to = JSON.parse(localStorage.getItem('xpeng.goto', null))
+          if (to) localStorage.setItem('xpeng.goto', 'null')
+        } catch (e) {
+          to = null
+        }
+        if (!to || Math.abs(Date.now() - to.at) > 10000 || !SCREENS[to.screen] || to.screen === ctx.state.screen) return
+        const arrive = ctx.onPage
+        ctx.ensure(to.screen)
+        try {
+          swipeToIndex({ index: to.screen, animation: SCROLL_ANIMATION_NONE })
+        } catch (e) {
+          return
+        }
+        // In case the watch moves without telling
+        ctx.timers.push(setTimeout(() => {
+          if (ctx.state.screen !== to.screen && getSwiperIndex() === to.screen + 1) arrive(to.screen)
+        }, 400))
+      }
+      ctx.goWhereAsked()
+
       // Right gesture: leave the app only from the first screen
       ctx.listenGesture = () => onGesture((event) => event === GESTURE_RIGHT && ctx.state.screen !== 0)
       ctx.listenGesture()
@@ -351,7 +384,9 @@ Page(
 
     // Back from Find: that page had replaced the gesture
     onResume() {
-      if (this._ctx) this._ctx.listenGesture()
+      if (!this._ctx) return
+      this._ctx.listenGesture()
+      this._ctx.goWhereAsked()
     },
 
     onDestroy() {
@@ -366,8 +401,6 @@ Page(
           /* already stopped */
         }
       }
-      ctx.pendingTemp = null // cancels anything pending
-      if (ctx.cancelTemp) ctx.cancelTemp()
       cancelLayer(ctx)
       closePanel(ctx)
       offGesture()

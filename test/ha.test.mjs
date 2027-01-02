@@ -156,13 +156,18 @@ test('groupIds: VIN inside the entity_id, heat script in main and climate', () =
     'lock.xpeng_123456_door_lock',
     'switch.xpeng_123456_x_guard',
     'script.car_heat',
+    'climate.xpeng_123456_climate',
     'binary_sensor.xpeng_123456_bonnet',
     'binary_sensor.xpeng_123456_trunk',
     'binary_sensor.xpeng_123456_doors',
     'binary_sensor.xpeng_123456_windows',
+    'binary_sensor.xpeng_123456_charging',
+    'binary_sensor.xpeng_123456_plugged_in',
+    'sensor.xpeng_123456_charge_time_remaining',
+    'number.xpeng_123456_charge_limit',
     'sensor.xpeng_123456_vehicle_identity' // model: automatic
   ])
-  assert.equal(groupIds('principal', Object.assign({}, SETTINGS, { modelo: 'g9' })).length, 11)
+  assert.equal(groupIds('principal', Object.assign({}, SETTINGS, { modelo: 'g9' })).length, 16)
   assert.deepEqual(ids('controles'), ['cover.xpeng_123456_windows', 'cover.xpeng_123456_trunk', 'cover.xpeng_123456_charge_port'])
   assert.ok(ids('clima').includes('script.car_heat'))
   assert.ok(ids('asientos').includes('select.xpeng_123456_steering_wheel_heating'))
@@ -181,7 +186,7 @@ test('groupIds without a heat script: heating reads the car climate', () => {
 const CALL = (domain, service, body) => ({ domain, service, body })
 
 const VALID = {
-  temperatura: 20,
+  programar: { start: '05:40' },
   asiento: { plaza: 'conductor', nivel: 'Off' },
   ventilar: { plaza: 'conductor', nivel: 'Off' },
   volante: { nivel: 'Off' },
@@ -192,7 +197,7 @@ const VALID = {
 }
 
 test('closed list: only known actions are translated', () => {
-  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, a === 'cargar' ? '75' : VALID[a] || null, Object.assign({}, CHARGE, { botones: [{ name: 'Gate', call: 'script.gate', options: '', icon: 'home', ask: true }] })), a)
+  for (const a of ACTIONS) assert.doesNotThrow(() => translateAction(a, a === 'cargar' ? '75' : VALID[a] || null, Object.assign({}, CHARGE, { botones: [{ name: 'Gate', call: 'script.gate', options: '', icon: 'home', ask: true }] }), { id: '7', hora: '05:40', activa: true }), a)
   for (const a of ['abrir_coche', 'calentar', 'buscar', 'max_calor_si', 'constructor']) {
     assert.throws(() => translateAction(a, null, SETTINGS), /accion_desconocida/)
   }
@@ -282,12 +287,63 @@ test('lock with guard: X-Guard only after a good lock, and its failure has its o
   assert.equal(f.log.length, 2)
 })
 
-test('climate: on, off and temperature clamped to 15.5..32.5 in 0.5 steps', () => {
-  assert.deepEqual(translateAction('clima_encender', null, SETTINGS), [CALL('climate', 'turn_on', { entity_id: 'climate.xpeng_123456_climate' })])
-  assert.deepEqual(translateAction('clima_apagar', null, SETTINGS), [CALL('climate', 'turn_off', { entity_id: 'climate.xpeng_123456_climate' })])
-  assert.deepEqual(translateAction('temperatura', 19.4, SETTINGS), [CALL('climate', 'set_temperature', { entity_id: 'climate.xpeng_123456_climate', temperature: 19.5 })])
-  assert.deepEqual(translateAction('temperatura', 10, SETTINGS)[0].body.temperature, 15.5)
-  assert.deepEqual(translateAction('temperatura', 40, SETTINGS)[0].body.temperature, 32.5)
+// ---- The hour: one climate schedule of the car, reused ----
+
+const schedules = (list) => (o) => (o.method === 'GET' && /hvac_schedules$/.test(o.url) ? haState(String(list.length), { schedules: list }) : haState('ok'))
+const ONCE = { appointment_id: 41, start_time: '06:10', cycle_type: 0, days: [], is_valid: false, action_type: 'AIR_CONDITION_OPEN' }
+const WEEKLY = { appointment_id: 9, start_time: '07:00', cycle_type: 1, days: ['Mon'], is_valid: true, action_type: 'AIR_CONDITION_OPEN' }
+
+test('schedule: creates its own, then changes only that one', async () => {
+  const post = async (list, own, action, value, after = list) => {
+    let made = false
+    const f = fakeFetch((o) => {
+      if (o.method === 'POST') made = true
+      return schedules(made ? after : list)(o)
+    })
+    const r = await sendOrder({ fetchImpl: f, settings: Object.assign({ programa_id: own }, SETTINGS), action, value })
+    return [r, f.log.filter((o) => o.method === 'POST').map((o) => [o.url.split('/services/')[1], JSON.parse(o.body)])]
+  }
+  const base = { vehicle_entity_id: 'sensor.xpeng_123456_battery', start_time: '05:40', days_of_week: [], enabled: true }
+  const made = Object.assign({}, ONCE, { appointment_id: 50, start_time: '05:40', is_valid: true })
+  const create = [['xpeng/create_hvac_schedule', base]]
+  // ONCE was made by the user in the XPENG app: it stays as it is
+  for (const list of [[], [WEEKLY], [WEEKLY, ONCE]]) {
+    assert.deepEqual(await post(list, '', 'programar', { start: '05:40' }, [...list, made]), [{ ok: true, programa_id: '50' }, create])
+  }
+  assert.deepEqual(await post([ONCE], '', 'programar_no', null), [{ ok: true }, []], 'nothing of ours to take away')
+  assert.deepEqual(await post([ONCE], '', 'programar', { start: '05:40' }), [{ ok: true }, create], 'the new one did not show up: no number is made up')
+  // The car dropped ours: a new one
+  assert.deepEqual((await post([ONCE], '39', 'programar', { start: '05:40' }, [ONCE, made]))[0], { ok: true, programa_id: '50' })
+  assert.deepEqual(await post([WEEKLY, ONCE], '41', 'programar', { start: '05:40' }), [{ ok: true }, [['xpeng/update_hvac_schedule', Object.assign({ appointment_id: '41' }, base)]]])
+  // Taking it away switches it off and keeps it for the next time
+  const on = Object.assign({}, ONCE, { is_valid: true })
+  assert.deepEqual(await post([on], '41', 'programar_no', null), [{ ok: true }, [['xpeng/update_hvac_schedule', { appointment_id: '41', vehicle_entity_id: 'sensor.xpeng_123456_battery', start_time: '06:10', days_of_week: [], enabled: false }]]])
+  assert.deepEqual(await post([ONCE], '41', 'programar_no', null), [{ ok: true }, []], 'already off')
+  for (const start of ['5:40', '25:00', '05:40; x', null]) assert.deepEqual((await post([], '', 'programar', { start }))[1], [])
+})
+
+test('schedule: if what the car has cannot be read, nothing is sent', async () => {
+  const run = async (answer) => {
+    const f = fakeFetch(answer)
+    return [await runAction({ fetchImpl: f, settings: SETTINGS, action: 'programar', value: { start: '05:40' } }), f.log.length]
+  }
+  for (const [status, code] of [[404, 'schedule'], [500, 'ha_error'], [401, 'token']]) {
+    assert.deepEqual(await run(() => ({ status, body: '{}' })), [{ ok: false, code }, 1])
+  }
+  assert.deepEqual(await run(() => { throw new Error('offline') }), [{ ok: false, code: 'red' }, 1])
+})
+
+test('schedule: the watch gets the hour and if it is on, only of its own', async () => {
+  const read = async (list, own) => (await readGroup({ fetchImpl: fakeFetch(schedules(list)), settings: Object.assign({ programa_id: own }, SETTINGS), group: 'clima' })).data.programa
+  assert.deepEqual(await read([WEEKLY], ''), { hora: null, activa: false })
+  assert.deepEqual(await read([WEEKLY, ONCE], ''), { hora: null, activa: false })
+  assert.deepEqual(await read([WEEKLY, ONCE], '41'), { hora: '06:10', activa: false })
+})
+
+test('without a heating script the climate is asked once, not twice', async () => {
+  const f = fakeFetch(() => haState('off'))
+  await readGroup({ fetchImpl: f, settings: NO_SCRIPT, group: 'principal' })
+  assert.equal(f.log.filter((o) => /climate\./.test(o.url)).length, 1)
 })
 
 test('max cold and defrost: switch turn_on / turn_off', () => {
@@ -444,9 +500,9 @@ test('readGroup: at most 4 requests at a time', async () => {
     running--
     return haState('on')
   })
-  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' }) // 9 entities
+  const r = await readGroup({ fetchImpl: f, settings: SETTINGS, group: 'carga' }) // 10 entities
   assert.equal(r.ok, true)
-  assert.equal(f.log.length, 9)
+  assert.equal(f.log.length, 10)
   assert.equal(peak, 4)
 })
 
@@ -478,7 +534,8 @@ test('summarize turns raw states into simple values (climate group)', () => {
     clima: { estado: 'heat_cool', actual: 19.2, objetivo: 23 },
     desempanar_del: 'off',
     desempanar_tra: null,
-    calentando: 'on'
+    calentando: 'on',
+    programa: null
   })
 })
 
@@ -511,8 +568,8 @@ test('climate attributes without numbers -> actual/target null (no NaN)', () => 
 
 test('the season chooses what is read', () => {
   const ids = (g, season, s = SETTINGS) => groupIds(g, s, season).map((x) => x.key)
-  assert.deepEqual(ids('clima', 'winter'), ['clima', 'desempanar_del', 'desempanar_tra', 'calentando'])
-  assert.deepEqual(ids('clima', 'summer'), ['clima', 'max_frio', 'ventila_conductor', 'calentando'])
+  assert.deepEqual(ids('clima', 'winter'), ['clima', 'desempanar_del', 'desempanar_tra', 'calentando', 'programa'])
+  assert.deepEqual(ids('clima', 'summer'), ['clima', 'max_frio', 'calentando', 'programa'])
   assert.deepEqual(ids('asientos', 'summer'), ['ventila_conductor', 'ventila_pasajero'])
   assert.equal(ids('asientos', 'nonsense').length, 5) // anything odd = winter
   assert.deepEqual(ids('constructor'), [])

@@ -13,12 +13,12 @@ test('en and es dictionaries have exactly the same keys', () => {
 test('t translates both ways and fills {params}', () => {
   assert.equal(t('en', 'heating'), 'Heat')
   assert.equal(t('es', 'heating'), 'Calentar')
-  assert.equal(t('es', 'level', { n: 2 }), 'Nivel 2')
+  assert.equal(t('es', 'n_open', { n: 2 }), '2 abiertos')
   assert.equal(t('en', 'data_ago', { n: 3 }), 'Data from 3 h ago')
   assert.equal(t('es', 'ready_at', { time: '06:40', left: '1 h 20 min' }), 'Lista a las 06:40 · 1 h 20 min')
   // every placeholder is replaced, also when it appears twice
   assert.equal(t('en', 'km', { n: '12' }), '12 km')
-  assert.equal(t('es', 'charge_to_now', { n: 85 }), 'Límite del coche (ahora 85 %)')
+  assert.equal(t('es', 'charge_to_now', { n: 85 }), 'Límite (ahora 85 %)')
 })
 
 test('t falls back to English, then to the key itself (never a crash)', () => {
@@ -44,6 +44,6 @@ test('deviceLang: es codes map to es, everything else to en', () => {
 test('createT returns a bound translator', () => {
   const es = createT('es')
   assert.equal(es('locked'), 'Cerrado')
-  assert.equal(es('level', { n: 3 }), 'Nivel 3')
+  assert.equal(es('n_open', { n: 3 }), '3 abiertos')
   assert.equal(createT('en')('locked'), 'Locked')
 })

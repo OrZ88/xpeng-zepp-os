@@ -121,17 +121,18 @@ const CLIMATE = {
   clima: CLIMATE_BASE,
   desempanar_del: 'off',
   desempanar_tra: 'on',
-  calentando: 'off'
+  calentando: 'off',
+  programa: { hora: null, activa: false }
 }
 const SUMMER = {
-  clima: { clima: CLIMATE_BASE, max_frio: 'on', ventila_conductor: 'Ventilation 3', calentando: 'on' },
+  clima: { clima: CLIMATE_BASE, max_frio: 'on', calentando: 'off', programa: { hora: null, activa: false } },
   asientos: { ventila_conductor: 'Off', ventila_pasajero: 'Ventilation 1' }
 }
 const ALL = {
   controles: { ventanas: 'open', maletero: 'open', puerto: 'open' },
   clima: CLIMATE,
   asientos: { asiento_conductor: 'Off', asiento_pasajero: 'Heat 1', asiento_tras_izq: 'Heat 3', asiento_tras_der: 'Off', volante: 'High' },
-  carga: { bateria: 50, cargando: 'on', enchufado: 'on', potencia: 7.2, corriente: 31, restante: 80, limite: 90 }
+  carga: { bateria: 50, cargando: 'on', enchufado: 'on', potencia: 7.2, corriente: 31, restante: 80, limite: 90, puerto: 'closed' }
 }
 
 async function respond(env, index, data) {
@@ -247,8 +248,8 @@ test('the confirmation cancels itself after 4 s', async () => {
   advance(4000)
   assert.equal(ctx.state.layer, null, 'cancelled by time')
   // the confirm circle is gone: a tap there reaches no button
-  // (a point inside the circle but between the picture and the km line)
-  assert.equal(tap(env, 240, 266), false)
+  // (a point inside the circle but between the picture and the line)
+  assert.equal(tap(env, 240, 270), false)
   assert.equal(actions(env).length, 0)
 })
 
@@ -354,7 +355,7 @@ test('the "…" clears after success and after error, and only one ACCION runs a
   // Success: the button shows "…" while running and gets its text back at the end
   tap(env, 350, 366)
   assert.equal(actions(env).length, 1)
-  const heatLabel = labelAt(env, 350, 381, 0) // label of the Main heating button
+  const heatLabel = labelAt(env, 350, 394, 0) // label of the Main heating button
   assert.ok(heatLabel)
   assert.equal(textOf(heatLabel), '…', 'shows "…" while in flight')
   await respond(env, 1, { ok: true })
@@ -373,41 +374,6 @@ test('the "…" clears after success and after error, and only one ACCION runs a
   assert.equal(ctx.state.layer && ctx.state.layer.kind, 'notice', 'the error is shown in a layer')
   assert.equal(textOf(globalThis.__FALSOS.widgets.find((w) => !w.deleted && w.type === 1 && textOf(w) === 'Home Assistant does not allow it')), 'Home Assistant does not allow it')
   advance(3100)
-})
-
-// ---- 6: target temperature with −/+ -------------------------------------------------
-
-test('temperature: 3 taps on + send ONE request with the final value', async () => {
-  const env = await createEnv(480)
-  const ctx = env.ctx
-  const on_page = globalThis.__FALSOS.scroll.options.modeParams.on_page
-  await respond(env, 0, { ok: true, group: 'principal', data: PRINCIPAL })
-
-  on_page(3) // climate screen
-  advance(500) // the swipe ends before the phone is asked
-  const climateRequest = env.requests[env.requests.length - 1]
-  assert.equal(climateRequest.params.group, 'clima')
-  await respond(env, env.requests.length - 1, { ok: true, group: 'clima', data: CLIMATE })
-  const target = findLabel(env, '20°')
-  assert.ok(target, 'the HA target is painted')
-
-  // Three taps on + of the climate screen (spaced by the 400 ms guard): 20 -> 21.5
-  tap(env, 350, 277, 3)
-  advance(450)
-  tap(env, 350, 277, 3)
-  advance(450)
-  tap(env, 350, 277, 3)
-  assert.equal(textOf(target), '21.5°')
-  assert.equal(actions(env).length, 0, 'nothing is sent yet')
-
-  // 1 s after the LAST tap: one single ACCION with the final value
-  advance(1000)
-  const acts = actions(env)
-  assert.equal(acts.length, 1)
-  assert.equal(acts[0].params.action, 'temperatura')
-  assert.equal(acts[0].params.value, 21.5)
-  await respond(env, env.requests.length - 1, { ok: true })
-  void ctx
 })
 
 // ---- 466 width screen: the same basic flow ------------------------------------------
@@ -455,24 +421,22 @@ test('not configured shows its opaque layer; no phone uses the data line', async
 // ---- Every button responds even when the tap lands on its icon or text ----------------
 
 const COMMON = [
-  [0, 240, 370, 'xguard_si'], [0, 240, 418, 'xguard_si'],
-  [0, 240, 200, 'actualizar'], [0, 240, 312, 'actualizar'],
+  [0, 240, 370, 'xguard_si'], [0, 240, 420, 'xguard_si'],
+  [0, 240, 200, 'actualizar'], [0, 240, 300, 'actualizar'],
   [1, 164, 150, 'ventanas_cerrar'], [1, 316, 192, 'maletero_cerrar'], [1, 164, 300, 'puerto_cerrar'],
-  [3, 240, 268, 'clima_encender'],
-  [2, 124, 290, 'limite', 80], [2, 356, 290, 'limite', 100]
+  [3, 240, 390, 'preparar_parar']
 ]
 const WINTER_CASES = [
   [0, 350, 340, 'preparar', { season: 'winter', temp: 23 }], [0, 350, 390, 'preparar', { season: 'winter', temp: 23 }],
-  [3, 240, 144, 'preparar', { season: 'winter', temp: 23 }], [3, 120, 149, 'desempanar_del_si'], [3, 360, 149, 'desempanar_tra_no'],
-  ['seats', 128, 130, 'asiento', { plaza: 'conductor', nivel: 'Heat 1' }], ['seats', 352, 130, 'asiento', { plaza: 'pasajero', nivel: 'Heat 2' }],
-  ['seats', 128, 330, 'asiento', { plaza: 'trasero_izq', nivel: 'Off' }], ['seats', 352, 330, 'asiento', { plaza: 'trasero_der', nivel: 'Heat 1' }],
+  ['customize', 181, 297, 'desempanar_del_si'], ['customize', 299, 297, 'desempanar_tra_no'],
+  ['seats', 140, 130, 'asiento', { plaza: 'conductor', nivel: 'Heat 1' }], ['seats', 340, 160, 'asiento', { plaza: 'pasajero', nivel: 'Heat 2' }],
+  ['seats', 140, 300, 'asiento', { plaza: 'trasero_izq', nivel: 'Off' }], ['seats', 340, 330, 'asiento', { plaza: 'trasero_der', nivel: 'Heat 1' }],
   ['seats', 240, 230, 'volante', { nivel: 'Off' }]
 ]
 const SUMMER_CASES = [
   [0, 350, 366, 'preparar', { season: 'summer', temp: 19 }],
-  [3, 240, 144, 'preparar_parar', { season: 'summer' }], [3, 120, 149, 'max_frio_no'],
-  [3, 360, 149, 'ventilar', { plaza: 'conductor', nivel: 'Off' }],
-  ['seats', 152, 240, 'ventilar', { plaza: 'conductor', nivel: 'Ventilation 1' }], ['seats', 328, 240, 'ventilar', { plaza: 'pasajero', nivel: 'Ventilation 2' }]
+  ['customize', 240, 297, 'max_frio_no'],
+  ['seats', 140, 240, 'ventilar', { plaza: 'conductor', nivel: 'Ventilation 1' }], ['seats', 340, 240, 'ventilar', { plaza: 'pasajero', nivel: 'Ventilation 2' }]
 ]
 for (const width of [480, 466]) {
   for (const [season, cases] of [['winter', WINTER_CASES], ['summer', SUMMER_CASES]]) {
@@ -480,11 +444,13 @@ for (const width of [480, 466]) {
       for (const [screen, x, y, action, value] of [...COMMON, ...cases]) {
         const env = await createEnv(width, 'en', { prefs: { season, tSummer: 19 } })
         env.ctx.paintGroup('principal', PRINCIPAL)
-        const data = season === 'summer' ? Object.assign({}, ALL, SUMMER) : ALL
+        const data = season === 'summer' ? Object.assign({}, ALL, SUMMER) : Object.assign({}, ALL)
+        if (screen === 3) data.clima = Object.assign({}, data.clima, { calentando: 'on' })
         for (const g of Object.keys(data)) env.ctx.paintGroup(g, data[g])
         if (screen === 'seats') openSeats(env)
+        else if (screen === 'customize') openCustomize(env)
         else go(screen)
-        tap(env, x, y, screen === 'seats' ? 3 : screen)
+        tap(env, x, y, typeof screen === 'string' ? 3 : screen)
         const a = actions(env)
         assert.equal(a.length, 1, `${action}: one action`)
         assert.equal(a[0].params.action, action)
@@ -494,10 +460,15 @@ for (const width of [480, 466]) {
   }
 }
 
-// Climate -> Customize
-function openSeats(env) {
+// Climate -> Customize -> Seats
+function openCustomize(env) {
   go(3)
   tap(env, 240, 372, 3)
+  advance(450)
+}
+function openSeats(env) {
+  openCustomize(env)
+  tap(env, 318, 170, 3)
   advance(450)
 }
 const go = (screen) => globalThis.__FALSOS.scroll.options.modeParams.on_page(screen)
@@ -506,28 +477,71 @@ test('summer seats: the wheel and the rear seats are gone, not just dark', async
   const env = await createEnv(480, 'en', { prefs: { season: 'summer' } })
   env.ctx.paintGroup('asientos', SUMMER.asientos)
   openSeats(env)
-  for (const [x, y] of [[128, 110], [352, 110], [128, 350], [352, 350], [240, 200]]) tap(env, x, y, 3)
+  for (const [x, y] of [[140, 120], [340, 120], [140, 330], [340, 330], [240, 222]]) tap(env, x, y, 3)
   assert.equal(actions(env).length, 0)
 })
 
-test('charging: start only plugged in and idle, stop asks first, hidden unplugged', async () => {
+// The two buttons of Charging are at the left and right; a single one, in the middle
+const LEFT = 176
+const RIGHT = 304
+const DOWN = 410
+
+test('charging: start only plugged in and idle, stop asks first, the port opens when unplugged', async () => {
   const env = await createEnv(480)
   go(2)
   env.ctx.paintGroup('carga', Object.assign({}, ALL.carga, { cargando: 'off', enchufado: 'off' }))
-  assert.equal(tap(env, 240, 394, 2), false)
-  env.ctx.paintGroup('carga', Object.assign({}, ALL.carga, { cargando: 'off' }))
-  tap(env, 240, 394, 2)
-  assert.deepEqual(actions(env).map((a) => a.params.action), ['carga_empezar'])
-  actions(env)[0].resolve({ ok: true })
-  await drain()
-  await drain()
-  advance(900)
-  env.ctx.paintGroup('carga', ALL.carga)
-  tap(env, 240, 394, 2)
-  assert.equal(actions(env).length, 1)
+  tap(env, RIGHT, DOWN, 2)
+  assert.ok(findLabel(env, 'Open the charge port?'), 'opening asks first')
+  assert.equal(actions(env).length, 0)
   advance(600)
   tap(env, 240, 230, 2)
-  assert.equal(actions(env)[1].params.action, 'carga_parar')
+  assert.deepEqual(actions(env).map((a) => a.params.action), ['puerto_abrir'])
+  actions(env)[0].resolve({ ok: true })
+  await settle()
+  advance(900)
+  env.ctx.paintGroup('carga', Object.assign({}, ALL.carga, { cargando: 'off' }))
+  tap(env, RIGHT, DOWN, 2)
+  assert.equal(actions(env)[1].params.action, 'carga_empezar')
+  actions(env)[1].resolve({ ok: true })
+  await settle()
+  advance(900)
+  env.ctx.paintGroup('carga', ALL.carga)
+  tap(env, RIGHT, DOWN, 2)
+  assert.equal(actions(env).length, 2)
+  advance(600)
+  tap(env, 240, 230, 2)
+  assert.equal(actions(env)[2].params.action, 'carga_parar')
+})
+
+test('charging: plugged in, charging, finished and not known are told apart', async () => {
+  const env = await createEnv(480)
+  go(2)
+  const cable = () => shown(/^g6-plug-/)
+  const see = (d) => env.ctx.paintGroup('carga', Object.assign({}, ALL.carga, { limite: 80 }, d))
+  see({ cargando: 'off', enchufado: 'off' })
+  assert.ok(findLabel(env, 'Not plugged in'))
+  assert.deepEqual(cable(), [])
+  see({ cargando: 'off' })
+  assert.ok(findLabel(env, 'Plugged in, not charging'))
+  assert.deepEqual(cable(), ['g6-plug-in.png'])
+  see({ cargando: 'off', bateria: 80 })
+  assert.ok(findLabel(env, 'Charging finished'))
+  assert.deepEqual(cable(), ['g6-plug-end.png'])
+  see({ cargando: 'off', enchufado: null })
+  assert.ok(findLabel(env, 'Not known if plugged in'))
+  assert.deepEqual(cable(), [])
+  // Charging: the energy moves, and stops moving when nobody looks
+  see({})
+  const before = cable()[0]
+  advance(1000)
+  assert.notEqual(cable()[0], before)
+  go(1)
+  const still = cable()[0]
+  advance(3000)
+  assert.equal(cable()[0], still)
+  go(2)
+  advance(1500)
+  assert.notEqual(cable()[0], still)
 })
 
 const ASKING = Object.assign({}, ALL.carga, { cargando: 'off', enchufado: 'off', opciones: ['work', '40', '75', '100'], preparando: 'off' })
@@ -538,7 +552,7 @@ test('charge with a script: asks how much, sends that answer once; cancel sends 
       const env = await createEnv(width)
       go(2)
       env.ctx.paintGroup('carga', ASKING)
-      tap(env, 240, 394, 2)
+      tap(env, RIGHT, DOWN, 2)
       assert.ok(findLabel(env, 'How much to charge?') && findLabel(env, 'Work') && findLabel(env, '40%'))
       advance(200)
       tap(env, x, y, 2)
@@ -555,15 +569,15 @@ test('charge with a script: asks how much, sends that answer once; cancel sends 
   const env = await createEnv(480)
   go(2)
   env.ctx.paintGroup('carga', ASKING)
-  tap(env, 240, 394, 2)
+  tap(env, RIGHT, DOWN, 2)
   advance(900)
   tap(env, 240, 405, 2) // cancel
   assert.equal(env.ctx.state.layer, null)
   advance(900)
-  tap(env, 240, 394, 2)
+  tap(env, RIGHT, DOWN, 2)
   advance(15000) // forgotten: it closes itself
   assert.equal(env.ctx.state.layer, null)
-  tap(env, 240, 298, 2) // a late finger does not press the limit below
+  tap(env, RIGHT, DOWN, 2) // a late finger does not press what is below
   assert.equal(actions(env).length, 0)
 })
 
@@ -574,7 +588,7 @@ test('charge with a script: waiting for the plug says so, and Stop goes through 
     env.ctx.paintGroup('carga', Object.assign({}, ASKING, data))
     if (data.preparando) assert.ok(findLabel(env, 'Plug the car in'))
     const before = actions(env).length
-    tap(env, 240, 394, 2)
+    tap(env, RIGHT, DOWN, 2)
     advance(600)
     tap(env, 240, 230, 2)
     assert.equal(actions(env)[before].params.action, 'cargar_parar')
@@ -606,6 +620,9 @@ test('vibration: one tap with green text when sent, two with orange when not', a
   }
 })
 
+// Images in sight whose name matches
+const shown = (re) => globalThis.__FALSOS.widgets.filter((w) => w.type === 2 && !w.deleted && w.props.VISIBLE !== false && re.test(w.props.SRC || w.opts.src)).map((w) => w.props.SRC || w.opts.src)
+
 test('the car drawn is the model chosen on the phone', async () => {
   const env = await createEnv(480)
   const car = globalThis.__FALSOS.widgets.find((w) => w.type === 2 && w.opts.src === 'car-g6.png')
@@ -614,20 +631,24 @@ test('the car drawn is the model chosen on the phone', async () => {
   for (const m of ['g6', 'g9', 'p7']) assert.ok(existsSync(`${ROOT}assets/common.r/car-${m}.png`))
 })
 
-test('charge limit: tapping the current one sends nothing; another value is written', async () => {
-  const env = await createEnv(480)
-  go(2)
-  env.ctx.paintGroup('carga', ALL.carga) // limit 90
-  tap(env, 240, 290, 2)
-  assert.equal(actions(env).length, 0)
-  env.ctx.paintGroup('carga', Object.assign({}, ALL.carga, { limite: 85 }))
-  assert.ok(findLabel(env, 'Car limit (now 85 %)'))
+test('charge limit: choosing the current one sends nothing; another one is sent', async () => {
+  for (const [x, y, sent] of [[308, 170, 0], [172, 170, 1]]) { // 90, 80
+    const env = await createEnv(480)
+    go(2)
+    env.ctx.paintGroup('carga', ALL.carga) // limit 90
+    assert.ok(findLabel(env, 'Limit 90 %'))
+    tap(env, LEFT, DOWN, 2)
+    assert.ok(findLabel(env, 'Charge limit (now 90 %)'))
+    advance(500)
+    tap(env, x, y, 2)
+    assert.deepEqual(actions(env).map((a) => a.params), sent ? [{ action: 'limite', value: 80 }] : [])
+  }
 })
 
 test('what is open shows in red, most serious first', async () => {
   const env = await createEnv(480)
   env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { ventanas_abiertas: 'on', maletero_abierto: 'on', puertas: 'off', capo: null }))
-  const line = findLabel(env, 'Trunk open +1')
+  const line = findLabel(env, '2 open')
   assert.ok(line)
   assert.equal(line.props.COLOR, 0xf87171)
   env.ctx.paintGroup('principal', PRINCIPAL) // unknown or closed: the usual data time
@@ -644,7 +665,7 @@ test('season, temperature and X-Guard on lock come from the phone', async () => 
   assert.deepEqual(JSON.parse(globalThis.__FALSOS.map['xpeng.prefs']), PHONE)
   // what belonged to winter is forgotten, in memory and in the cache
   assert.deepEqual(env.ctx.data.asientos, {})
-  assert.deepEqual(env.ctx.data.clima, { clima: CLIMATE_BASE })
+  assert.deepEqual(env.ctx.data.clima, { clima: CLIMATE_BASE, programa: CLIMATE.programa })
   tap(env, 350, 366)
   assert.equal(actions(env).length, 0, 'no order until there is data of the summer')
   assert.equal(last(env).params.season, 'summer', 'asked again for summer')
@@ -833,7 +854,7 @@ test('customize: opens over the climate, keeps working and goes back clean', asy
     assert.equal(alive().slice(before).filter((w) => w.type === 2).length, icons)
     tap(env, 240, 110, 3) // empty place: the climate button below gets nothing
     assert.equal(actions(env).length, 0)
-    tap(env, season === 'summer' ? 152 : 128, season === 'summer' ? 240 : 130, 3)
+    tap(env, 140, season === 'summer' ? 222 : 140, 3)
     assert.equal(actions(env).length, 1)
     actions(env)[0].resolve({ ok: true })
     await settle()
@@ -843,14 +864,17 @@ test('customize: opens over the climate, keeps working and goes back clean', asy
     advance(3000)
     for (const q of env.requests) if (q.params.group === 'clima') q.resolve({ ok: true, group: 'clima', data: {} })
     await settle()
-    tap(env, 240, 350, 3) // Back
+    tap(env, 240, 420, 3) // Back: to Customize
+    assert.ok(env.ctx.state.panel && findLabel(env, 'At a time'))
+    advance(900)
+    tap(env, 240, 388, 3) // Back: to Climate
     assert.equal(env.ctx.state.panel, null)
     assert.equal(last(env).params.group, 'clima')
     assert.equal(alive().length, before, 'nothing left behind')
     // swiping away closes it too, also with an order on its way
     advance(900)
     openSeats(env)
-    tap(env, season === 'summer' ? 152 : 128, season === 'summer' ? 240 : 130, 3)
+    tap(env, 140, season === 'summer' ? 222 : 140, 3)
     go(2)
     assert.equal(env.ctx.state.panel, null)
     actions(env)[1].resolve({ ok: true })
@@ -858,18 +882,78 @@ test('customize: opens over the climate, keeps working and goes back clean', asy
   }
 })
 
-test('what is open lights up on the car picture', async () => {
+test('climate: heat now with one tap; running, the degrees, when it will be there, and one notice', async () => {
   const env = await createEnv(480)
-  const marks = () => globalThis.__FALSOS.widgets.filter((w) => w.type === 2 && !w.deleted && /^open-/.test(w.props.SRC || w.opts.src) && w.props.VISIBLE !== false).map((w) => w.props.SRC || w.opts.src)
+  const heat = (actual) => ({ ok: true, group: 'clima', data: { clima: { estado: 'heat_cool', actual, objetivo: 23 }, calentando: 'on' } })
+  go(3)
+  env.ctx.paintGroup('clima', Object.assign({}, CLIMATE, { programa: { hora: '05:40', activa: true } }))
+  assert.ok(findLabel(env, 'to 23°') && findLabel(env, 'Scheduled for 6:00') && findLabel(env, 'Inside · 19 °C'))
+  tap(env, 240, 180, 3)
+  assert.deepEqual(actions(env)[0].params, { action: 'preparar', value: { season: 'winter', temp: 23 } })
+  actions(env)[0].resolve({ ok: true })
+  await settle()
+  env.ctx.paintGroup('clima', heat(6).data)
+  assert.ok(findLabel(env, '6°') && findLabel(env, 'Heating to 23°'))
+  assert.equal(findLabel(env, 'Customize'), null)
+  assert.ok(shown(/^g6-heat/).length)
+  advance(240000)
+  env.ctx.paintGroup('clima', heat(12).data)
+  assert.ok(globalThis.__FALSOS.widgets.some((w) => w.props.VISIBLE !== false && /^23° at \d\d:\d\d$/.test(textOf(w) || '')))
+  const buzzes = globalThis.__FALSOS.vibrations
+  env.ctx.paintGroup('clima', heat(23).data)
+  env.ctx.paintGroup('clima', heat(23.5).data)
+  assert.equal(globalThis.__FALSOS.vibrations, buzzes + 1)
+  assert.deepEqual(shown(/^g6-heat/), [], 'there: the glow goes off')
+  tap(env, 240, 390, 3)
+  assert.equal(actions(env)[1].params.action, 'preparar_parar')
+})
+
+test('at a time: a quarter more or less, 20 minutes before, and the same hour takes it away', async () => {
+  for (const width of [480, 466]) {
+    const env = await createEnv(width)
+    env.ctx.paintGroup('clima', CLIMATE)
+    openCustomize(env)
+    tap(env, 162, 170, 3)
+    advance(450)
+    assert.ok(findLabel(env, '8:00') && findLabel(env, 'The car starts at 7:40'))
+    for (let n = 0; n < 8; n++) tap(env, 78, 192, 3) // as fast as the finger goes
+    tap(env, 402, 192, 3)
+    assert.ok(findLabel(env, '6:15'))
+    tap(env, 240, 326, 3)
+    assert.deepEqual(actions(env).map((a) => a.params), [{ action: 'programar', value: { start: '05:55' } }])
+    actions(env)[0].resolve({ ok: true })
+    await settle()
+    advance(900)
+    env.ctx.paintGroup('clima', Object.assign({}, CLIMATE, { programa: { hora: '05:55', activa: true } }))
+    assert.ok(findLabel(env, 'Remove') && !findLabel(env, 'Schedule'))
+    tap(env, 240, 326, 3)
+    assert.deepEqual(actions(env)[1].params, { action: 'programar_no', value: undefined })
+  }
+})
+
+test('what is open lights up on the car picture, with everything else on', async () => {
+  const env = await createEnv(480)
+  const marks = () => shown(/open-/)
   env.ctx.paintGroup('principal', PRINCIPAL)
   assert.deepEqual(marks(), [])
-  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { modelo: 'g9', puertas: 'on', abiertas: ['conductor'], maletero_abierto: 'on' }))
-  assert.deepEqual(marks(), ['open-g9-fl.png', 'open-g9-trunk.png'])
-  assert.ok(findLabel(env, 'Trunk open +1'))
-  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { puertas: 'on', abiertas: ['pasajero'] }))
-  assert.deepEqual(marks(), [], 'that side is not in the picture')
-  assert.ok(findLabel(env, 'Passenger door open'), 'but the text says it')
-  for (const m of ['g6', 'g9', 'p7']) for (const p of ['hood', 'fl', 'rl', 'trunk', 'windows']) assert.ok(existsSync(`${ROOT}assets/common.r/open-${m}-${p}.png`))
+  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { modelo: 'g9', puertas: 'on', abiertas: ['conductor'], maletero_abierto: 'on', calentando: 'on', xguard: 'on', cargando: 'on' }))
+  assert.deepEqual(marks().sort(), ['g9-open-lf.png', 'g9-open-trunk.png'])
+  assert.deepEqual(shown(/^g9-(heat|plug)|^glow|^guard/).sort(), ['g9-heat-0.png', 'g9-plug-0.png', 'glow-heat.png', 'guard-back.png', 'guard-front.png'])
+  assert.ok(findLabel(env, '2 open · '))
+  env.ctx.paintGroup('principal', Object.assign({}, PRINCIPAL, { puertas: 'on', abiertas: ['tras_izq'] }))
+  assert.deepEqual(marks(), [], 'that door is not in the picture')
+  assert.ok(findLabel(env, 'Rear left door open'), 'but the text says it')
+  const layers = ['open-hood', 'open-lf', 'open-rf', 'open-rr', 'open-trunk', 'open-windows', 'heat-0', 'heat-1', 'heat-2', 'cool-0', 'cool-1', 'cool-2', 'snow', 'plug-in', 'plug-end']
+  for (let n = 0; n < 12; n++) layers.push(`plug-${n}`)
+  for (const m of ['g6', 'g9', 'p7']) for (const p of layers) assert.ok(existsSync(`${ROOT}assets/common.r/${m}-${p}.png`), `${m}-${p}`)
+})
+
+test('a shortcut of the card opens the app on its screen, once and only if recent', async () => {
+  for (const [at, screen] of [[0, 3], [-60000, 0]]) {
+    const env = await createEnv(480, 'en', { cache: { 'xpeng.goto': JSON.stringify({ screen: 3, at: NOW.t + at }) } })
+    assert.equal(env.ctx.state.screen, screen)
+    assert.equal(globalThis.__FALSOS.map['xpeng.goto'], 'null')
+  }
 })
 
 // ---- Speed: what is created and written -------------------------------------------
@@ -986,7 +1070,7 @@ test('the answer of the car: waiting, then done, refused with its reason, or sil
   }
 })
 
-test('while the car has not answered no other order is sent, except the temperature, kept for later', async () => {
+test('while the car has not answered no other order is sent', async () => {
   const env = await createEnv(480)
   env.ctx.paintGroup('principal', PRINCIPAL)
   tap(env, 240, 394)
@@ -997,9 +1081,10 @@ test('while the car has not answered no other order is sent, except the temperat
   await settle()
   assert.equal(actions(env).length, 1)
   assert.ok(findLabel(env, 'Waiting for the car…'), 'it says why')
-  env.ctx.send('temperatura', 21, null)
   env.requests.find((x) => x.method === 'RESPUESTA').resolve({ ok: true, state: 'done' })
   await settle()
+  advance(3000)
+  tap(env, 240, 394)
   assert.equal(actions(env).length, 2)
   actions(env)[1].resolve({ ok: false, code: 'car', reply: 8 })
   await settle()
@@ -1153,19 +1238,20 @@ if (process.env.DUMP) {
     // Fixed time and made-up data (never a real car)
     const CLOCK = new Date(2027, 0, 15, 10, 24).getTime()
     const ago = (min) => new Date(CLOCK - min * 60000).toISOString()
-    const base = { bateria: 78, autonomia: 342, odometro: 12480, ultimo_dato: ago(4), cierre: 'locked', xguard: 'on', calentando: 'off' }
+    const base = { bateria: 62, autonomia: 268, odometro: 12480, ultimo_dato: ago(4), cierre: 'locked', xguard: 'on', calentando: 'off' }
+    const warm = (actual) => ({ clima: { estado: 'heat_cool', actual, objetivo: 23 }, desempanar_del: 'on', desempanar_tra: 'off', calentando: 'on' })
     const winter = {
-      principal: base,
+      principal: Object.assign({}, base, { calentando: 'on', clima: { estado: 'heat_cool', actual: 14, objetivo: 23 }, cargando: 'on', enchufado: 'on', restante: 95, limite: 80 }),
       controles: { ventanas: 'closed', maletero: 'closed', puerto: 'closed' },
-      clima: { clima: { estado: 'heat_cool', actual: 6, objetivo: 23 }, desempanar_del: 'on', desempanar_tra: 'off', calentando: 'on' },
+      clima: { clima: { estado: 'off', actual: 6, objetivo: 23 }, desempanar_del: 'on', desempanar_tra: 'off', calentando: 'off', programa: { hora: '05:40', activa: true } },
       asientos: { asiento_conductor: 'Heat 3', asiento_pasajero: 'Heat 1', asiento_tras_izq: 'Off', asiento_tras_der: 'Off', volante: 'Medium' },
-      carga: { bateria: 62, cargando: 'on', enchufado: 'on', potencia: 7.2, corriente: 32, restante: 95, limite: 80 },
+      carga: { bateria: 62, cargando: 'on', enchufado: 'on', potencia: 7.2, corriente: 32, restante: 95, limite: 80, puerto: 'open' },
       avisos: { ruedas: [2.4, 2.4, 2.8, 2.8], revision: 21, mensajes: [], actualizacion: null }
     }
     const summer = {
-      principal: Object.assign({}, base, { cierre: 'unlocked', xguard: 'off', maletero_abierto: 'on', modelo: 'g6' }),
+      principal: Object.assign({}, base, { cierre: 'unlocked', xguard: 'off', maletero_abierto: 'on', puertas: 'on', abiertas: ['conductor'], modelo: 'g6' }),
       controles: { ventanas: 'open', maletero: 'closed', puerto: 'closed' },
-      clima: { clima: { estado: 'heat_cool', actual: 34, objetivo: 20 }, max_frio: 'on', ventila_conductor: 'Ventilation 2', calentando: 'off' },
+      clima: { clima: { estado: 'heat_cool', actual: 31, objetivo: 20 }, max_frio: 'on', calentando: 'on', programa: { hora: null, activa: false } },
       asientos: { ventila_conductor: 'Ventilation 3', ventila_pasajero: 'Off' },
       carga: winter.carga,
       avisos: winter.avisos
@@ -1191,17 +1277,36 @@ if (process.env.DUMP) {
         })
         go(0)
         save(lang, season)
+        if (season === 'winter') {
+          openCustomize(env)
+          save(lang, 'customize')
+          tap(env, 162, 170, 3)
+          save(lang, 'hour')
+          go(3)
+          advance(450)
+        } else env.ctx.paintGroup('clima', Object.assign({}, data.clima, { calentando: 'off', clima: { estado: 'off', actual: 31, objetivo: 20 } }))
         openSeats(env)
         save(lang, `seats-${season}`)
         go(0)
         if (season === 'winter') {
+          go(3)
+          env.ctx.paintGroup('clima', warm(6))
+          advance(6 * 60000)
+          env.ctx.paintGroup('clima', warm(14))
+          save(lang, 'heating')
+          for (const [name, d] of [['charge-plugged', { cargando: 'off' }], ['charge-end', { cargando: 'off', bateria: 80 }], ['charge-out', { cargando: 'off', enchufado: 'off' }]]) {
+            go(2)
+            env.ctx.paintGroup('carga', Object.assign({}, winter.carga, d))
+            save(lang, name)
+          }
+          go(0)
           advance(500)
           tap(env, 130, 366)
           save(lang, 'confirm')
           go(2)
           env.ctx.paintGroup('carga', Object.assign({}, winter.carga, { cargando: 'off', opciones: [lang === 'es' ? 'trabajo' : 'work', '50', '75', '100'], preparando: 'off' }))
           advance(500)
-          tap(env, 240, 394, 2)
+          tap(env, RIGHT, DOWN, 2)
           save(lang, 'how-much')
         }
       }

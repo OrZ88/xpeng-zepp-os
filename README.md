@@ -43,23 +43,29 @@ issue template lets you share what worked.
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/en/main-winter.png" width="230" alt="Main, winter"><br><b>Main, winter</b></td>
-<td align="center" width="33%"><img src="docs/images/en/main-summer.png" width="230" alt="Main, summer"><br><b>Main, summer</b></td>
-<td align="center" width="33%"><img src="docs/images/en/find.png" width="230" alt="Find the car"><br><b>Find the car</b></td>
+<td align="center" width="33%"><img src="docs/images/en/main-winter.png" width="230" alt="Main, charging and heating"><br><b>Main, charging and heating</b></td>
+<td align="center" width="33%"><img src="docs/images/en/main-summer.png" width="230" alt="Main, two things open"><br><b>Main, two things open</b></td>
+<td align="center" width="33%"><img src="docs/images/en/card.png" width="230" alt="Quick card"><br><b>Quick card</b></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/en/charging.png" width="230" alt="Charging"><br><b>Charging</b></td>
-<td align="center" width="33%"><img src="docs/images/en/climate-winter.png" width="230" alt="Climate, winter"><br><b>Climate, winter</b></td>
-<td align="center" width="33%"><img src="docs/images/en/climate-summer.png" width="230" alt="Climate, summer"><br><b>Climate, summer</b></td>
+<td align="center" width="33%"><img src="docs/images/en/charge-plugged.png" width="230" alt="Plugged in, not charging"><br><b>Plugged in, not charging</b></td>
+<td align="center" width="33%"><img src="docs/images/en/charge-end.png" width="230" alt="Charge finished"><br><b>Charge finished</b></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/en/seats-winter.png" width="230" alt="Customize, winter"><br><b>Customize, winter</b></td>
-<td align="center" width="33%"><img src="docs/images/en/seats-summer.png" width="230" alt="Customize, summer"><br><b>Customize, summer</b></td>
+<td align="center" width="33%"><img src="docs/images/en/climate-winter.png" width="230" alt="Climate, one tap"><br><b>Climate, one tap</b></td>
+<td align="center" width="33%"><img src="docs/images/en/climate-heating.png" width="230" alt="Heating"><br><b>Heating</b></td>
+<td align="center" width="33%"><img src="docs/images/en/climate-summer.png" width="230" alt="Cooling"><br><b>Cooling</b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/en/customize.png" width="230" alt="Customize"><br><b>Customize</b></td>
+<td align="center" width="33%"><img src="docs/images/en/hour.png" width="230" alt="Ready at a time"><br><b>Ready at a time</b></td>
+<td align="center" width="33%"><img src="docs/images/en/seats-winter.png" width="230" alt="Seats"><br><b>Seats</b></td>
+</tr>
+<tr>
 <td align="center" width="33%"><img src="docs/images/en/controls.png" width="230" alt="Controls"><br><b>Controls</b></td>
-</tr>
-<tr>
+<td align="center" width="33%"><img src="docs/images/en/find.png" width="230" alt="Find the car"><br><b>Find the car</b></td>
 <td align="center" width="33%"><img src="docs/images/en/confirm.png" width="230" alt="Confirmation"><br><b>Confirmation</b></td>
-<td align="center" width="33%"><img src="docs/images/en/card.png" width="230" alt="Quick card"><br><b>Quick card</b></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/en/how-much.png" width="230" alt="How much to charge?"><br><b>How much to charge?</b></td>
@@ -76,10 +82,13 @@ data.
 - **Read**: battery, range, odometer, time of the car's last data, lock,
   X-Guard, what is open, inside and target temperature, seat and wheel
   levels, charging state, power, when it ends, charge limit and last charge.
+- **The car picture tells it all at once**: what is open in red, the cable and the
+  light moving through it while charging, the cabin warm or cold, the blue ring of
+  X-Guard.
 - **Warnings**: low tires, maintenance, car updates and messages of the XPENG app.
 - **The car's answer**: every order ends with what the car itself answered.
 - **Act**: lock (optionally arming X-Guard) and unlock, heat or cool the car,
-  front and rear defrost, maximum cold, seat heating and ventilation,
+  have it ready at a time, front and rear defrost, maximum cold, seat heating and ventilation,
   steering wheel, windows, trunk, charge port, charge limit (80, 90 or
   100 %), start and stop charging, lights, horn.
 - **Charge how much?**: with your own charging script, the watch asks and
@@ -105,7 +114,7 @@ data.
 - An Amazfit watch with Zepp OS and a round 480 × 480 or 466 × 466 screen
   (see [Compatibility](#compatibility)).
 - The Zepp app on your phone, with developer mode enabled.
-- A computer with Node.js 20 or newer.
+- Only to build it yourself: a computer with Node.js 20 or newer.
 - Home Assistant, reachable from your phone over **HTTPS** (a valid
   certificate, for example through [Nabu Casa](https://www.nabucasa.com) or
   your own reverse proxy), with the
@@ -118,8 +127,8 @@ data.
 Designed for round-screen Zepp OS devices at API level 4.0 with 480 × 480
 or 466 × 466 displays. The app requests only the `r` (round) platform and
 API 4.0 in `app.json`; anything smaller, rectangular or older is untested
-and likely to look wrong. No real device has been validated yet — see
-[Status](#status-tested-with-automated-tests-not-yet-on-real-devices).
+and likely to look wrong. It has been opened on one real watch — see
+[Status](#status-young-project-tested-on-one-watch).
 
 ## How it works
 
@@ -147,7 +156,7 @@ rules, is in [docs/architecture.md](docs/architecture.md).
 
 ## Installation
 
-You need about 30 minutes and no programming knowledge. The order matters:
+You need about 15 minutes and no programming knowledge. The order matters:
 Home Assistant first, then the watch.
 
 ### 1. Home Assistant: find your car entities
@@ -178,16 +187,32 @@ letters and numbers.
 Read [Security](#security) before you continue: a standard user in Home
 Assistant can still control more than the car entities.
 
-### 3. Zepp: developer account and developer mode
+### 3. Zepp: developer mode
 
-1. Create a free account at <https://developer.zepp.com>.
-2. On your phone, open the Zepp app → **Profile → Settings → About** and
-   tap the icon at the top **seven times**. The app confirms that developer
-   mode is enabled.
+On your phone, open the Zepp app → **Profile → Settings → About** and tap the
+icon at the top **seven times**. The app confirms that developer mode is
+enabled.
 
-### 4. Build the app and put it on the watch
+### 4. Put the app on the watch
 
-On your computer:
+In the Zepp app, open the scanner of developer mode and scan the code of your
+watch's screen:
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/qr-480.png" width="230" alt="QR, 480 × 480"><br><b>480 × 480</b><br>for example T-Rex 3, T-Rex 3 Pro 48 mm, Balance</td>
+<td align="center"><img src="docs/images/qr-466.png" width="230" alt="QR, 466 × 466"><br><b>466 × 466</b><br>for example T-Rex 3 Pro 44 mm, Active 2</td>
+</tr>
+</table>
+
+The codes download the ready-made app from this repository
+([`docs/install`](docs/install)); they always point to the latest version, and
+scanning again updates it. Is it not installing? Build it yourself:
+
+<details>
+<summary><b>Build it on your computer</b></summary>
+
+You also need a free account at <https://developer.zepp.com>.
 
 ```sh
 git clone https://github.com/OrZ88/xpeng-zepp-os.git
@@ -197,12 +222,13 @@ npx @zeppos/zeus-cli@1.10.3 login
 npx @zeppos/zeus-cli@1.10.3 preview
 ```
 
-- `login` opens a browser where you sign in with the developer account from
-  step 3.
+- `login` opens a browser where you sign in with the developer account.
 - `preview` shows a QR code. Scan it with the Zepp app (the phone should be
   on the same network as the computer) and the app opens on the watch.
 - To package the app instead of previewing it, run
   `npx --yes @zeppos/zeus-cli@1.10.3 build`.
+
+</details>
 
 ### 5. First setup on the phone
 
@@ -247,12 +273,13 @@ what you accept.
 
 ### Main
 
-Battery bar (green above 20 %, orange to 20 %, red at 10 % or less), range and
-odometer. The line below shows whatever is open, in red (*Trunk open +1*
-means one more thing), or else the time of the car's last data. Hood, trunk, windows
-and the two doors of the driver side (left) also light up in red on the picture. Tapping the
-car or that line asks the car for fresh data. Three buttons: the lock,
-**X-Guard** and **Heat** / **Cool**.
+The picture is the state of the car, all at once: whatever is open in red (hood,
+trunk, windows and the two doors of the left side), the cable and a green light
+that runs through it while it charges, the cabin warm or cold, and the blue ring
+of X-Guard. Above it, battery and range. The line below says the same in words,
+the most important first, or else the time of the car's last data. Tapping the car
+asks it for fresh data. Three buttons: the lock, **X-Guard** and **Heat** /
+**Cool**.
 
 ### Controls
 
@@ -261,27 +288,33 @@ confirmation, closing goes straight ahead. **Find** opens *Find the car*.
 
 ### Charging
 
-When it will end and how much is left, with the power and the current. While
-it is not charging, whether it is plugged in and the last charge. **Car
-limit** sets the limit to 80, 90 or 100 %; a limit set elsewhere is written
-next to the title. **Start** appears when the car is plugged in and idle,
-**Stop** while it charges.
+The car fills up with its battery. While it charges, the dotted line is the limit,
+and below, when it will end, with the power and the current. Plugged in and idle
+or finished, it says so. **Limit** sets it to 80, 90 or 100 %. The other button is
+the one you need at that moment: **Charge**, **Stop**, **Open port** or **Close
+port**.
 
-With a [charging script](docs/charging-script.md), **Charge** takes the place
-of **Start**: it asks how much and sends your choice to the script. While the
-script waits, the screen says *Plug the car in*.
+With a [charging script](docs/charging-script.md), **Charge** asks how much and
+sends your choice to the script. While the script waits, the screen says *Plug the
+car in*.
 
 ### Climate
 
-**Heat** (or **Cool**) prepares everything at once. Below, the climate target
-with **−** and **+** (15.5 to 32.5 °C; the value is sent once, one second after
-your last tap); tap the target to turn the climate on or off. In winter,
-**Front** and **Rear** defrost; in summer, **Max cold** and **Vent** (driver
-seat ventilation).
+One big button, **Heat** (or **Cool**), prepares everything at once, to the
+temperature you chose on the phone. While it works, a ring fills up as the cabin
+gets there, with the temperature inside and the hour it should be ready: that hour
+is worked out from how fast the temperature is changing, so it takes a few minutes
+to appear.
 
-**Customize** opens the seats one by one: every tap moves to the next level. In
-winter, the four seat heaters and the steering wheel; in summer, the
-ventilation of the two front seats.
+**Customize** has the rest:
+
+- **At a time**: the car prepares itself for that time, once. It uses the climate
+  schedules of the car through the integration (one of its own, for one time; yours
+  are never touched) and starts 20 minutes before, an estimate. The
+  schedules of the car have no temperature: it uses its own.
+- **Seats**, one by one: every tap moves to the next level. In winter, the four
+  seat heaters and the steering wheel; in summer, the two front seats.
+- **Front** and **Rear** defrost in winter, **Max cold** in summer.
 
 ### My buttons
 
@@ -298,7 +331,7 @@ unless you turned that off. See [docs/my-buttons.md](docs/my-buttons.md).
   noticed a knock). The integration receives them in German: the known ones are
   translated, and the others say what they are about and keep the original text.
 
-The four pressures and the days left for the maintenance are always below. The
+The four pressures, the days left for the maintenance and the odometer are always below. The
 integration does not publish the warning lights of the dashboard (calibration of
 cameras, faults...), so the watch cannot know them.
 
@@ -347,14 +380,13 @@ not have it, the watch only says *Sent*.
 | Controls | The same, when open | Close | No |
 | Controls | Find | Open *Find the car* | No |
 | Find the car | Lights, Horn | Flash the lights, sound the horn | No |
-| Climate | Front, Rear, Max cold | On / off | No |
-| Climate | Vent | Next level of driver seat ventilation | No |
-| Climate | − / + | Lower / raise the target temperature | No |
-| Climate | Temperature (lower middle) | Climate on / off | No |
-| Climate | Customize | Open the seats and the wheel, one by one | No |
-| Customize | Each seat, wheel | Next level | No |
-| Charging | 80%, 90%, 100% | Set the charge limit | No |
-| Charging | Start | Start charging | No |
+| Climate | Customize | Open the hour, the seats and the windows | No |
+| Customize | Front, Rear, Max cold | On / off | No |
+| Customize | At a time → Schedule / Remove | Have the car ready at that hour, once | No |
+| Customize | Seats → each seat, wheel | Next level | No |
+| Charging | Limit | Choose 80, 90 or 100 % | Your choice is the confirmation |
+| Charging | Charge | Start charging | No |
+| Charging | Open port / Close port | The charge port | Only to open |
 | Charging | Charge (with a script) | Ask how much, then run your script | Your answer is the confirmation |
 | Charging | Stop | Stop charging | Yes — *Stop charging?* |
 
@@ -375,21 +407,22 @@ on your car: if an entity is missing, its place on the watch shows `--` or
 | --- | --- | --- |
 | `sensor.xpeng_<ID>_battery` | Battery level (%) | Main, Charging |
 | `sensor.xpeng_<ID>_range` | Estimated range | Main |
-| `sensor.xpeng_<ID>_odometer` | Total distance | Main |
+| `sensor.xpeng_<ID>_odometer` | Total distance | Warnings |
 | `sensor.xpeng_<ID>_last_data_update` | Time of the last data | Main |
 | `lock.xpeng_<ID>_door_lock` | Door lock | Main |
 | `switch.xpeng_<ID>_x_guard` | X-Guard | Main |
 | `binary_sensor.xpeng_<ID>_bonnet`, `_trunk`, `_doors`, `_windows` | What is open | Main |
-| `cover.xpeng_<ID>_windows`, `_trunk`, `_charge_port` | Windows, trunk, charge port | Controls |
+| `cover.xpeng_<ID>_windows`, `_trunk`, `_charge_port` | Windows, trunk, charge port | Controls, Charging |
 | `sensor.xpeng_<ID>_latitude`, `_longitude` | Last position of the car | Find the car |
 | `button.xpeng_<ID>_flash_lights`, `_honk_horn` | Lights and horn | Find the car |
 | `button.xpeng_<ID>_force_update` | Ask the car for fresh data | Main |
 | `climate.xpeng_<ID>_climate` | Climate state, inside and target temperature | Climate, Main |
-| `switch.xpeng_<ID>_front_defrost`, `_rear_window_defroster` | Defrost | Climate (winter) |
-| `switch.xpeng_<ID>_maximum_cooling` | Maximum cold | Climate (summer) |
+| `sensor.xpeng_<ID>_hvac_schedules` | Climate schedules of the car | Ready at a time |
+| `switch.xpeng_<ID>_front_defrost`, `_rear_window_defroster` | Defrost | Customize (winter) |
+| `switch.xpeng_<ID>_maximum_cooling` | Maximum cold | Customize (summer) |
 | `select.xpeng_<ID>_driver_seat_heating`, `_passenger_seat_heating`, `_left_rear_seat_heating`, `_right_rear_seat_heating` | Seat heating | Seats (winter) |
 | `select.xpeng_<ID>_steering_wheel_heating` | Steering wheel heating | Seats (winter) |
-| `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Seat ventilation | Seats, Climate (summer) |
+| `select.xpeng_<ID>_driver_seat_ventilation`, `_passenger_seat_ventilation` | Seat ventilation | Seats (summer) |
 | `binary_sensor.xpeng_<ID>_charging`, `_plugged_in` | Charging, cable connected | Charging |
 | `sensor.xpeng_<ID>_charge_power`, `_charge_current`, `_charge_time_remaining` | Power, current, time remaining | Charging |
 | `sensor.xpeng_<ID>_last_charge_energy`, `_last_charge_range_added` | Last charge | Charging |
@@ -402,7 +435,7 @@ on your car: if an entity is missing, its place on the watch shows `--` or
 ## Heating and cooling: with or without your own scripts
 
 Without scripts (the default), **Heat** and **Cool** turn on the climate,
-set the temperature you chose on the watch and put the driver seat at full
+set the temperature you chose on the phone and put the driver seat at full
 heating or ventilation; **Stop** turns both off. **Nothing turns off by
 itself in this mode**: remember to press **Stop**.
 
@@ -413,9 +446,10 @@ long, for example 15 minutes and off. Complete examples are in
 ## The quick card
 
 The card shows the last battery, range, lock state and data time that the
-app saved on the watch. Cards cannot talk to the phone (that is how Zepp OS
+app saved on the watch, on the same picture of the car. Cards cannot talk to the phone (that is how Zepp OS
 cards work), which is why it always shows the data time: if it is old, open
-the app to refresh. Tapping the card opens the app; it never sends orders.
+the app to refresh. **Open**, **Heat** and **Charge** take you to that screen of the
+app, where you tap to do it: the card never sends orders.
 
 ## Privacy
 

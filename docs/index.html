@@ -89,28 +89,32 @@ const UI = {
     title: 'My XPENG for Amazfit', lead: 'Unofficial app. Swipe the watch to see every screen.',
     winter: 'Winter', summer: 'Summer', season: 'Season', prev: 'Previous screen', next: 'Next screen',
     install: 'How to install it', code: 'Source code',
-    legal: 'Unofficial project, not connected to XPENG, Amazfit or Zepp; their names belong to them. Car photo: Alexander Migl, CC BY-SA 4.0, cropped. Images drawn from the real app with made-up data.'
+    legal: 'Unofficial project, not connected to XPENG, Amazfit or Zepp; their names belong to them. Car photo: Alexander Migl, CC BY-SA 4.0, retouched. Images drawn from the real app with made-up data.'
   },
   es: {
     title: 'Mi XPENG para Amazfit', lead: 'App no oficial. Desliza el reloj para ver todas las pantallas.',
     winter: 'Invierno', summer: 'Verano', season: 'Estación', prev: 'Pantalla anterior', next: 'Pantalla siguiente',
     install: 'Cómo instalarla', code: 'Código fuente',
-    legal: 'Proyecto no oficial, sin relación con XPENG, Amazfit ni Zepp; sus nombres son suyos. Foto del coche: Alexander Migl, CC BY-SA 4.0, recortada. Imágenes dibujadas con la app real y datos inventados.'
+    legal: 'Proyecto no oficial, sin relación con XPENG, Amazfit ni Zepp; sus nombres son suyos. Foto del coche: Alexander Migl, CC BY-SA 4.0, retocada. Imágenes dibujadas con la app real y datos inventados.'
   }
 }
 // seasonal: there is one image per season
 const SCREENS = [
-  { file: 'main', seasonal: true, en: ['Main', { winter: 'Battery, range and when the data is from. Lock the car, arm X-Guard or start heating.', summer: 'The same button now cools the car. Anything left open lights up in red.' }], es: ['Principal', { winter: 'Batería, autonomía y de cuándo es el dato. Cierra el coche, activa X-Guard o empieza a calentar.', summer: 'El mismo botón ahora enfría el coche. Lo que se haya quedado abierto se ilumina en rojo.' }] },
+  { file: 'main', seasonal: true, en: ['Main', { winter: 'The picture tells it all at once: charging, heating and guarded by X-Guard.', summer: 'The same button now cools the car. Anything left open lights up in red.' }], es: ['Principal', { winter: 'La foto lo cuenta todo a la vez: cargando, calentando y vigilado por X-Guard.', summer: 'El mismo botón ahora enfría el coche. Lo que se haya quedado abierto se ilumina en rojo.' }] },
   { file: 'controls', en: ['Controls', 'Windows, trunk and charge port. Opening asks for a second tap; closing does not.'], es: ['Controles', 'Ventanas, maletero y puerto de carga. Abrir pide un segundo toque; cerrar, no.'] },
-  { file: 'charging', en: ['Charging', 'When it ends, with the power and the current. Start, stop or change the limit from here.'], es: ['Carga', 'A qué hora acaba, con la potencia y la corriente. Empieza, para o cambia el límite desde aquí.'] },
+  { file: 'charging', en: ['Charging', 'The car fills up with its battery, up to the limit. Below, when it ends, with the power and the current.'], es: ['Carga', 'El coche se llena con su batería, hasta el límite. Debajo, a qué hora acaba, con la potencia y la corriente.'] },
+  { file: 'charge-plugged', en: ['Plugged in', 'The cable is white: connected, but not charging. The button starts it.'], es: ['Enchufado', 'El cable está blanco: conectado, pero sin cargar. El botón empieza la carga.'] },
   { file: 'how-much', en: ['How much to charge?', 'With your own Home Assistant script, the watch asks and passes your answer on.'], es: ['¿Cuánto quieres cargar?', 'Con tu propio script de Home Assistant, el reloj pregunta y le pasa tu respuesta.'] },
-  { file: 'climate', seasonal: true, en: ['Climate', { winter: 'Heat the car and defrost the front and rear windows.', summer: 'Cool the car, ask for maximum cold or ventilate the driver seat.' }], es: ['Clima', { winter: 'Calienta el coche y desempaña los cristales de delante y detrás.', summer: 'Enfría el coche, pide el máximo frío o ventila el asiento del conductor.' }] },
-  { file: 'seats', seasonal: true, en: ['Customize', { winter: 'Four heated seats and the steering wheel. Each tap moves to the next level.', summer: 'Ventilation of the two front seats. Each tap moves to the next level.' }], es: ['Personalizar', { winter: 'Cuatro asientos calefactados y el volante. Cada toque pasa al nivel siguiente.', summer: 'Ventilación de los dos asientos delanteros. Cada toque pasa al nivel siguiente.' }] },
+  { file: 'climate', seasonal: true, en: ['Climate', { winter: 'One tap prepares the whole car.', summer: 'While it cools, the temperature inside goes down and the ring fills up.' }], es: ['Clima', { winter: 'Un toque prepara el coche entero.', summer: 'Mientras enfría, la temperatura de dentro baja y el anillo se llena.' }] },
+  { file: 'climate-heating', en: ['Heating', 'The temperature inside, the hour it should be ready and a ring that fills up on the way.'], es: ['Calentando', 'La temperatura de dentro, la hora a la que debería estar y un anillo que se va llenando.'] },
+  { file: 'customize', en: ['Customize', 'For when one tap is not enough: an hour, the seats one by one and the windows.'], es: ['Personalizar', 'Para cuando un toque no basta: una hora, los asientos uno a uno y los cristales.'] },
+  { file: 'hour', en: ['At a time', 'The car prepares itself once for that time, with its own climate schedule.'], es: ['A una hora', 'El coche se prepara solo para esa hora, una vez, con su propia programación de clima.'] },
+  { file: 'seats', seasonal: true, en: ['Seats', { winter: 'Four heated seats and the steering wheel. Each tap moves to the next level.', summer: 'Ventilation of the two front seats. Each tap moves to the next level.' }], es: ['Asientos', { winter: 'Cuatro asientos calefactados y el volante. Cada toque pasa al nivel siguiente.', summer: 'Ventilación de los dos asientos delanteros. Cada toque pasa al nivel siguiente.' }] },
   { file: 'my-buttons', en: ['My buttons', 'Up to four of your own. Each one calls a script, scene or automation of your Home Assistant.'], es: ['Mis botones', 'Hasta cuatro botones tuyos. Cada uno llama a un script, una escena o una automatización de tu Home Assistant.'] },
   { file: 'warnings', en: ['Warnings', 'Low tires, maintenance, car updates and the messages of the XPENG app.'], es: ['Avisos', 'Ruedas bajas, revisión, actualizaciones del coche y mensajes de la app de XPENG.'] },
   { file: 'find', en: ['Find the car', 'An arrow, the distance in a straight line and the walking time. Worked out on the watch; no position is stored.'], es: ['Dónde está el coche', 'Una flecha, la distancia en línea recta y los minutos andando. Se calcula en el reloj y no se guarda ninguna posición.'] },
   { file: 'confirm', en: ['Confirmation', 'Before opening the car, a second tap within four seconds. Otherwise it cancels itself.'], es: ['Confirmación', 'Antes de abrir el coche, un segundo toque en cuatro segundos. Si no, se cancela solo.'] },
-  { file: 'card', en: ['Quick card', 'The last known data without opening the app. It never sends orders.'], es: ['Tarjeta rápida', 'Los últimos datos conocidos sin abrir la app. Nunca manda órdenes.'] }
+  { file: 'card', en: ['Quick card', 'The last known data without opening the app. Its buttons take you to the right screen; it never sends orders.'], es: ['Tarjeta rápida', 'Los últimos datos conocidos sin abrir la app. Sus botones te llevan a la pantalla que toca; nunca manda órdenes.'] }
 ]
 const $ = (id) => document.getElementById(id)
 const state = { i: 0, season: 'winter', lang: (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en' }

@@ -50,7 +50,7 @@ export function createText(ctx, i, cfg) {
     color: cfg.color === undefined ? COLORS.TEXT : cfg.color,
     text_size: px(cfg.size || 20),
     text: cfg.text || '',
-    align_h: cfg.left === true ? align.LEFT : align.CENTER_H,
+    align_h: cfg.side === undefined ? align.CENTER_H : cfg.side,
     align_v: align.CENTER_V,
     ...(cfg.wrap ? { text_style: text_style.WRAP } : {})
   })
@@ -88,14 +88,15 @@ export function createZone(ctx, i, cfg) {
 export function createPill(ctx, i, cfg) {
   const button = createWidget(widget.BUTTON, {
     x: i * ctx.W + px(cfg.x), y: px(cfg.y), w: px(cfg.w), h: px(cfg.h), radius: px(cfg.h / 2),
-    normal_color: COLORS.CIRCLE, press_color: 0x3a3a3c, text: '', click_func: () => ctx.tap(cfg.onTap)
+    normal_color: cfg.bg === undefined ? COLORS.CIRCLE : cfg.bg, press_color: pressedColor(cfg.bg), text: '', click_func: () => ctx.tap(cfg.onTap)
   })
-  return [button, createText(ctx, i, { x: cfg.x, y: cfg.y + (cfg.h - 34) / 2, w: cfg.w, h: 34, size: cfg.size || 22, text: cfg.text })]
+  return [button, createText(ctx, i, { x: cfg.x, y: cfg.y + (cfg.h - 34) / 2, w: cfg.w, h: 34, size: cfg.size || 22, color: cfg.color, text: cfg.text || '' })]
 }
 
 function pressedColor(color) {
   if (color === COLORS.ORANGE) return 0xfdba74
   if (color === COLORS.GREEN) return 0x86efac
+  if (color === COLORS.BLUE) return 0x93c5fd
   return 0x3a3a3c
 }
 
@@ -159,6 +160,11 @@ export function paintRoundButton(refs, cfg) {
   }
 }
 
+// Shows or hides loose widgets
+export function showAll(widgets, visible) {
+  for (const w of widgets) put(w, prop.VISIBLE, visible)
+}
+
 // Shows or hides the whole button (not just its background). A hidden button
 // gets no taps. The colored fill comes back with the next paint.
 export function showButton(refs, visible) {
@@ -172,13 +178,13 @@ export const isSummer = (ctx) => ctx.prefs.season === 'summer'
 
 // The main "prepare the car" button: Heat in winter, Cool in summer. A BUTTON
 // cannot change its color, so there is one per season and only one is shown.
-export function createPrepare(ctx, i, cfg, group) {
+export function createPrepare(ctx, i, cfg) {
   const make = (season, icon, text, color) => {
     const refs = createRoundButton(ctx, i, Object.assign({}, cfg, {
       icon: `${icon}_b_48.png`, iconSize: 48, text: ctx.t(text), textColor: color, colorOn: color,
       onTap: () => {
         if (season !== ctx.prefs.season) return // in case a hidden button got the tap
-        const state = (ctx.data[group] || {}).calentando
+        const state = ctx.prepareState(ctx.data.principal)
         if (state === 'on') ctx.send('preparar_parar', { season }, refs)
         else if (state === 'off') ctx.send('preparar', { season, temp: seasonTemp(ctx.prefs) }, refs)
         else ctx.notice(ctx.t('no_data_yet'))
@@ -241,3 +247,6 @@ export function createArc(ctx, i, cfg) {
     line_width: px(cfg.width || 10)
   })
 }
+
+// Every widget of some round buttons, for a panel to delete
+export const widgetsOf = (list) => list.reduce((out, b) => out.concat([b.button, b.fill, b.icon, b.label]), []).filter(Boolean)

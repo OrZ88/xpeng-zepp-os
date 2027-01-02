@@ -413,20 +413,22 @@ test('quick card: cached data in English, one button, everything else disabled',
   assert.ok(all.includes('92%'))
   assert.ok(all.includes('349 km'))
   assert.ok(all.includes('Locked'))
-  const data = findText(r, /^Data at \d{2}:\d{2}$/)
+  const data = findText(r, /^\d{2}:\d{2}$/)
   assert.ok(data, 'the data time is shown')
   assert.equal(data.props.COLOR, COLORS.GRAY)
 
-  // Only the card button is tappable; it opens the app (no orders from the card)
+  // The card and its three shortcuts only open the app, each on its screen
   const enabled = r.widgets.filter((w) => !w.deleted && w.enabled)
-  assert.equal(enabled.length, 1)
-  assert.equal(enabled[0].type, 4)
-  enabled[0].opts.click_func()
-  assert.deepEqual(r.push, { url: 'page/index' })
+  assert.deepEqual(enabled.map((w) => w.type), [4, 4, 4, 4])
+  enabled.forEach((w, n) => {
+    w.opts.click_func()
+    assert.deepEqual(r.push, { url: 'page/index' })
+    assert.equal(JSON.parse(r.map['xpeng.goto']).screen, [0, 0, 3, 2][n])
+  })
 
   // Card height requested and everything fits inside it
-  assert.equal(r.cardHeight, 190)
-  const size = { w: 440, h: 190 }
+  assert.equal(r.cardHeight, 288)
+  const size = { w: 440, h: 288 }
   for (const w of r.widgets) {
     if (w.deleted) continue
     assert.ok(w.opts.x + w.opts.w <= size.w + 1, `x out of the card: ${w.opts.x}+${w.opts.w}`)
@@ -456,7 +458,7 @@ test('quick card in Spanish with old data: "Dato de hace N h" in orange', async 
   const all = texts(r)
   assert.ok(all.includes('Cerrado'))
   assert.ok(all.includes('80 km'))
-  const data = findText(r, /^Dato de hace \d+ h$/)
+  const data = findText(r, /^hace \d+ h$/)
   assert.ok(data)
   assert.equal(data.props.COLOR, COLORS.ORANGE, 'old data is orange')
 })
@@ -467,11 +469,18 @@ if (process.env.VOLCAR_TARJETA) {
     const time = new Date(2027, 0, 15, 10, 20)
     const RealNow = Date.now
     Date.now = () => time.getTime() + 240000
-    const data = JSON.stringify({ bateria: 78, autonomia: 342, cierre: 'locked', ultimo_dato: time.toISOString() })
+    const base = { bateria: 78, autonomia: 342, cierre: 'locked', xguard: 'on', limite: 80, ultimo_dato: time.toISOString() }
+    const cases = {
+      normal: base,
+      busy: Object.assign({}, base, { bateria: 62, autonomia: 268, xguard: 'off', cargando: 'on', enchufado: 'on', restante: 99, calentando: 'on' }),
+      open: Object.assign({}, base, { xguard: 'off', cierre: 'unlocked', maletero_abierto: 'on' })
+    }
     const out = []
     for (const lang of ['en', 'es']) {
-      const r = await widgetEnv({ 'xpeng.lang': lang, 'xpeng.principal': data })
-      out.push({ lang, name: 'normal', width: r.width, widgets: r.widgets.filter((w) => !w.deleted).map((w) => ({ type: w.type, o: w.opts, p: w.props })) })
+      for (const name of Object.keys(cases)) {
+        const r = await widgetEnv({ 'xpeng.lang': lang, 'xpeng.principal': JSON.stringify(cases[name]) })
+        out.push({ lang, name, width: r.width, widgets: r.widgets.filter((w) => !w.deleted).map((w) => ({ type: w.type, o: w.opts, p: w.props })) })
+      }
     }
     Date.now = RealNow
     writeFileSync(process.env.VOLCAR_TARJETA, JSON.stringify(out, null, 1))

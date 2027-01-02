@@ -26,7 +26,7 @@ There are four runtime pieces, each with its own Zepp OS entry point:
 | Find page | `page/find.js` | Watch | Arrow, distance, lights and horn |
 | Side service | `app-side/index.js` | Phone | The only piece that talks to Home Assistant |
 | Settings page | `setting/index.js` | Phone | Home Assistant login and configuration |
-| Quick card | `app-widget/index.js` | Watch | Read-only card with the last known data |
+| Quick card | `app-widget/index.js` | Watch | Card with the last known data; its shortcuts open a screen of the app |
 
 `lib/` holds the logic that must be testable without Zepp OS: `ha.js` (all
 Home Assistant decisions), `format.js` (units, colors, levels), `i18n.js`
@@ -105,10 +105,7 @@ inside the entity names (`sensor.xpeng_<ID>_battery`).
   request is made.
 - An action is **never retried**: a retry could send the order to the car
   twice. No response means the watch tells the user to check the car.
-- Only **one action runs at a time** in the whole app. A target temperature
-  that arrives while busy is queued and sent **once** when the app is free
-  (and 1 s after the last `−`/`+` tap, so several taps become a single
-  order).
+- Only **one action runs at a time** in the whole app.
 - Opening things asks for a second tap inside a 4-second confirmation
   layer: unlock, ventilate, trunk, charge port, remove X-Guard and stop
   charge. Closing things and closing the lock go straight ahead.
@@ -121,9 +118,24 @@ inside the entity names (`sensor.xpeng_<ID>_battery`).
 
 ## Customize
 
-`page/screens/panel.js` opens the seats on top of Climate. Unlike a layer, a
+`page/screens/panel.js` opens Customize, the hour and the seats on top of Climate. Unlike a layer, a
 panel keeps painting and sending, and confirmations appear over it.
 `ctx.view()` is what the user is looking at: the panel, or the screen.
+
+## The car picture
+
+`page/screens/car.js` stacks transparent PNG layers over the photo: cabin glow,
+open parts, X-Guard ring, cable. Each layer is an image already drawn at its place
+(`lib/car-art.js` has the offsets), so combining states costs nothing. The only
+animation is the charging cable, 12 frames swapped while that screen is visible.
+
+## Ready at a time
+
+`programar` writes the climate schedules of the car through the integration
+(`xpeng.create_hvac_schedule`, `xpeng.update_hvac_schedule`). The app makes
+**one** one-time schedule (no days of the week), keeps its number on the phone and
+reuses it; any other schedule is never touched. Removing it only disables it. The start is the chosen hour minus 20 minutes, because those
+schedules know when to start, not when to finish, and carry no temperature.
 
 ## Warnings
 

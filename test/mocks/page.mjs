@@ -7,3 +7,9 @@ export function setScrollMode(o) {
 }
 export function setScrollLock() {}
 export function scrollTo() {}
+export const SCROLL_ANIMATION_NONE = 0
+export function swipeToIndex({ index }) {
+  globalThis.__FALSOS.swiped = index
+  globalThis.__FALSOS.scroll.options.modeParams.on_page(index)
+}
+export const getSwiperIndex = () => (globalThis.__FALSOS.swiped || 0) + 1

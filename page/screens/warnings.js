@@ -4,7 +4,7 @@ import { createWidget, widget, prop } from '@zos/ui'
 import { px } from '@zos/utils'
 import { put, createText, createClock } from './common.js'
 import { readText } from './layers.js'
-import { COLORS, decimalNumber, warningTexts } from '../../lib/format.js'
+import { COLORS, decimalNumber, kmText, warningTexts } from '../../lib/format.js'
 
 const ROWS = 2
 
@@ -29,6 +29,7 @@ export function create(ctx, i) {
   const tires = createText(ctx, i, { x: 70, y: 304, w: 340, h: 34, size: 23, text: '--' })
 
   const service = createText(ctx, i, { x: 70, y: 352, w: 340, h: 32, size: 20, color: COLORS.GRAY, text: '' })
+  const odometer = createText(ctx, i, { x: 110, y: 388, w: 260, h: 32, size: 20, color: COLORS.GRAY, text: '' })
 
   function paint(d) {
     texts = d ? warningTexts(d, ctx.lang) : []
@@ -54,6 +55,8 @@ export function create(ctx, i) {
     put(tires, prop.TEXT, bar.length === 4 ? `${bar[0]} · ${bar[1]}   |   ${bar[2]} · ${bar[3]}` : '--')
     const days = d && d.revision
     put(service, prop.TEXT, days > 30 ? t('maintenance_far', { n: Math.round(days) }) : '')
+    const km = (ctx.data.principal || {}).odometro
+    put(odometer, prop.TEXT, km === null || km === undefined ? '' : kmText(km, ctx.lang))
   }
   return { clock, paint }
 }

@@ -19,6 +19,9 @@ export function orderDone(ctx, key) {
   sentNotice(ctx, ctx.t(key), 1800)
 }
 
+// The car has reached the temperature
+export const arrived = (ctx) => orderDone(ctx, 'ready_go')
+
 export function orderFailed(ctx, text) {
   buzz(ctx, VIBRATOR_SCENE_NOTIFICATION)
   notice(ctx, text)

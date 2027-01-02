@@ -4,6 +4,8 @@ export const ACTION_ERRORS = {
   no_response: 'err_action_no_response',
   token: 'err_token',
   guard: 'err_guard',
+  red: 'err_red',
+  schedule: 'err_schedule',
   button: 'err_button_gone',
   ha_not_allowed: 'err_ha_not_allowed',
   ha_error: 'err_ha_error'
